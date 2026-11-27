@@ -30,7 +30,7 @@ export interface NumberInputProps
   onValueChange?: (value: number | null) => void;
   /** `'number'`, `'currency'` or `'percent'`. Percent binds the fraction: 0.15 shows 15 %. */
   mode?: NumberInputMode;
-  /** BCP 47 locale used to format and parse, such as `'es-CO'`. Defaults to the browser's locale. */
+  /** BCP 47 locale used to format and parse, such as `'es-CO'`. It wins over the locale of the provider. */
   locale?: string;
   /** ISO 4217 currency code for currency mode: its symbol and digits are the defaults. */
   currency?: string;
@@ -83,7 +83,7 @@ export function NumberInput({
   onBlur,
   onKeyDown,
   mode = 'number',
-  locale,
+  locale: localeProp,
   currency = 'USD',
   currencySymbol,
   min,
@@ -105,12 +105,14 @@ export function NumberInput({
   'aria-describedby': ariaDescribedBy,
   ...rest
 }: NumberInputProps) {
-  const { localization } = useTrazosLocalization();
+  const { localization, locale: providerLocale } = useTrazosLocalization();
   const [inner, setInner] = useState<number | null>(defaultValue);
   // Text typed since the last commit; while set it is shown instead of the formatted value.
   const [draft, setDraft] = useState<string | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
   const current = value !== undefined ? value : inner;
+  // The prop wins over the provider, and the provider over the browser's locale.
+  const locale = localeProp ?? providerLocale;
 
   const shownError = error || parseError || undefined;
   const ids = useFieldIds('trazos-number', id, helperText, shownError, ariaDescribedBy);

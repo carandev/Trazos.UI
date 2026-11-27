@@ -1,0 +1,57 @@
+@namespace Trazos.UI.Components
+@typeparam TValue
+
+@{
+    var messages = GetMessages();
+    var describedBy = ErrorIds(messages.Count);
+}
+
+<fieldset class="trazos-date-range @(Class)" id="@Id" aria-describedby="@describedBy">
+    <legend class="trazos-date-range-legend">
+        @Label
+        @if (Required)
+        {
+            <span class="trazos-input-required" aria-hidden="true">*</span>
+        }
+    </legend>
+
+    <div class="trazos-date-range-fields">
+        <DateInput TValue="TValue"
+                   Value="@Start"
+                   ValueChanged="@OnStartChanged"
+                   Culture="@Culture"
+                   Native="@Native"
+                   Min="@Min"
+                   Max="@Max"
+                   Disabled="@Disabled"
+                   ReadOnly="@ReadOnly"
+                   aria-label="@_localization.DateRangeStartLabel"
+                   Class="trazos-date-range-field" />
+        <DateInput TValue="TValue"
+                   Value="@End"
+                   ValueChanged="@OnEndChanged"
+                   Culture="@Culture"
+                   Native="@Native"
+                   Min="@Min"
+                   Max="@Max"
+                   Disabled="@Disabled"
+                   ReadOnly="@ReadOnly"
+                   aria-label="@_localization.DateRangeEndLabel"
+                   Class="trazos-date-range-field" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(HelperText) && messages.Count == 0)
+    {
+        <p id="@($"{Id}-hint")" class="trazos-input-helper">@HelperText</p>
+    }
+
+    @if (messages.Count > 0)
+    {
+        <p id="@ErrorId(0)" class="trazos-input-error" role="alert">@messages[0]</p>
+    }
+
+    @for (var index = 1; index < messages.Count; index++)
+    {
+        <p id="@ErrorId(index)" class="trazos-input-error" role="alert">@messages[index]</p>
+    }
+</fieldset>

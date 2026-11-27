@@ -45,6 +45,20 @@ export interface TrazosLocalization {
   /** Accessible name of the button that clears the selection. */
   autocompleteSelectClearText: string;
 
+  // Date fields
+  /** Letters of the day in the date pattern, used in the placeholder of a culture-aware date field. */
+  datePlaceholderDay: string;
+  /** Letters of the month in the date pattern, used in the placeholder of a culture-aware date field. */
+  datePlaceholderMonth: string;
+  /** Letters of the year in the date pattern, used in the placeholder of a culture-aware date field. */
+  datePlaceholderYear: string;
+  /** Shown when the end date of a range falls before its start date. */
+  dateRangeInvalidMessage: string;
+  /** Accessible name of the first field of a date range. */
+  dateRangeStartLabel: string;
+  /** Accessible name of the second field of a date range. */
+  dateRangeEndLabel: string;
+
   // Form fields
   /** Shown when the typed text is not a valid value. */
   invalidValueMessage: string;
@@ -146,6 +160,13 @@ export const localizationDefault: TrazosLocalization = {
   autocompleteSelectSearchingText: 'Searching…',
   autocompleteSelectClearText: 'Clear selection',
 
+  datePlaceholderDay: 'dd',
+  datePlaceholderMonth: 'mm',
+  datePlaceholderYear: 'yyyy',
+  dateRangeInvalidMessage: 'The end date must be on or after the start date.',
+  dateRangeStartLabel: 'Start date',
+  dateRangeEndLabel: 'End date',
+
   invalidValueMessage: 'Enter a valid value.',
   invalidDateMessage: 'Enter a valid date.',
   invalidNumberMessage: 'Enter a valid number.',
@@ -218,6 +239,10 @@ export const localizationEs: TrazosLocalization = {
   autocompleteSelectNoResultsText: 'Sin resultados',
   autocompleteSelectSearchingText: 'Buscando…',
   autocompleteSelectClearText: 'Quitar selección',
+  datePlaceholderYear: 'aaaa',
+  dateRangeInvalidMessage: 'La fecha final debe ser igual o posterior a la inicial.',
+  dateRangeStartLabel: 'Fecha de inicio',
+  dateRangeEndLabel: 'Fecha final',
   invalidValueMessage: 'Ingresa un valor válido.',
   invalidDateMessage: 'Ingresa una fecha válida.',
   invalidNumberMessage: 'Ingresa un número válido.',

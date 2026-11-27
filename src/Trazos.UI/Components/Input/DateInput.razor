@@ -7,7 +7,9 @@
             StateClass="@FieldStateClass" Class="@Class"
             LeadingIcon="@LeadingIcon" TrailingIcon="@TrailingIcon">
     <input id="@Id"
-           type="@(MonthOnly ? "month" : "date")"
+           type="@(UsesNativePicker ? (MonthOnly ? "month" : "date") : "text")"
+           inputmode="@(UsesNativePicker ? null : "numeric")"
+           placeholder="@Placeholder"
            class="trazos-input-control"
            disabled="@Disabled"
            readonly="@ReadOnly"

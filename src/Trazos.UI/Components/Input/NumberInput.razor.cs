@@ -20,6 +20,12 @@ public partial class NumberInput<TValue> : FormFieldBase<TValue>
     private static readonly bool IsIntegerType =
         UnderlyingType == typeof(int) || UnderlyingType == typeof(long) || UnderlyingType == typeof(short);
 
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private TrazosLocalization _localization = TrazosLocalization.Default();
+    private bool _localizationResolved;
+
     public NumberInput() : base("trazos-number")
     {
         if (!IsIntegerType && UnderlyingType != typeof(decimal) && UnderlyingType != typeof(double) && UnderlyingType != typeof(float))
@@ -55,7 +61,7 @@ public partial class NumberInput<TValue> : FormFieldBase<TValue>
     [Parameter]
     public bool Grouping { get; set; } = true;
 
-    /// <summary>Culture used to format and parse. Defaults to the current culture.</summary>
+    /// <summary>Culture used to format and parse. Defaults to the culture of the registered localization, then to the current culture.</summary>
     [Parameter]
     public CultureInfo? Culture { get; set; }
 
@@ -83,7 +89,19 @@ public partial class NumberInput<TValue> : FormFieldBase<TValue>
     [Parameter]
     public RenderFragment? TrailingIcon { get; set; }
 
-    protected override CultureInfo FormatCulture => Culture ?? CultureInfo.CurrentCulture;
+    protected override CultureInfo FormatCulture => Culture ?? _localization.Culture ?? CultureInfo.CurrentCulture;
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_localizationResolved)
+        {
+            _localizationResolved = true;
+            _localization = TrazosLocalization.Resolve(TrazosServices);
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
 
     // Text shown instead of the formatted value for one render. See OnChanged.
     private string? _displayOverride;

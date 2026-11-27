@@ -26,6 +26,7 @@
   - `EmptyState`: Friendly empty view with icon, explanation and next-step actions.
 - **Business apps** (forms, data and page structure):
   - `NumberInput<TValue>`, `DateInput<TValue>`, `SearchInput`, `PhoneInput`, `FileInput`: Typed fields with culture-aware numbers, currency and percent modes, month pickers, debounced search, country codes and a file drop zone. `TextInput` takes text `Prefix` and `Suffix`.
+  - `DateRangeInput<TValue>`: Two dates, a start and an end, with one label and one error: a period of vacations, a billing range, a report between two days.
   - `RadioGroup<TValue>`, `CheckboxGroup<TItem>`: Compact native choice lists built from `SelectOption` items.
   - `FormGrid`, `FormActions`, `FilterBar`, `Repeater<TItem>`: Responsive field grids, a submit bar that can stick on phones, a filter row above lists, and editable rows for tiered tables.
   - `DataTable<TItem>` with `SortHeader`, toolbar, totals row, row actions and a `Pagination` slot; `Pagination` also works alone.
@@ -109,6 +110,8 @@ builder.Services.AddTrazosUI(options =>
 ```
 
 `TrazosLocalization.Default()`, `TrazosLocalization.English()` and `TrazosLocalization.Spanish()` are the three complete presets, and an explicit component parameter always wins over them. The `Culture` is the culture of the app: it is the one that will drive the dates and the numbers of the culture-aware fields. The confirm and prompt dialogs keep their own texts, the compile-time defaults of their options.
+
+The culture also changes the dates: a `DateInput` with a culture shows a text box that reads and writes the date the way the culture writes it (`27/11/2026` in `es-CO`), with the pattern of the culture as placeholder, instead of the native picker of the browser. `DateInput` takes a `Culture` of its own, which wins over the one of the localization, and `Native` keeps the picker even with a culture. `NumberInput` reads and writes the number with the culture, so `7,5` is seven and a half in `es-CO`. Without a culture every field keeps the behavior it had: the native date picker and the current culture for the numbers.
 
 ## Dark Mode
 

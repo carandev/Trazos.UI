@@ -24,6 +24,7 @@ export * from './components/RadioCardGroup';
 export * from './components/Autocomplete';
 export * from './components/NumberInput';
 export * from './components/DateInput';
+export * from './components/DateRangeInput';
 export * from './components/SearchInput';
 export * from './components/PhoneInput';
 export * from './components/FileInput';

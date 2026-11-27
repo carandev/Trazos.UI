@@ -25,6 +25,15 @@
         <p class="docs-demo-output">@L.T("Values:", "Valores:") <strong>@_pension.ToString(CultureInfo.InvariantCulture)</strong> · <strong>@_hours</strong></p>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("The culture of the app", "La cultura de la app")"
+               Description="@F.Pick(L.T("With a culture the field reads and writes the number the way the culture does: 7,5 is seven and a half in es-CO.", "Con una cultura el campo lee y escribe el número como la cultura: 7,5 es siete y medio en es-CO."), L.T("With a locale the field reads and writes the number the way the culture does: 7,5 is seven and a half in es-CO.", "Con un locale el campo lee y escribe el número como la cultura: 7,5 es siete y medio en es-CO."))"
+               Code="@CultureCode" React="number-input/culture">
+        <div class="docs-grid-2">
+            <NumberInput Label="@L.T("Amount", "Monto")" Culture="_colombia" @bind-Value="_amount" />
+        </div>
+        <p class="docs-demo-output">@L.T("Value:", "Valor:") <strong>@(_amount?.ToString(CultureInfo.InvariantCulture) ?? "null")</strong></p>
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
 
     <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
@@ -37,6 +46,7 @@
     <ol>
         <li>@F.Pick(L.T("Pick the bound type: int or long for whole numbers, decimal for money, decimal or double for rates. Use the nullable form (decimal?) when the field may be empty.", "Elige el tipo enlazado: int o long para enteros, decimal para dinero, decimal o double para tasas. Usa la versión anulable (decimal?) cuando el campo pueda quedar vacío."), L.T("Keep the value in state as number | null: null is an empty field. Pass value and onValueChange, or defaultValue for uncontrolled use.", "Guarda el valor en el estado como number | null: null es un campo vacío. Pasa value y onValueChange, o defaultValue para uso no controlado."))</li>
         <li>@F.Pick(L.T("Set Culture to the culture of your users, for example CultureInfo.GetCultureInfo(\"es-CO\"). Without it the field uses CultureInfo.CurrentCulture.", "Asigna Culture con la cultura de tus usuarios, por ejemplo CultureInfo.GetCultureInfo(\"es-CO\"). Sin ella, el campo usa CultureInfo.CurrentCulture."), L.T("Set locale to the locale of your users, for example 'es-CO'. Without it the field uses the browser's locale, so the same page can read 1.500 as one thousand five hundred or as one and a half.", "Asigna locale con el locale de tus usuarios, por ejemplo 'es-CO'. Sin él, el campo usa el locale del navegador, así que la misma página puede leer 1.500 como mil quinientos o como uno y medio."))</li>
+        <li>@F.Pick(L.T("Without Culture the field uses the culture of the registered localization, so an app that sets TrazosLocalization.Culture reads 7,5 as seven and a half everywhere.", "Sin Culture el campo usa la cultura de la localización registrada, así que una app que define TrazosLocalization.Culture lee 7,5 como siete y medio en todas partes."), L.T("Without locale the field uses the locale of the provider, so an app that sets locale=\"es-CO\" reads 7,5 as seven and a half everywhere.", "Sin locale el campo usa el locale del provider, así que una app que define locale=\"es-CO\" lee 7,5 como siete y medio en todas partes."))</li>
         <li>@F.Pick(L.T("Choose the Mode: Number, Currency (the culture's symbol or CurrencySymbol as prefix) or Percent (the value is a fraction).", "Elige el Mode: Number, Currency (el símbolo de la cultura o CurrencySymbol como prefijo) o Percent (el valor es una fracción)."), L.T("Choose the mode: 'number', 'currency' (pass currency, an ISO code such as 'COP', for its symbol and digits; currencySymbol overrides the symbol) or 'percent' (the value is a fraction).", "Elige el mode: 'number', 'currency' (pasa currency, un código ISO como 'COP', para su símbolo y sus decimales; currencySymbol reemplaza el símbolo) o 'percent' (el valor es una fracción)."))</li>
         <li>@F.Pick(L.T("Fix the precision with Decimals, limit the range with Min and Max, and set Step for the arrow keys.", "Fija la precisión con Decimals, limita el rango con Min y Max y define Step para las flechas."), L.T("Fix the precision with decimals (decimals={0} for whole numbers), limit the range with min and max, and set step for the arrow keys.", "Fija la precisión con decimals (decimals={0} para enteros), limita el rango con min y max y define step para las flechas."))</li>
         <li>@F.Pick(L.T("Validate with an EditForm ([Required], [Range]) or pass Error.", "Valida con un EditForm ([Required], [Range]) o pasa Error."), L.T("Validate your state (for example value === null when it is required) and pass the message as error.", "Valida tu estado (por ejemplo value === null cuando es obligatorio) y pasa el mensaje en error."))</li>
@@ -78,6 +88,7 @@
     private decimal? _bonus;
     private decimal _pension = 0.04m;
     private int _hours = 6;
+    private decimal? _amount = 7.5m;
 
     private const string BindCode = """
         <EditForm Model="_payroll" OnValidSubmit="Save">
@@ -134,6 +145,14 @@
         }
         """;
 
+    private const string CultureCode = """
+        <NumberInput Label="Amount" Culture="@CultureInfo.GetCultureInfo("es-CO")" @bind-Value="_amount" />
+
+        @code {
+            private decimal? _amount = 7.5m;
+        }
+        """;
+
     private IReadOnlyList<ApiParam> Params =>
     [
         new("TValue", "int, long, short, decimal, double, float (or nullable)", L.T("inferred", "inferido"), L.T("Bound type. Empty text clears a nullable value.", "Tipo enlazado. El texto vacío limpia un valor anulable.")),
@@ -146,7 +165,7 @@
         new("Step", "decimal", "1", L.T("Added or removed by ArrowUp and ArrowDown. Percentage points in percent mode.", "Se suma o resta con ArrowUp y ArrowDown. Puntos porcentuales en modo porcentaje.")),
         new("Decimals", "int?", L.T("by type", "según el tipo"), L.T("Fixed decimals. Defaults to 0 for integers and to the culture's currency digits in currency mode.", "Decimales fijos. Por defecto 0 para enteros y los dígitos de moneda de la cultura en modo moneda.")),
         new("Grouping", "bool", "true", L.T("Shows group separators.", "Muestra separadores de miles.")),
-        new("Culture", "CultureInfo?", L.T("current culture", "cultura actual"), L.T("Culture used to format and parse.", "Cultura usada para formatear y leer.")),
+        new("Culture", "CultureInfo?", L.T("current culture", "cultura actual"), L.T("Culture used to format and parse. It wins over the culture of the localization.", "Cultura usada para formatear y leer. Tiene prioridad sobre la cultura de la localización.")),
         new("CurrencySymbol", "string?", null, L.T("Currency prefix, such as COP. Defaults to the culture's symbol.", "Prefijo de moneda, como COP. Por defecto, el símbolo de la cultura.")),
         new("Prefix / Suffix", "string?", null, L.T("Text inside the field, before or after the value.", "Texto dentro del campo, antes o después del valor.")),
         new("ParseErrorMessage", "string", "\"Enter a valid number.\"", L.T("Shown when the text is not a number.", "Se muestra cuando el texto no es un número.")),
@@ -160,7 +179,7 @@
         new("defaultValue", "number | null", "null", L.T("Initial value for uncontrolled use.", "Valor inicial para uso no controlado.")),
         new("onValueChange", "(value: number | null) => void", null, L.T("Called on blur or Enter after typing, and on every ArrowUp or ArrowDown. Empty text reports null.", "Se llama al perder el foco o con Enter después de escribir, y con cada ArrowUp o ArrowDown. El texto vacío informa null.")),
         new("mode", "'number' | 'currency' | 'percent'", "'number'", L.T("Percent reports the fraction (0.15 = 15 %).", "Percent informa la fracción (0.15 = 15 %).")),
-        new("locale", "string", L.T("browser locale", "locale del navegador"), L.T("BCP 47 locale used to format and parse, such as 'es-CO'.", "Locale BCP 47 usado para formatear y leer, como 'es-CO'.")),
+        new("locale", "string", L.T("browser locale", "locale del navegador"), L.T("BCP 47 locale used to format and parse, such as 'es-CO'. It wins over the locale of the provider.", "Locale BCP 47 usado para formatear y leer, como 'es-CO'. Tiene prioridad sobre el locale del provider.")),
         new("currency", "string", "'USD'", L.T("ISO 4217 code for currency mode. Its symbol and digits are the defaults.", "Código ISO 4217 para el modo moneda. Su símbolo y sus decimales son los valores por defecto.")),
         new("currencySymbol", "string", null, L.T("Currency prefix, such as COP. Defaults to the symbol of currency.", "Prefijo de moneda, como COP. Por defecto, el símbolo de currency.")),
         new("min / max", "number", null, L.T("Range in bound units (fractions in percent mode). Typed and stepped values are clamped.", "Rango en unidades del valor (fracciones en modo porcentaje). Lo escrito y los pasos se limitan.")),

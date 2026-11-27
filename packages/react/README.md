@@ -81,6 +81,8 @@ import { TrazosLocalizationProvider, localizationEs } from '@carandev/trazos-ui'
 
 `localizationDefault`, `localizationEn` and `localizationEs` are the three complete presets, and the provider takes them key by key, so `localization={{ ...localizationEs, paginationSummaryFormat: '{0}–{1} de {2}' }}` changes a single text. A prop given straight to a component always wins over the provider, and the provider wins over the defaults. The `locale` is the culture of the app: it is the one that will drive the dates and the numbers of the culture-aware fields. The confirm and prompt dialogs keep their own texts.
 
+The locale also changes the dates: a `DateInput` with a locale shows a text box that reads and writes the date the way the culture writes it (`27/11/2026` in `es-CO`), with the pattern of the culture as placeholder, instead of the native picker of the browser. `DateInput` takes a `locale` of its own, which wins over the one of the provider, and `native` keeps the picker even with a locale. `NumberInput` reads and writes the number with the locale, so `7,5` is seven and a half in `es-CO`. Without a locale every field keeps the behavior it had: the native date picker and the browser's locale for the numbers.
+
 ## Use
 
 ```tsx
@@ -126,7 +128,8 @@ export function RenameFlow() {
 | `FormSection` | `title`, `description`, `step` |
 | `TextInput`, `TextArea`, `SelectInput` | `label`, `helperText`, `error`, `required`; `value` + `onValueChange` or `defaultValue`. `TextInput` takes text `prefix` / `suffix`; `SelectInput` takes typed `options` |
 | `NumberInput` | `value: number \| null`, `mode`: `number` `currency` `percent` (percent binds the fraction), `locale`, `currency`, `min`, `max`, `step` (arrow keys), `decimals` |
-| `DateInput` | ISO `'yyyy-MM-dd'` values, `monthOnly`, `min`, `max` |
+| `DateInput` | ISO `'yyyy-MM-dd'` values, `monthOnly`, `min`, `max`; with a `locale` it reads and writes the date the way the culture writes it, `native` keeps the picker |
+| `DateRangeInput` | Two dates with one label and one error: `start`, `end`, `onChange` (`{ start, end }`), `onStartChange`, `onEndChange`, `locale`, `native`, `min`, `max`, `rangeErrorMessage` |
 | `SearchInput` | Debounced `onValueChange` (`debounce`, default 300 ms), clear button, Escape clears |
 | `PhoneInput` | Country code picker + number, value `"+57 3001234567"`, `countries` |
 | `FileInput` | Drop zone: `accept`, `maxFileSize`, `multiple`, `maxFiles`, file list with remove, rejection messages |

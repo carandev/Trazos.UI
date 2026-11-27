@@ -1,0 +1,11 @@
+@using Trazos.UI.Tests.Forms
+
+<EditForm Model="Model">
+    <DataAnnotationsValidator />
+    <DateRangeInput TValue="DateOnly?" Label="Vacations" @bind-Start="Model.Start" @bind-End="Model.End" />
+    <button type="submit">Save</button>
+</EditForm>
+
+@code {
+    [Parameter] public DifferentMessageRangeModel Model { get; set; } = new();
+}

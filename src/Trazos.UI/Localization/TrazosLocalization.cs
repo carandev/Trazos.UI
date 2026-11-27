@@ -42,6 +42,20 @@ public sealed class TrazosLocalization
     public string AutocompleteSelectSearchingText { get; set; } = "Searching…";
     public string AutocompleteSelectClearText { get; set; } = "Clear selection";
 
+    // Date fields
+    /// <summary>Letters of the day in the date pattern, used in the placeholder of a culture-aware date field.</summary>
+    public string DatePlaceholderDay { get; set; } = "dd";
+    /// <summary>Letters of the month in the date pattern, used in the placeholder of a culture-aware date field.</summary>
+    public string DatePlaceholderMonth { get; set; } = "mm";
+    /// <summary>Letters of the year in the date pattern, used in the placeholder of a culture-aware date field.</summary>
+    public string DatePlaceholderYear { get; set; } = "yyyy";
+    /// <summary>Shown when the end date of a range falls before its start date.</summary>
+    public string DateRangeInvalidMessage { get; set; } = "The end date must be on or after the start date.";
+    /// <summary>Accessible name of the first field of a date range.</summary>
+    public string DateRangeStartLabel { get; set; } = "Start date";
+    /// <summary>Accessible name of the second field of a date range.</summary>
+    public string DateRangeEndLabel { get; set; } = "End date";
+
     // Form fields
     public string InvalidValueMessage { get; set; } = "Enter a valid value.";
     public string InvalidDateMessage { get; set; } = "Enter a valid date.";
@@ -133,6 +147,10 @@ public sealed class TrazosLocalization
         AutocompleteSelectNoResultsText = "Sin resultados",
         AutocompleteSelectSearchingText = "Buscando…",
         AutocompleteSelectClearText = "Quitar selección",
+        DatePlaceholderYear = "aaaa",
+        DateRangeInvalidMessage = "La fecha final debe ser igual o posterior a la inicial.",
+        DateRangeStartLabel = "Fecha de inicio",
+        DateRangeEndLabel = "Fecha final",
         InvalidValueMessage = "Ingresa un valor válido.",
         InvalidDateMessage = "Ingresa una fecha válida.",
         InvalidNumberMessage = "Ingresa un número válido.",

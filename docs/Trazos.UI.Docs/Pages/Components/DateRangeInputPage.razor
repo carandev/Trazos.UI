@@ -1,0 +1,134 @@
+@page "/components/date-range-input"
+@using System.Globalization
+
+<DocPage Title="DateRangeInput" Category="@L.T("Forms", "Formularios")"
+         Lead="@F.Pick(L.T("Two dates, a start and an end, in one field with one label: a period of vacations, a billing range, a report between two days. The range shows a single error when the end date falls before the start date.", "Dos fechas, una inicial y una final, en un campo con una sola etiqueta: un periodo de vacaciones, un rango de facturación, un informe entre dos días. El rango muestra un solo error cuando la fecha final es anterior a la inicial."), L.T("Two dates, a start and an end, in one field with one label: a period of vacations, a billing range, a report between two days. The range shows a single error when the end date falls before the start date.", "Dos fechas, una inicial y una final, en un campo con una sola etiqueta: un periodo de vacaciones, un rango de facturación, un informe entre dos días. El rango muestra un solo error cuando la fecha final es anterior a la inicial."))">
+
+    <DemoBlock Title="@L.T("A period of vacations", "Un periodo de vacaciones")"
+               Description="@F.Pick(L.T("The two dates are bound one by one. When the end date falls before the start date, the range shows one error instead of two.", "Las dos fechas se enlazan una por una. Cuando la fecha final es anterior a la inicial, el rango muestra un error en lugar de dos."), L.T("The two dates are bound one by one. When the end date falls before the start date, the range shows one error instead of two.", "Las dos fechas se enlazan una por una. Cuando la fecha final es anterior a la inicial, el rango muestra un error en lugar de dos."))"
+               Code="@Code" React="date-range-input/basic">
+        <div class="docs-grid-2">
+            <DateRangeInput TValue="DateOnly?" Label="@L.T("Vacations", "Vacaciones")" @bind-Start="_start" @bind-End="_end" />
+        </div>
+        <p class="docs-demo-output">@L.T("Values:", "Valores:") <strong>@(_start?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "null")</strong> · <strong>@(_end?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "null")</strong></p>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Dates in the culture of the app", "Fechas en la cultura de la app")"
+               Description="@F.Pick(L.T("With a culture the two dates read and write the date the way the culture writes it: 27/11/2026 in es-CO.", "Con una cultura las dos fechas leen y escriben la fecha como la cultura la escribe: 27/11/2026 en es-CO."), L.T("With a locale the two dates read and write the date the way the culture writes it: 27/11/2026 in es-CO.", "Con un locale las dos fechas leen y escriben la fecha como la cultura la escribe: 27/11/2026 en es-CO."))"
+               Code="@CultureCode" React="date-range-input/culture">
+        <div class="docs-grid-2">
+            <DateRangeInput TValue="DateOnly?" Label="@L.T("Vacations", "Vacaciones")" Culture="_colombia" @bind-Start="_start" @bind-End="_end" />
+        </div>
+        <p class="docs-demo-output">@L.T("Values:", "Valores:") <strong>@(_start?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "null")</strong> · <strong>@(_end?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "null")</strong></p>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
+
+    <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
+    <p>
+        @F.Pick(L.T("Use DateRangeInput when a period has two ends: vacations, a billing range, a report between two days. Two DateInput fields repeat the same message twice when the model validates both of them, and nothing stops the end date from falling before the start date. The range fixes both: one label for the pair and one error for the period.", "Usa DateRangeInput cuando un periodo tiene dos extremos: vacaciones, un rango de facturación, un informe entre dos días. Dos campos DateInput repiten el mismo mensaje dos veces cuando el modelo valida ambos, y nada impide que la fecha final sea anterior a la inicial. El rango corrige ambas cosas: una etiqueta para la pareja y un error para el periodo."), L.T("Use DateRangeInput when a period has two ends: vacations, a billing range, a report between two days. Two DateInput fields repeat the same message twice when the model validates both of them, and nothing stops the end date from falling before the start date. The range fixes both: one label for the pair and one error for the period.", "Usa DateRangeInput cuando un periodo tiene dos extremos: vacaciones, un rango de facturación, un informe entre dos días. Dos campos DateInput repiten el mismo mensaje dos veces cuando el modelo valida ambos, y nada impide que la fecha final sea anterior a la inicial. El rango corrige ambas cosas: una etiqueta para la pareja y un error para el periodo."))
+    </p>
+
+    <h3 class="docs-h3">@L.T("Step by step", "Paso a paso")</h3>
+    <ol>
+        <li>@F.Pick(L.T("Bind the two dates with @bind-Start and @bind-End. The type is DateOnly, DateTime or their nullable forms.", "Enlaza las dos fechas con @bind-Start y @bind-End. El tipo es DateOnly, DateTime o sus versiones anulables."), L.T("Bind the two dates with start and end, and read both with onChange. The values are ISO date strings, 'yyyy-MM-dd'.", "Enlaza las dos fechas con start y end, y lee ambas con onChange. Los valores son textos de fecha ISO, 'yyyy-MM-dd'."))</li>
+        <li>@F.Pick(L.T("Put the label of the period in Label. It names the group of the two dates; each date keeps its own name for the screen readers.", "Pon en Label la etiqueta del periodo. Nombra el grupo de las dos fechas; cada fecha conserva su nombre para los lectores de pantalla."), L.T("Put the label of the period in label. It names the group of the two dates; each date keeps its own name for the screen readers.", "Pon en label la etiqueta del periodo. Nombra el grupo de las dos fechas; cada fecha conserva su nombre para los lectores de pantalla."))</li>
+        <li>@F.Pick(L.T("Inside an EditForm or a TrazosForm, bind the dates to the model: the range tells the form when a date moves, so the model is validated again and the message of the model is shown once.", "Dentro de un EditForm o un TrazosForm, enlaza las fechas al modelo: el rango avisa al formulario cuando una fecha se mueve, así que el modelo se vuelve a validar y el mensaje del modelo se muestra una sola vez."), L.T("Inside a form, bind the dates to your state: the range shows the message of the range when the end date falls before the start date.", "Dentro de un formulario, enlaza las fechas a tu estado: el rango muestra el mensaje del rango cuando la fecha final es anterior a la inicial."))</li>
+        <li>@F.Pick(L.T("Set Culture when the app has one, so the two dates read and write the date the way the culture writes it.", "Asigna Culture cuando la app tenga una, así las dos fechas leen y escriben la fecha como la cultura la escribe."), L.T("Set locale when the app has one, so the two dates read and write the date the way the culture writes it.", "Asigna locale cuando la app tenga uno, así las dos fechas leen y escriben la fecha como la cultura la escribe."))</li>
+    </ol>
+
+    <h3 class="docs-h3">@L.T("Binding and validation", "Enlace y validación")</h3>
+    <CodeBlock Language="@F.Pick("razor", "tsx")" Code="@F.Pick(BindCode, ReactBindCode)" />
+
+    <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
+    <ul>
+        <li>@F.Pick(L.T("The two dates are a group: the legend names the period and the error is announced once, with aria-describedby on the group.", "Las dos fechas son un grupo: la leyenda nombra el periodo y el error se anuncia una sola vez, con aria-describedby en el grupo."), L.T("The two dates are a group: the legend names the period and the error is announced once, with aria-describedby on the group.", "Las dos fechas son un grupo: la leyenda nombra el periodo y el error se anuncia una sola vez, con aria-describedby en el grupo."))</li>
+        <li>@F.Pick(L.T("Each date keeps its own accessible name (start date and end date), so the screen reader says which one it is on.", "Cada fecha conserva su nombre accesible (fecha de inicio y fecha final), así que el lector de pantalla dice cuál es."), L.T("Each date keeps its own accessible name (start date and end date), so the screen reader says which one it is on.", "Cada fecha conserva su nombre accesible (start date y end date), así que el lector de pantalla dice cuál es."))</li>
+        <li>@F.Pick(L.T("The date that is not a date shows the parse error of the field, under that date.", "La fecha que no es una fecha muestra el error de lectura del campo, bajo esa fecha."), L.T("The date that is not a date shows the parse error of the field, under that date.", "La fecha que no es una fecha muestra el error de lectura del campo, bajo esa fecha."))</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Common pitfalls", "Errores comunes")</h3>
+    <ul>
+        <li>@F.Pick(L.T("Comparing the dates as text with different formats: the range compares them as days, so the end date of 01/12/2026 is after the start date of 27/11/2026.", "Comparar las fechas como texto con formatos distintos: el rango las compara como días, así que la fecha final del 01/12/2026 es posterior a la inicial del 27/11/2026."), L.T("Comparing the dates as text with different formats: the range compares them as days, so the end date of 01/12/2026 is after the start date of 27/11/2026.", "Comparar las fechas como texto con formatos distintos: el rango las compara como días, así que la fecha final del 01/12/2026 es posterior a la inicial del 27/11/2026."))</li>
+        <li>@F.Pick(L.T("Two DateInput fields with the same message: the model shows it twice. The range shows it once.", "Dos campos DateInput con el mismo mensaje: el modelo lo muestra dos veces. El rango lo muestra una vez."), L.T("Two DateInput fields with the same message: the model shows it twice. The range shows it once.", "Dos campos DateInput con el mismo mensaje: el modelo lo muestra dos veces. El rango lo muestra una vez."))</li>
+    </ul>
+
+    <ApiTable Params="Params" ReactParams="ReactParams" />
+</DocPage>
+
+@code {
+    private DateOnly? _start = new(2026, 11, 27);
+    private DateOnly? _end = new(2026, 12, 1);
+    private readonly CultureInfo _colombia = CultureInfo.GetCultureInfo("es-CO");
+
+    private const string Code = """
+        <DateRangeInput TValue="DateOnly?" Label="Vacations" @bind-Start="_start" @bind-End="_end" />
+
+        @code {
+            private DateOnly? _start;
+            private DateOnly? _end;
+        }
+        """;
+
+    private const string CultureCode = """
+        <DateRangeInput TValue="DateOnly?" Label="Vacations"
+                        Culture="@CultureInfo.GetCultureInfo("es-CO")"
+                        @bind-Start="_start" @bind-End="_end" />
+        """;
+
+    private const string BindCode = """
+        <EditForm Model="_period" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+            <DateRangeInput TValue="DateOnly?" Label="Vacations"
+                            @bind-Start="_period.Start" @bind-End="_period.End" />
+        </EditForm>
+
+        @code {
+            private sealed class Period
+            {
+                [Required(ErrorMessage = "Enter the period.")]
+                public DateOnly? Start { get; set; }
+
+                [Required(ErrorMessage = "Enter the period.")]
+                public DateOnly? End { get; set; }
+            }
+        }
+        """;
+
+    private const string ReactBindCode = """
+        // ISO strings: '2026-11-27'
+        const [range, setRange] = useState({ start: null, end: null });
+
+        <DateRangeInput label="Vacations" start={range.start} end={range.end} onChange={setRange} />
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("TValue", "DateOnly, DateTime (or nullable)", L.T("inferred", "inferido"), L.T("Bound type of the two dates.", "Tipo enlazado de las dos fechas.")),
+        new("Start / End", "TValue", null, L.T("The two dates. They support @bind-Start and @bind-End.", "Las dos fechas. Admiten @bind-Start y @bind-End.")),
+        new("StartChanged / EndChanged", "EventCallback<TValue>", null, L.T("Raised when one of the dates changes.", "Se dispara cuando cambia una de las fechas.")),
+        new("StartExpression / EndExpression", "Expression<Func<TValue>>?", null, L.T("Set by @bind-Start and @bind-End. Links the range to the EditContext of an EditForm.", "Los asigna @bind-Start y @bind-End. Vinculan el rango al EditContext de un EditForm.")),
+        new("Label", "string?", null, L.T("Label of the period. It names the group of the two dates.", "Etiqueta del periodo. Nombra el grupo de las dos fechas.")),
+        new("Min / Max", "DateOnly?", null, L.T("Earliest and latest date the two fields offer.", "Fecha más temprana y más tardía que ofrecen los dos campos.")),
+        new("Culture", "CultureInfo?", L.T("none", "ninguna"), L.T("Culture that shows and parses the dates. It wins over the culture of the localization.", "Cultura que muestra y lee las fechas. Tiene prioridad sobre la cultura de la localización.")),
+        new("Native", "bool", "false", L.T("Keeps the native date pickers even with a culture.", "Mantiene los selectores nativos aunque haya una cultura.")),
+        new("RangeErrorMessage", "string?", null, L.T("Message shown when the end date falls before the start date. Defaults to the message of the localization.", "Mensaje mostrado cuando la fecha final es anterior a la inicial. Por defecto, el mensaje de la localización.")),
+        new("Error", "string?", null, L.T("Error message. When set, it replaces the messages of the range and of the model.", "Mensaje de error. Cuando se asigna, reemplaza los mensajes del rango y del modelo.")),
+        new("HelperText, Required, Disabled, ReadOnly, Class", "", null, L.T("Same as DateInput.", "Igual que en DateInput.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("start / end", "string | null", null, L.T("The two dates, as 'yyyy-MM-dd'; null is empty. Pair them with onChange.", "Las dos fechas, como 'yyyy-MM-dd'; null es vacío. Úsalas junto con onChange.")),
+        new("onChange", "(range: { start: string | null; end: string | null }) => void", null, L.T("Called with both dates whenever one of them changes.", "Se llama con las dos fechas cada vez que cambia una de ellas.")),
+        new("onStartChange / onEndChange", "(value: string | null) => void", null, L.T("Called with one date when it changes.", "Se llama con una fecha cuando cambia.")),
+        new("label", "string", null, L.T("Label of the period. It names the group of the two dates.", "Etiqueta del periodo. Nombra el grupo de las dos fechas.")),
+        new("min / max", "string", null, L.T("Earliest and latest date the two fields offer, as 'yyyy-MM-dd'.", "Fecha más temprana y más tardía que ofrecen los dos campos, como 'yyyy-MM-dd'.")),
+        new("locale", "string", L.T("browser locale", "locale del navegador"), L.T("BCP 47 locale used to show and parse the dates, such as 'es-CO'.", "Locale BCP 47 usado para mostrar y leer las fechas, como 'es-CO'.")),
+        new("native", "boolean", "false", L.T("Keeps the native date pickers even with a locale.", "Mantiene los selectores nativos aunque haya un locale.")),
+        new("rangeErrorMessage", "string", null, L.T("Message shown when the end date falls before the start date. Defaults to the message of the localization.", "Mensaje mostrado cuando la fecha final es anterior a la inicial. Por defecto, el mensaje de la localización.")),
+        new("error", "string", null, L.T("Error message. When set, it replaces the message of the range.", "Mensaje de error. Cuando se asigna, reemplaza el mensaje del rango.")),
+        new("helperText, required, disabled, readOnly", "", null, L.T("Same as DateInput.", "Igual que en DateInput.")),
+        new("...rest", "ComponentPropsWithRef<'fieldset'>", null, L.T("Any other fieldset attribute, including id and className.", "Cualquier otro atributo del fieldset, incluidos id y className.")),
+    ];
+}

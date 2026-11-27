@@ -1,0 +1,63 @@
+/* ========================================
+   DATE RANGE INPUT - Trazos UI
+   Two dates in one group: a legend for the
+   range, the two fields side by side and a
+   single error under them.
+   ======================================== */
+
+.trazos-date-range {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.trazos-date-range-legend {
+    display: block;
+    padding: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--trazos-text-light);
+}
+
+.trazos-date-range-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@media (max-width: 30rem) {
+    .trazos-date-range-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* The two fields are rendered by DateInput, so they are reached through ::deep. */
+.trazos-date-range ::deep .trazos-input-group {
+    width: 100%;
+}
+
+/* The error and the required marker are drawn here, because the shared frame
+   of the fields is scoped to them. */
+.trazos-input-required {
+    color: var(--trazos-danger);
+    margin-left: 0.15rem;
+}
+
+.trazos-input-helper {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--trazos-text-muted);
+}
+
+.trazos-input-error {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--trazos-danger);
+}
