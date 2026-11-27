@@ -9,6 +9,13 @@
     margin: 0;
     padding: 0;
     list-style: none;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.trazos-link-list-item {
+    min-width: 0;
+    max-width: 100%;
 }
 
 .trazos-link-list-link {
@@ -22,6 +29,11 @@
     border: 1.5px solid var(--trazos-border);
     border-radius: 14px 18px 12px 16px / 16px 12px 18px 14px;
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    /* The row never grows past the space it was given, so the page does not
+       scroll sideways. */
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .trazos-link-list-link:hover {
@@ -63,5 +75,33 @@
 
     .trazos-link-list-link:hover {
         transform: none;
+    }
+}
+
+/* Below the small breakpoint the meta moves under the title: the title wraps
+   instead of truncating to "Co…" and the row fits a phone, so the page no
+   longer scrolls sideways. */
+@media (max-width: 640px) {
+    .trazos-link-list-link {
+        flex-wrap: wrap;
+        row-gap: 0.125rem;
+    }
+
+    .trazos-link-list-name {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* The arrow stays on the title's line; only the meta wraps under it. */
+    .trazos-link-list-icon {
+        order: 1;
+    }
+
+    .trazos-link-list-meta {
+        order: 2;
+        flex: 1 1 100%;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 }
