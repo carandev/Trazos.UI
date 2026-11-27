@@ -24,8 +24,6 @@ public partial class DateInput<TValue> : FormFieldBase<TValue>
             throw new InvalidOperationException(
                 $"DateInput does not support {typeof(TValue)}. Use DateOnly or DateTime, or their nullable forms.");
         }
-
-        ParseErrorMessage = "Enter a valid date.";
     }
 
     /// <summary>Picks a month instead of a day. The bound value is the first day of that month.</summary>
@@ -59,6 +57,9 @@ public partial class DateInput<TValue> : FormFieldBase<TValue>
         DateTime dateTime => FormatDate(DateOnly.FromDateTime(dateTime)),
         _ => string.Empty,
     };
+
+    /// <inheritdoc />
+    protected override string DefaultParseErrorMessage(TrazosLocalization localization) => localization.InvalidDateMessage;
 
     protected override bool TryParseValueFromString(string? text, out TValue value)
     {

@@ -33,4 +33,11 @@ public class TrazosUIOptions
 
     /// <summary>Gets or sets the <c>theme-color</c> meta value in the dark theme.</summary>
     public string ThemeDarkColor { get; set; } = "#1A1512";
+
+    /// <summary>
+    /// Default texts of every component and the culture for dates and numbers. Use
+    /// <see cref="TrazosLocalization.Spanish"/> or <see cref="TrazosLocalization.English"/>, or adjust any
+    /// text. Unset, components keep the texts they shipped with.
+    /// </summary>
+    public TrazosLocalization Localization { get; set; } = TrazosLocalization.Default();
 }

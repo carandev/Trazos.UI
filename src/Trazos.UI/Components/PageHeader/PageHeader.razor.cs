@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Components;
@@ -12,6 +13,28 @@ namespace Trazos.UI.Components;
 /// </summary>
 public partial class PageHeader
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private bool _trazosLocalized;
+
+    /// <summary>
+    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> before the first
+    /// parameters are applied, so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            var localization = TrazosLocalization.Resolve(TrazosServices);
+                BreadcrumbsLabel = localization.BreadcrumbsLabel;
+                BackLabel = localization.BackLabel;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
     [Parameter, EditorRequired]
     public string Title { get; set; } = string.Empty;
 

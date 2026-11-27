@@ -13,6 +13,28 @@ namespace Trazos.UI.Components;
 /// </summary>
 public partial class SearchInput : FormFieldBase<string?>
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private bool _trazosLocalized;
+
+    /// <summary>
+    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> before the first
+    /// parameters are applied, so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            var localization = TrazosLocalization.Resolve(TrazosServices);
+                AriaLabel = localization.SearchLabel;
+                ClearLabel = localization.SearchClearLabel;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
     private CancellationTokenSource? _debounce;
     private string? _text;
     private string? _lastValue;

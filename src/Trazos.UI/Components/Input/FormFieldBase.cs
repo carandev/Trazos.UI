@@ -24,6 +24,30 @@ namespace Trazos.UI.Components;
 /// <typeparam name="TValue">Type of the bound value.</typeparam>
 public abstract class FormFieldBase<TValue> : ComponentBase, IDisposable
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private bool _trazosLocalized;
+
+    /// <summary>The default <see cref="ParseErrorMessage"/> of this field, taken from the localization.</summary>
+    protected virtual string DefaultParseErrorMessage(TrazosLocalization localization) => localization.InvalidValueMessage;
+
+    /// <summary>
+    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> before the first
+    /// parameters are applied, so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            var localization = TrazosLocalization.Resolve(TrazosServices);
+                ParseErrorMessage = DefaultParseErrorMessage(localization);
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
     private EditContext? _subscribedContext;
     private ValidationMessageStore? _parseErrorStore;
     private Expression<Func<TValue>>? _fieldExpression;

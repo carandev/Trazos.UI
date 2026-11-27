@@ -1,3 +1,4 @@
+using System;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 
@@ -5,6 +6,13 @@ namespace Trazos.UI.Layout;
 
 public partial class AppShell : IDisposable
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private TrazosLocalization Texts => _texts ??= TrazosLocalization.Resolve(TrazosServices);
+
+    private TrazosLocalization? _texts;
     [Inject]
     private TrazosUIOptions Options { get; set; } = default!;
 

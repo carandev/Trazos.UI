@@ -32,6 +32,23 @@
 </nav>
 
 @code {
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private bool _trazosLocalized;
+
+    /// <summary>Loads the default texts from the registered <see cref="TrazosLocalization"/>; explicit parameters win.</summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            Label = TrazosLocalization.Resolve(TrazosServices).BreadcrumbsLabel;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
     /// <summary>The trail, from the root to the current page.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<BreadcrumbItem> Items { get; set; } = [];

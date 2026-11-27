@@ -14,6 +14,29 @@ namespace Trazos.UI.Components;
 /// </summary>
 public partial class Autocomplete<TItem> : IDisposable
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private bool _trazosLocalized;
+
+    /// <summary>
+    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> before the first
+    /// parameters are applied, so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            var localization = TrazosLocalization.Resolve(TrazosServices);
+                NoResultsText = localization.AutocompleteNoResultsText;
+                SearchingText = localization.AutocompleteSearchingText;
+                ClearText = localization.AutocompleteClearText;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
     private CancellationTokenSource? _searchCts;
     private List<TItem> _results = [];
     private string _query = string.Empty;

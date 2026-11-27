@@ -27,8 +27,6 @@ public partial class NumberInput<TValue> : FormFieldBase<TValue>
             throw new InvalidOperationException(
                 $"NumberInput does not support {typeof(TValue)}. Use int, long, short, decimal, double or float, or their nullable forms.");
         }
-
-        ParseErrorMessage = "Enter a valid number.";
     }
 
     [Parameter]
@@ -135,6 +133,9 @@ public partial class NumberInput<TValue> : FormFieldBase<TValue>
             : $"{group}.############";
         return shown.ToString(format, FormatCulture);
     }
+
+    /// <inheritdoc />
+    protected override string DefaultParseErrorMessage(TrazosLocalization localization) => localization.InvalidNumberMessage;
 
     protected override bool TryParseValueFromString(string? text, out TValue value)
     {

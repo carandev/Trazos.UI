@@ -3,7 +3,7 @@
 
 <div class="trazos-app-shell">
     @* Sidebar - Desktop *@
-    <aside class="trazos-shell-sidebar" aria-label="Navegación principal">
+    <aside class="trazos-shell-sidebar" aria-label="@Texts.ShellNavigationLabel">
         @if (Sidebar != null)
         {
             @Sidebar
@@ -17,7 +17,7 @@
                 <button type="button"
                         class="trazos-hamburger-btn"
                         @onclick="ToggleDrawer"
-                        aria-label="Abrir menú de navegación">
+                        aria-label="@Texts.ShellOpenMenuLabel">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                     </svg>
@@ -32,7 +32,7 @@
 
                 @if (Options.IsDevelopment && Options.ShowEnvironmentBadge)
                 {
-                    <span class="trazos-env-badge" title="Running in @(Options.EnvironmentName ?? "Development") mode">
+                    <span class="trazos-env-badge" title="@string.Format(Texts.ShellEnvironmentBadgeFormat, Options.EnvironmentName ?? "Development")">
                         @(Options.EnvironmentName ?? "DEV")
                     </span>
                 }

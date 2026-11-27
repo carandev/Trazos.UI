@@ -1,0 +1,164 @@
+using System;
+using System.Globalization;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Trazos.UI;
+
+/// <summary>
+/// The default texts every Trazos UI component shows when the app does not pass its own,
+/// plus the culture used to show and parse dates and numbers.
+/// </summary>
+/// <remarks>
+/// Register it once with <c>AddTrazosUI(o =&gt; o.Localization = TrazosLocalization.Spanish())</c>.
+/// An explicit component parameter always wins over these values. Without configuration
+/// (<see cref="Default"/>) every component keeps the texts it shipped with.
+/// </remarks>
+public sealed class TrazosLocalization
+{
+    /// <summary>
+    /// Culture used by culture-aware components (dates and numbers). <see langword="null"/> keeps
+    /// their current behavior (the browser's native date picker, <see cref="CultureInfo.CurrentCulture"/>
+    /// for numbers).
+    /// </summary>
+    public CultureInfo? Culture { get; set; }
+
+    // Pagination
+    public string PaginationLabel { get; set; } = "Pagination";
+    public string PaginationPreviousLabel { get; set; } = "Previous page";
+    public string PaginationNextLabel { get; set; } = "Next page";
+    /// <summary>Accessible name of a page button. {0} = page number.</summary>
+    public string PaginationPageLabelFormat { get; set; } = "Page {0}";
+    public string PaginationPageSizeLabel { get; set; } = "Rows per page";
+    /// <summary>{0} = first row, {1} = last row, {2} = total.</summary>
+    public string PaginationSummaryFormat { get; set; } = "{0}–{1} of {2}";
+
+    // Autocomplete (free search)
+    public string AutocompleteNoResultsText { get; set; } = "Sin resultados";
+    public string AutocompleteSearchingText { get; set; } = "Buscando…";
+    public string AutocompleteClearText { get; set; } = "Quitar selección";
+
+    // AutocompleteSelect
+    public string AutocompleteSelectNoResultsText { get; set; } = "No results";
+    public string AutocompleteSelectSearchingText { get; set; } = "Searching…";
+    public string AutocompleteSelectClearText { get; set; } = "Clear selection";
+
+    // Form fields
+    public string InvalidValueMessage { get; set; } = "Enter a valid value.";
+    public string InvalidDateMessage { get; set; } = "Enter a valid date.";
+    public string InvalidNumberMessage { get; set; } = "Enter a valid number.";
+    public string SearchLabel { get; set; } = "Search";
+    public string SearchClearLabel { get; set; } = "Clear search";
+    public string PhoneCountryLabel { get; set; } = "Country code";
+
+    // FileInput
+    public string FileButtonText { get; set; } = "Choose a file";
+    public string FileDropText { get; set; } = "or drag it here";
+    /// <summary>{0} = file name.</summary>
+    public string FileRemoveLabelFormat { get; set; } = "Remove {0}";
+    /// <summary>{0} = file name, {1} = size limit.</summary>
+    public string FileTooLargeMessage { get; set; } = "{0} is larger than {1}.";
+    /// <summary>{0} = file name.</summary>
+    public string FileNotAcceptedMessage { get; set; } = "{0} is not an accepted file type.";
+    /// <summary>{0} = file name, {1} = file limit.</summary>
+    public string FileTooManyMessage { get; set; } = "{0} was not added: the limit is {1} files.";
+
+    // Repeater
+    public string RepeaterAddText { get; set; } = "Add row";
+    /// <summary>{0} = row number.</summary>
+    public string RepeaterRemoveLabelFormat { get; set; } = "Remove row {0}";
+
+    // DataTable
+    public string TableActionsLabel { get; set; } = "Actions";
+    public string TableEmptyMessage { get; set; } = "No hay registros disponibles.";
+
+    // MonthCalendar
+    public string CalendarTodayText { get; set; } = "Hoy";
+    public string CalendarPreviousMonthText { get; set; } = "Mes anterior";
+    public string CalendarNextMonthText { get; set; } = "Mes siguiente";
+    /// <summary>{0} = number of hidden events.</summary>
+    public string CalendarMoreTextFormat { get; set; } = "+{0} más";
+
+    // Navigation and structure
+    public string BreadcrumbsLabel { get; set; } = "Breadcrumb";
+    public string BackLabel { get; set; } = "Back";
+    public string StepperCompletedLabel { get; set; } = "Completed";
+    public string ShellNavigationLabel { get; set; } = "Navegación principal";
+    public string ShellOpenMenuLabel { get; set; } = "Abrir menú de navegación";
+    /// <summary>{0} = environment name.</summary>
+    public string ShellEnvironmentBadgeFormat { get; set; } = "Running in {0} mode";
+
+    // Feedback and overlays
+    public string AlertDismissLabel { get; set; } = "Dismiss";
+    public string ToastCloseLabel { get; set; } = "Cerrar notificación";
+    public string DrawerCloseLabel { get; set; } = "Cerrar menú";
+    public string ModalCloseLabel { get; set; } = "Cerrar";
+    public string WhatsAppTitle { get; set; } = "Enviar mensaje por WhatsApp";
+
+    /// <summary>
+    /// The texts Trazos UI shipped with (mostly English, a few Spanish). Used when the app does not
+    /// configure a localization, so existing apps see no change.
+    /// </summary>
+    public static TrazosLocalization Default() => new();
+
+    /// <summary>Every text in English.</summary>
+    public static TrazosLocalization English() => new()
+    {
+        AutocompleteNoResultsText = "No results",
+        AutocompleteSearchingText = "Searching…",
+        AutocompleteClearText = "Clear selection",
+        TableEmptyMessage = "No records available.",
+        CalendarTodayText = "Today",
+        CalendarPreviousMonthText = "Previous month",
+        CalendarNextMonthText = "Next month",
+        CalendarMoreTextFormat = "+{0} more",
+        ShellNavigationLabel = "Main navigation",
+        ShellOpenMenuLabel = "Open navigation menu",
+        ToastCloseLabel = "Close notification",
+        DrawerCloseLabel = "Close menu",
+        ModalCloseLabel = "Close",
+        WhatsAppTitle = "Send a WhatsApp message",
+    };
+
+    /// <summary>Every text in neutral Spanish.</summary>
+    public static TrazosLocalization Spanish() => new()
+    {
+        PaginationLabel = "Paginación",
+        PaginationPreviousLabel = "Página anterior",
+        PaginationNextLabel = "Página siguiente",
+        PaginationPageLabelFormat = "Página {0}",
+        PaginationPageSizeLabel = "Filas por página",
+        PaginationSummaryFormat = "{0}–{1} de {2}",
+        AutocompleteSelectNoResultsText = "Sin resultados",
+        AutocompleteSelectSearchingText = "Buscando…",
+        AutocompleteSelectClearText = "Quitar selección",
+        InvalidValueMessage = "Ingresa un valor válido.",
+        InvalidDateMessage = "Ingresa una fecha válida.",
+        InvalidNumberMessage = "Ingresa un número válido.",
+        SearchLabel = "Buscar",
+        SearchClearLabel = "Limpiar búsqueda",
+        PhoneCountryLabel = "Código de país",
+        FileButtonText = "Elegir un archivo",
+        FileDropText = "o arrástralo aquí",
+        FileRemoveLabelFormat = "Quitar {0}",
+        FileTooLargeMessage = "{0} supera {1}.",
+        FileNotAcceptedMessage = "{0} no es un tipo de archivo permitido.",
+        FileTooManyMessage = "{0} no se agregó: el límite es de {1} archivos.",
+        RepeaterAddText = "Agregar fila",
+        RepeaterRemoveLabelFormat = "Quitar fila {0}",
+        TableActionsLabel = "Acciones",
+        BreadcrumbsLabel = "Ruta de navegación",
+        BackLabel = "Volver",
+        StepperCompletedLabel = "Completado",
+        ShellEnvironmentBadgeFormat = "Ejecutando en modo {0}",
+        AlertDismissLabel = "Descartar",
+    };
+
+    /// <summary>
+    /// The localization registered by <c>AddTrazosUI</c>, or <see cref="Default"/> when the app did not
+    /// register one (components keep working without <c>AddTrazosUI</c>).
+    /// </summary>
+    internal static TrazosLocalization Resolve(IServiceProvider? services) =>
+        services?.GetService<TrazosLocalization>() ?? Shared;
+
+    private static readonly TrazosLocalization Shared = Default();
+}

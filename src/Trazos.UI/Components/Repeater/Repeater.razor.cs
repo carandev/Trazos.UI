@@ -15,6 +15,28 @@ namespace Trazos.UI.Components;
 /// </summary>
 public partial class Repeater<TItem>
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private bool _trazosLocalized;
+
+    /// <summary>
+    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> before the first
+    /// parameters are applied, so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            var localization = TrazosLocalization.Resolve(TrazosServices);
+                AddText = localization.RepeaterAddText;
+                RemoveLabelFormat = localization.RepeaterRemoveLabelFormat;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
     // Row keys live apart from the items, because value-equal items (records,
     // numbers) would produce duplicate @key values.
     private readonly List<object> _keys = [];

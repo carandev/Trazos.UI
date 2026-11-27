@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Microsoft.AspNetCore.Components;
 
@@ -5,6 +6,13 @@ namespace Trazos.UI.Components;
 
 public partial class WhatsAppButton
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private TrazosLocalization Texts => _texts ??= TrazosLocalization.Resolve(TrazosServices);
+
+    private TrazosLocalization? _texts;
     [Parameter]
     public required string PhoneNumber { get; set; }
 

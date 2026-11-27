@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
         configure?.Invoke(options);
 
         services.TryAddSingleton(options);
+        services.TryAddSingleton(options.Localization);
         services.TryAddScoped<IDialogService, DialogService>();
         // The prompt shares the confirm service instance, so one container shows both.
         services.TryAddScoped<IPromptDialogService>(sp =>
