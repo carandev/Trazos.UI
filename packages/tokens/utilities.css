@@ -44,6 +44,55 @@
 }
 
 /* ==========================================================================
+   Scrollbars (global, themed)
+   Every scrollable area of the app reads the --trazos-scrollbar-* tokens,
+   which the dark theme redefines, so the scrollbars follow the theme.
+
+   The rules sit under [data-theme], the attribute the theme system already
+   uses: an app that sets it gets the themed scrollbars, and an app that does
+   not keeps the scrollbar of its browser. Both properties are inherited, so
+   the descendants of the themed element (the AppShell, the modal body, the
+   table wrapper, the lists that open over the page) are covered as well.
+   ========================================================================== */
+
+[data-theme],
+[data-theme] * {
+    scrollbar-color: var(--trazos-scrollbar-thumb) var(--trazos-scrollbar-track);
+    /* scrollbar-width only takes auto, thin or none, so the pixel width of
+       --trazos-scrollbar-width cannot be used here. "auto" leaves the width
+       to the platform, which keeps the "always show scrollbars" preference of
+       the operating system working. */
+    scrollbar-width: auto;
+}
+
+/*
+   The rounded, hand-drawn thumb needs the legacy ::-webkit-scrollbar rules.
+   A browser that understands the standard properties above ignores them, and
+   a custom webkit scrollbar always takes layout space, which would take the
+   overlay scrollbars of the platform away. So the hand-drawn thumb is only
+   drawn where the standard properties are missing.
+*/
+@supports not (scrollbar-color: auto) {
+    [data-theme] ::-webkit-scrollbar {
+        width: var(--trazos-scrollbar-width);
+        height: var(--trazos-scrollbar-width);
+    }
+
+    [data-theme] ::-webkit-scrollbar-track {
+        background-color: var(--trazos-scrollbar-track);
+    }
+
+    [data-theme] ::-webkit-scrollbar-thumb {
+        background-color: var(--trazos-scrollbar-thumb);
+        border-radius: 999px;
+    }
+
+    [data-theme] ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--trazos-scrollbar-thumb-hover);
+    }
+}
+
+/* ==========================================================================
    Print helpers
    Printed pages use the light tokens (see tokens.css). Hide controls with
    .trazos-no-print, show print-only content (signatures, legal notes) with

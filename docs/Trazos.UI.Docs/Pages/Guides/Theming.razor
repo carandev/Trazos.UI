@@ -89,6 +89,26 @@
     </p>
     <CodeBlock Language="css" Code="@OverrideCode" />
 
+    <h2 class="docs-h2">@L.T("Scrollbars follow the theme", "Las barras de desplazamiento siguen el tema")</h2>
+    <p>
+        <Tr>
+            <En>The scrollbars are global: every scrollable area of the app (the body of the modal, the table wrapper, the lists that open over the page) reads the <code>--trazos-scrollbar-*</code> tokens. The rules live under <code>[data-theme]</code>, so an app that sets the attribute gets the themed scrollbars, and an app that does not keeps the scrollbar of its browser.</En>
+            <Es>Las barras de desplazamiento son globales: toda área desplazable de la app (el cuerpo del modal, el contenedor de la tabla, las listas que se abren sobre la página) lee los tokens <code>--trazos-scrollbar-*</code>. Las reglas viven bajo <code>[data-theme]</code>, así que una app que define el atributo obtiene las barras con tema, y una que no conserva la barra de su navegador.</Es>
+        </Tr>
+    </p>
+    <p>
+        <Tr>
+            <En>The standard <code>scrollbar-color</code> and <code>scrollbar-width</code> properties do the work. Browsers that do not support them yet draw the rounded, hand-drawn thumb with the <code>::-webkit-scrollbar</code> rules, and a browser without either support keeps its own scrollbar.</En>
+            <Es>Las propiedades estándar <code>scrollbar-color</code> y <code>scrollbar-width</code> hacen el trabajo. Los navegadores que aún no las soportan dibujan el pulgar redondeado, dibujado a mano, con las reglas <code>::-webkit-scrollbar</code>, y un navegador sin ninguno de los dos soportes conserva su propia barra.</Es>
+        </Tr>
+    </p>
+    <p>
+        <Tr>
+            <En>The thumb keeps a 3:1 contrast against the track in both themes, and the scrollbars are never hidden: the overlay scrollbars of mobile and the "always show scrollbars" preference of the operating system keep working.</En>
+            <Es>El pulgar mantiene un contraste de 3:1 contra la pista en ambos temas, y las barras nunca se ocultan: las barras superpuestas del móvil y la preferencia "mostrar siempre las barras" del sistema siguen funcionando.</Es>
+        </Tr>
+    </p>
+
     <section class="docs-api">
         <h2 class="docs-h2">@L.T("Main tokens", "Tokens principales")</h2>
         <p>
@@ -153,6 +173,9 @@
         new("--trazos-gold", "#D97706", "#F2A541", L.T("Warnings.", "Advertencias.")),
         new("--trazos-lavender", "#7C5AA0", "#B9A3D9", L.T("Highlights and calendar tone.", "Resaltados y tono del calendario.")),
         new("--trazos-sky", "#4E6D96", "#8FB3DE", L.T("Information.", "Información.")),
+        new("--trazos-scrollbar-thumb", "#8C7E77", "#8C7E77", L.T("The draggable bar of every scrollbar.", "La barra arrastrable de cada barra de desplazamiento.")),
+        new("--trazos-scrollbar-thumb-hover", "#5A4C46", "#B3A497", L.T("The bar under the pointer.", "La barra bajo el puntero.")),
+        new("--trazos-scrollbar-track", "#F4ECE0", "#1E1814", L.T("The groove behind the bar.", "La ranura detrás de la barra.")),
     ];
 
     private const string HtmlCode = """

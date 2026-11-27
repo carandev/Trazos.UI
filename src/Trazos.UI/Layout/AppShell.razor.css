@@ -8,6 +8,10 @@
     min-height: 100vh;
     background-color: var(--trazos-page);
     color: var(--trazos-text);
+    /* One opt-in family for the whole shell: the sidebar and the content read
+       the same token, so they cannot drift apart. Unset, the shell inherits
+       the host app's font (no change for existing apps). */
+    font-family: var(--trazos-font-ui, inherit);
 }
 
 /* Sidebar Desktop */

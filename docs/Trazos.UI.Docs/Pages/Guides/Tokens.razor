@@ -48,6 +48,60 @@
         }
     </div>
 
+    <h2 class="docs-h2">@L.T("Scrollbars", "Barras de desplazamiento")</h2>
+    <p>
+        <Tr>
+            <En>The scrollbars are global and follow the theme: they read these tokens, and the dark theme redefines them.
+                The thumb keeps a 3:1 contrast against the track, so it is always visible.</En>
+            <Es>Las barras de desplazamiento son globales y siguen el tema: leen estos tokens, y el tema oscuro los redefine.
+                El pulgar mantiene un contraste de 3:1 contra la pista, así que siempre se ve.</Es>
+        </Tr>
+    </p>
+    <div class="docs-api-scroll">
+        <table class="docs-api-table">
+            <thead>
+                <tr>
+                    <th>@L.T("Token", "Token")</th>
+                    <th>@L.T("Light", "Claro")</th>
+                    <th>@L.T("Dark", "Oscuro")</th>
+                    <th>@L.T("Used for", "Uso")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var scrollbar in Scrollbars)
+                {
+                    <tr>
+                        <td><code>@scrollbar.Name</code></td>
+                        <td>
+                            @if (scrollbar.Light.StartsWith('#'))
+                            {
+                                <span class="docs-token-dot" style="background:@scrollbar.Light"></span>
+                            }
+                            <code>@scrollbar.Light</code>
+                        </td>
+                        <td>
+                            @if (scrollbar.Dark.StartsWith('#'))
+                            {
+                                <span class="docs-token-dot" style="background:@scrollbar.Dark"></span>
+                            }
+                            <code>@scrollbar.Dark</code>
+                        </td>
+                        <td>@scrollbar.Use</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p>
+        <Tr>
+            <En>The styles already apply them to every scrollable area of the app, under <code>[data-theme]</code>.
+                To build a scrollbar of your own, read the same tokens:</En>
+            <Es>Los estilos ya los aplican a toda área desplazable de la app, bajo <code>[data-theme]</code>.
+                Para construir tu propia barra, lee los mismos tokens:</Es>
+        </Tr>
+    </p>
+    <CodeBlock Language="css" Code="@ScrollbarUsageCode" />
+
     <h2 class="docs-h2">@L.T("Using the tokens", "Uso de los tokens")</h2>
     <p>
         @if (F.IsReact)
@@ -81,6 +135,7 @@
     private sealed record Token(string Name, string Value);
     private sealed record ColorGroup(string Title, IReadOnlyList<Token> Tokens);
     private sealed record FontToken(string Name, string Sample, string Usage);
+    private sealed record ScrollbarToken(string Name, string Light, string Dark, string Use);
 
     private IReadOnlyList<ColorGroup> ColorGroups =>
     [
@@ -111,6 +166,15 @@
         new("--trazos-font-display", L.T("Marcellus for headings", "Marcellus para encabezados"), L.T("Headings, badges and titles. Also available as the .trazos-heading class.", "Encabezados, insignias y títulos. También disponible como la clase .trazos-heading.")),
         new("--trazos-font-hand", L.T("Caveat, a handwritten note", "Caveat, una nota escrita a mano"), L.T("Accents and annotations. Also available as the .trazos-handwriting class.", "Acentos y anotaciones. También disponible como la clase .trazos-handwriting.")),
         new("--trazos-font-sans", L.T("Plus Jakarta Sans for reading", "Plus Jakarta Sans para la lectura"), L.T("Body text, inputs and buttons.", "Texto de cuerpo, campos y botones.")),
+        new("--trazos-font-ui", L.T("Opt-in family of the interface", "Familia opcional de la interfaz"), L.T("The AppShell sidebar and its content, so both share one family. Not declared by default: unset, the shell inherits the app's font. Set it (for example to var(--trazos-font-sans)) to move the whole shell to one family.", "La barra lateral del AppShell y su contenido, para que ambos compartan familia. No se declara por defecto: sin valor, el shell hereda la fuente de la app. Defínelo (por ejemplo, var(--trazos-font-sans)) para mover todo el shell a una sola familia.")),
+    ];
+
+    private IReadOnlyList<ScrollbarToken> Scrollbars =>
+    [
+        new("--trazos-scrollbar-thumb", "#8C7E77", "#8C7E77", L.T("The draggable bar.", "La barra arrastrable.")),
+        new("--trazos-scrollbar-thumb-hover", "#5A4C46", "#B3A497", L.T("The bar under the pointer.", "La barra bajo el puntero.")),
+        new("--trazos-scrollbar-track", "#F4ECE0", "#1E1814", L.T("The groove behind the bar.", "La ranura detrás de la barra.")),
+        new("--trazos-scrollbar-width", "12px", "12px", L.T("Thickness of the scrollbar where the browser draws it with the legacy rules.", "Grosor de la barra donde el navegador la dibuja con las reglas heredadas.")),
     ];
 
     private static readonly IReadOnlyList<string> Radii =
@@ -146,6 +210,12 @@
             box-shadow: var(--trazos-shadow-soft);
             color: var(--trazos-color-ink);
             font-family: var(--trazos-font-sans);
+        }
+        """;
+
+    private const string ScrollbarUsageCode = """
+        .my-scroll-area {
+            scrollbar-color: var(--trazos-scrollbar-thumb) var(--trazos-scrollbar-track);
         }
         """;
 }
