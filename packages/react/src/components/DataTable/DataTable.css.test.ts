@@ -6,7 +6,7 @@ function rule(css: string, selector: string): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const match = css.match(new RegExp(`^[ \\t]*${escaped}[ \\t]*\\{([^}]*)\\}`, 'm'));
   if (match == null) throw new Error(`rule not found: ${selector}`);
-  return match[1];
+  return match[1] ?? "";
 }
 
 describe('DataTable stylesheet', () => {
