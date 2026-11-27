@@ -57,6 +57,38 @@
     gap: 1rem;
 }
 
+/* Context slot of the top bar (the company switcher, for example) */
+.trazos-shell-topbar-context {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* User menu, at the end of the top bar */
+.trazos-shell-topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Brand at the top of the sidebar */
+.trazos-shell-sidebar-brand {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1.5px solid var(--trazos-border-soft);
+}
+
+/* User menu inside the mobile drawer */
+.trazos-shell-drawer-user {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1.5px solid var(--trazos-border-soft);
+}
+
 .trazos-hamburger-btn {
     display: none;
     align-items: center;

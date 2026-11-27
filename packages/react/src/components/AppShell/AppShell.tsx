@@ -16,6 +16,12 @@ export interface AppShellProps extends ComponentPropsWithRef<'div'> {
   brand?: ReactNode;
   sidebar?: ReactNode;
   topBar?: ReactNode;
+  /** Content of the context slot of the top bar, such as the active company switcher. */
+  context?: ReactNode;
+  /** Content of the user menu, at the right end of the top bar and at the end of the mobile drawer. */
+  userMenu?: ReactNode;
+  /** Repeats the brand at the top of the desktop sidebar. Off by default, so existing layouts do not change. */
+  showBrandInSidebar?: boolean;
   /** Mobile drawer header; defaults to `brand`. */
   drawerHeader?: ReactNode;
   /** Mobile drawer content; defaults to `sidebar`. */
@@ -38,6 +44,9 @@ export function AppShell({
   brand,
   sidebar,
   topBar,
+  context,
+  userMenu,
+  showBrandInSidebar = false,
   drawerHeader,
   drawerContent,
   containerClass = '',
@@ -68,6 +77,7 @@ export function AppShell({
       <ConfirmDialogProvider>
         <ToastProvider>
           <aside className="trazos-shell-sidebar" aria-label={sidebarAriaLabel ?? localization.shellNavigationLabel}>
+            {showBrandInSidebar && brand != null && <div className="trazos-shell-sidebar-brand">{brand}</div>}
             {sidebar}
           </aside>
 
@@ -111,7 +121,12 @@ export function AppShell({
                 )}
               </div>
 
-              <div className="trazos-shell-topbar-right">{topBar}</div>
+              {context != null && <div className="trazos-shell-topbar-context">{context}</div>}
+
+              <div className="trazos-shell-topbar-right">
+                {topBar}
+                {userMenu != null && <div className="trazos-shell-topbar-user">{userMenu}</div>}
+              </div>
             </header>
 
             <main className="trazos-shell-content">
@@ -123,6 +138,7 @@ export function AppShell({
             {/* Delegates clicks from the real links/buttons inside; it is not itself interactive. */}
             {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
             <div onClick={handleDrawerClick}>{drawerContent ?? sidebar}</div>
+            {userMenu != null && <div className="trazos-shell-drawer-user">{userMenu}</div>}
           </Drawer>
         </ToastProvider>
       </ConfirmDialogProvider>

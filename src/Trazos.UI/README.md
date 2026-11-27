@@ -18,7 +18,7 @@
   - `Drawer`: Mobile responsive slide-out drawer with native touch-swipe gestures and body scroll lock.
   - `Toast`: Global notification toast system.
   - `LoadingSpinner`: Artisanal dual-ring spinning halo with overlay and message support.
-  - `AppShell`: Ready-to-use application layout with desktop sidebar, topbar, and mobile drawer.
+  - `AppShell`: Ready-to-use application layout with desktop sidebar, topbar, and mobile drawer. The top bar has fixed slots: `Brand` on the left, `Context` in the middle (the active company switcher, for example) and `UserMenu` on the right (change password, sign out); the mobile drawer repeats the brand and the user menu, so signing out is reachable on a phone. Set `ShowBrandInSidebar` to repeat the brand at the top of the desktop sidebar.
   - `MonthCalendar<TItem>`: Generic month grid with day selection, month navigation and colored item chips (`CalendarItemTone`). On small screens items collapse into colored dots.
   - `RadioCardGroup<TValue>`: Mutually exclusive options rendered as cards with title, description and icon. Uses native radios (keyboard and screen-reader friendly).
   - `Autocomplete<TItem>`: Debounced async search, or a preloaded `Items` list filtered in memory, with keyboard navigation, custom item templates, and either a "selected" chip or clear-on-select mode. `AutocompleteSelect<TItem, TValue>` binds the chosen item's id.
@@ -31,6 +31,7 @@
   - `FormGrid`, `FormActions`, `FilterBar`, `Repeater<TItem>`: Responsive field grids, a submit bar that can stick on phones, a filter row above lists, and editable rows for tiered tables.
   - `DataTable<TItem>` with `SortHeader`, toolbar, totals row, row actions and a `Pagination` slot; `Pagination` also works alone.
   - `DescriptionList`, `Stat`, `ProgressBar`, `Stepper`: Detail grids, dashboard numbers, progress and multi-step indicators.
+  - `Tabs`, `TabItem`: Tab strip with underline, pills and contained variants, icons and badges, controlled by index (`ActiveIndex`) or by key (`ActiveKey`). With `BindToQuery` the active tab lives in the query string of the URL (`?tab=resultado`), so Back and Forward restore it; the URL is replaced, not pushed.
   - `Alert`, `IPromptDialogService.PromptAsync`: Inline persistent messages and a confirmation that requires a typed reason.
   - `PageHeader`, `Breadcrumbs`, `Divider`, `Ribbon`, `NoPrint`, `PrintOnly`: Page structure, status marks and print helpers. The page header draws the back control above the title: a link with `BackHref` or a button with `OnBack`. Printed pages always use the light tokens.
 - **Decoration**:

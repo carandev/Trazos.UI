@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Profiler, createRef, useState } from 'react';
+import { Profiler, act, createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TabItem, Tabs } from './index';
 import { expectNoA11yViolations } from '../../../test/a11y';
@@ -238,5 +238,117 @@ describe('Tabs', () => {
   it('has no accessibility violations', async () => {
     const { container } = render(<Keyed variant="pills" />);
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('Tabs bindToQuery', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/');
+    vi.restoreAllMocks();
+  });
+
+  const setUrl = (url: string) => {
+    window.history.replaceState(null, '', url);
+  };
+
+  it('takes the active tab from the query string on mount', () => {
+    setUrl('/events?tab=b');
+    render(<Keyed bindToQuery />);
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
+    expect(tab('Alpha')).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Panel b');
+  });
+
+  it('matches the key of the query string without caring about the case', () => {
+    setUrl('/events?tab=B');
+    render(<Keyed bindToQuery />);
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('falls back to the index when the tabs have no key', () => {
+    setUrl('/events?tab=1');
+    render(<Basic bindToQuery />);
+    expect(tab('Two')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('keeps the default tab when the query string has an unknown value', () => {
+    setUrl('/events?tab=nope');
+    render(<Keyed bindToQuery />);
+    expect(tab('Alpha')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('reads the tab from a query parameter with another name', () => {
+    setUrl('/events?section=b');
+    render(<Keyed bindToQuery queryParameter="section" />);
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('reports the tab of the query string to the app', () => {
+    const onActiveIndexChange = vi.fn();
+    const onActiveKeyChange = vi.fn();
+    setUrl('/events?tab=b');
+    render(<Keyed bindToQuery onActiveIndexChange={onActiveIndexChange} onActiveKeyChange={onActiveKeyChange} />);
+    expect(onActiveIndexChange).toHaveBeenCalledExactlyOnceWith(1);
+    expect(onActiveKeyChange).toHaveBeenCalledExactlyOnceWith('b');
+  });
+
+  it('reports the tab the user picks once, without reporting it again for the url', async () => {
+    const onActiveIndexChange = vi.fn();
+    const onActiveKeyChange = vi.fn();
+    setUrl('/events?tab=a');
+    render(<Keyed bindToQuery onActiveIndexChange={onActiveIndexChange} onActiveKeyChange={onActiveKeyChange} />);
+    await userEvent.click(tab('Beta'));
+    expect(onActiveIndexChange.mock.calls).toEqual([[0], [1]]);
+    expect(onActiveKeyChange.mock.calls).toEqual([['a'], ['b']]);
+  });
+
+  it('writes the selected tab to the query string and keeps the other parameters', async () => {
+    setUrl('/events?tab=a&filter=open');
+    render(<Keyed bindToQuery />);
+    await userEvent.click(tab('Beta'));
+    expect(window.location.pathname).toBe('/events');
+    expect(window.location.search).toContain('tab=b');
+    expect(window.location.search).toContain('filter=open');
+  });
+
+  it('replaces the history entry instead of adding one', async () => {
+    setUrl('/events?tab=a');
+    const replaceState = vi.spyOn(window.history, 'replaceState');
+    const pushState = vi.spyOn(window.history, 'pushState');
+    render(<Keyed bindToQuery />);
+    await userEvent.click(tab('Beta'));
+    expect(replaceState).toHaveBeenCalled();
+    expect(pushState).not.toHaveBeenCalled();
+  });
+
+  it('writes the index of a tab without a key', async () => {
+    setUrl('/events');
+    render(<Basic bindToQuery />);
+    await userEvent.click(tab('Two'));
+    expect(window.location.search).toContain('tab=1');
+  });
+
+  it('leaves the url alone when bindToQuery is off', async () => {
+    setUrl('/events?tab=a');
+    const replaceState = vi.spyOn(window.history, 'replaceState');
+    render(<Keyed />);
+    await userEvent.click(tab('Beta'));
+    expect(replaceState).not.toHaveBeenCalled();
+    expect(window.location.search).toBe('?tab=a');
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('selects the tab of the url when the browser goes back or forward', () => {
+    setUrl('/events?tab=a');
+    render(<Keyed bindToQuery />);
+    expect(tab('Alpha')).toHaveAttribute('aria-selected', 'true');
+
+    window.history.pushState(null, '', '/events?tab=b');
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
+    expect(tab('Alpha')).toHaveAttribute('aria-selected', 'false');
   });
 });

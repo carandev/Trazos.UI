@@ -38,6 +38,44 @@
         <CodeBlock Code="@LayoutCode" />
     }
 
+    <h2 class="docs-h2">@L.T("Top bar slots", "Espacios de la barra superior")</h2>
+    <p>
+        @if (F.IsReact)
+        {
+            <Tr>
+                <En>The top bar has three fixed positions: the <code>brand</code> on the left, the <code>context</code> slot in
+                    the middle (the active company switcher, for example) and the <code>userMenu</code> on the right (change
+                    password, sign out). The mobile drawer reuses the brand and the user menu, so signing out is reachable on
+                    a phone.</En>
+                <Es>La barra superior tiene tres posiciones fijas: la <code>brand</code> a la izquierda, el espacio
+                    <code>context</code> en el centro (el selector de empresa activa, por ejemplo) y el <code>userMenu</code> a
+                    la derecha (cambiar contraseña, cerrar sesión). El panel lateral móvil reutiliza la marca y el menú de
+                    usuario, así que cerrar sesión también se puede en el teléfono.</Es>
+            </Tr>
+        }
+        else
+        {
+            <Tr>
+                <En>The top bar has three fixed positions: the <code>Brand</code> on the left, the <code>Context</code> slot in
+                    the middle (the active company switcher, for example) and the <code>UserMenu</code> on the right (change
+                    password, sign out). The mobile drawer reuses the brand and the user menu, so signing out is reachable on
+                    a phone.</En>
+                <Es>La barra superior tiene tres posiciones fijas: el <code>Brand</code> a la izquierda, el espacio
+                    <code>Context</code> en el centro (el selector de empresa activa, por ejemplo) y el <code>UserMenu</code> a
+                    la derecha (cambiar contraseña, cerrar sesión). El panel lateral móvil reutiliza la marca y el menú de
+                    usuario, así que cerrar sesión también se puede en el teléfono.</Es>
+            </Tr>
+        }
+    </p>
+    @if (F.IsReact)
+    {
+        <DemoBlock React="app-shell/slots" ShowCode="true" />
+    }
+    else
+    {
+        <CodeBlock Code="@SlotsCode" />
+    }
+
     <h2 class="docs-h2">@L.T("Environment badge", "Insignia del entorno")</h2>
     <p>
         @if (F.IsReact)
@@ -85,11 +123,35 @@
         </AppShell>
         """;
 
+    private const string SlotsCode = """
+        <AppShell>
+            <Brand>
+                <a href="/" class="brand">My app</a>
+            </Brand>
+            <Context>
+                <CompanySwitcher />
+            </Context>
+            <UserMenu>
+                <a href="/account">Change password</a>
+                <button type="button" @onclick="SignOutAsync">Sign out</button>
+            </UserMenu>
+            <Sidebar>
+                <NavLink href="/">Home</NavLink>
+            </Sidebar>
+            <Body>
+                @Body
+            </Body>
+        </AppShell>
+        """;
+
     private IReadOnlyList<ApiParam> Params =>
     [
-        new("Brand", "RenderFragment?", null, L.T("Logo or name in the top bar. Also used as the drawer header.", "Logo o nombre en la barra superior. También se usa como encabezado del panel lateral.")),
+        new("Brand", "RenderFragment?", null, L.T("Logo or name in the top bar. Also used as the drawer header, and at the top of the sidebar with ShowBrandInSidebar.", "Logo o nombre en la barra superior. También se usa como encabezado del panel lateral, y al inicio de la barra lateral con ShowBrandInSidebar.")),
+        new("ShowBrandInSidebar", "bool", "false", L.T("Repeats the Brand at the top of the desktop sidebar. Off by default, so existing layouts do not change.", "Repite el Brand al inicio de la barra lateral de escritorio. Desactivado por defecto, para no cambiar los diseños existentes.")),
         new("Sidebar", "RenderFragment?", null, L.T("Navigation shown on desktop and, by default, inside the mobile drawer.", "Navegación que se muestra en escritorio y, por defecto, dentro del panel lateral móvil.")),
         new("TopBar", "RenderFragment?", null, L.T("Content on the right side of the top bar.", "Contenido del lado derecho de la barra superior.")),
+        new("Context", "RenderFragment?", null, L.T("Content in the middle of the top bar, such as the active company switcher.", "Contenido en el centro de la barra superior, como el selector de empresa activa.")),
+        new("UserMenu", "RenderFragment?", null, L.T("User menu at the right end of the top bar. It is repeated at the end of the mobile drawer, so signing out is reachable on a phone.", "Menú de usuario al final de la barra superior. Se repite al final del panel lateral móvil, para que cerrar sesión sea posible en el teléfono.")),
         new("DrawerHeader", "RenderFragment?", null, L.T("Overrides Brand in the drawer header.", "Reemplaza a Brand en el encabezado del panel lateral.")),
         new("DrawerContent", "RenderFragment?", null, L.T("Overrides Sidebar inside the drawer.", "Reemplaza a Sidebar dentro del panel lateral.")),
         new("Body", "RenderFragment?", null, L.T("Page content.", "Contenido de la página.")),
@@ -105,9 +167,12 @@
 
     private IReadOnlyList<ApiParam> ReactParams =>
     [
-        new("brand", "ReactNode", null, L.T("Logo or name in the top bar. Also used as the drawer header.", "Logo o nombre en la barra superior. También se usa como encabezado del panel lateral.")),
+        new("brand", "ReactNode", null, L.T("Logo or name in the top bar. Also used as the drawer header, and at the top of the sidebar with ShowBrandInSidebar.", "Logo o nombre en la barra superior. También se usa como encabezado del panel lateral, y al inicio de la barra lateral con ShowBrandInSidebar.")),
+        new("showBrandInSidebar", "boolean", "false", L.T("Repeats the brand at the top of the desktop sidebar. Off by default, so existing layouts do not change.", "Repite la marca al inicio de la barra lateral de escritorio. Desactivado por defecto, para no cambiar los diseños existentes.")),
         new("sidebar", "ReactNode", null, L.T("Navigation shown on desktop and, by default, inside the mobile drawer.", "Navegación que se muestra en escritorio y, por defecto, dentro del panel lateral móvil.")),
         new("topBar", "ReactNode", null, L.T("Content on the right side of the top bar.", "Contenido del lado derecho de la barra superior.")),
+        new("context", "ReactNode", null, L.T("Content in the middle of the top bar, such as the active company switcher.", "Contenido en el centro de la barra superior, como el selector de empresa activa.")),
+        new("userMenu", "ReactNode", null, L.T("User menu at the right end of the top bar. It is repeated at the end of the mobile drawer, so signing out is reachable on a phone.", "Menú de usuario al final de la barra superior. Se repite al final del panel lateral móvil, para que cerrar sesión sea posible en el teléfono.")),
         new("drawerHeader", "ReactNode", null, L.T("Overrides brand in the drawer header.", "Reemplaza a brand en el encabezado del panel lateral.")),
         new("drawerContent", "ReactNode", null, L.T("Overrides sidebar inside the drawer.", "Reemplaza a sidebar dentro del panel lateral.")),
         new("children", "ReactNode", null, L.T("Page content.", "Contenido de la página.")),

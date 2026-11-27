@@ -145,7 +145,7 @@ export function RenameFlow() {
 | `DescriptionList` + `DescriptionItem` | Label/value grid: `columns`, `bordered`, `hint`, `emptyText`, `fullWidth` |
 | `Stat` | `label`, `value`, `delta`, `trend`, `inverted`, `icon` |
 | `ProgressBar`, `Stepper` | Progress with `valueText` or `indeterminate`; steps with `current` |
-| `Tabs` / `TabItem` | `variant`: `underline` `pills` `contained`; controlled by `activeIndex` or `activeKey` (`TabItem tabKey`) |
+| `Tabs` / `TabItem` | `variant`: `underline` `pills` `contained`; controlled by `activeIndex` or `activeKey` (`TabItem tabKey`); `bindToQuery` + `queryParameter` keep the active tab in the URL |
 | `MonthCalendar<T>` | `items` + `startSelector`/`endSelector`/`titleSelector`/`toneSelector`, `month`, `selectedDate`, `onItemClick`; helpers `getGridStart`, `getGridEndExclusive` |
 | `Modal` | `open` + `onOpenChange`, `title`, `footer`, `size`, `closeOnBackdropClick`, `closeButtonAriaLabel` |
 | `Drawer` | `open` + `onOpenChange`, `title`, `header` |
@@ -166,7 +166,7 @@ export function RenameFlow() {
 | `TrazosLinkProvider` | `component` renders the library's navigational links, such as a router's `Link`; see [Router links](#router-links) |
 | `PageHeader`, `Breadcrumbs`, `Divider` | Page title with breadcrumbs or back link and actions; `backHref` + `backLabel` draw the back link, `onBack` draws the same control as a button; trail with `aria-current`; separator with optional `label` |
 | `Ribbon`, `NoPrint`, `PrintOnly` | Corner status band; print helpers. Printed pages always use the light tokens |
-| `AppShell` | `brand`, `sidebar`, `topBar`, `drawerHeader`, `drawerContent`, `isDevelopment`, `environmentName`, `showEnvironmentBadge` |
+| `AppShell` | `brand`, `sidebar`, `topBar`, `context`, `userMenu`, `showBrandInSidebar`, `drawerHeader`, `drawerContent`, `isDevelopment`, `environmentName`, `showEnvironmentBadge` |
 
 Every component forwards `ref`, `className` and native attributes to its root element (form controls: to the native `<input>`, `<textarea>` or `<select>`). Variant unions mirror the Blazor `*Variant` enums (`ButtonVariant.Primary` → `'primary'`). Default texts (aria-labels, "Confirmar", "Sin resultados", month names) match the Blazor library, which is Spanish-first; override them with props, or for the whole app with a [provider](#localization). Newer website components (`CopyButton`, `ThemeToggle`, `SiteHeader`) have no default texts, so their labels are required props. `CopyButton` and `ThemeToggle` forward native attributes to the button, and `LinkListItem` to the link.
 

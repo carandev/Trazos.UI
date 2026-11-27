@@ -57,6 +57,38 @@
     gap: 1rem;
 }
 
+/* Contexto de la barra superior (selector de empresa, por ejemplo) */
+.trazos-shell-topbar-context {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Menú de usuario, al final de la barra superior */
+.trazos-shell-topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Marca al inicio de la barra lateral */
+.trazos-shell-sidebar-brand {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1.5px solid var(--trazos-border-soft);
+}
+
+/* Menú de usuario dentro del panel lateral móvil */
+.trazos-shell-drawer-user {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1.5px solid var(--trazos-border-soft);
+}
+
 .trazos-hamburger-btn {
     display: none;
     align-items: center;

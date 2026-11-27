@@ -1,15 +1,26 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
 
 namespace Trazos.UI.Components;
 
-public partial class Tabs : ComponentBase
+public partial class Tabs : ComponentBase, IDisposable
 {
     private readonly List<TabItem> _tabs = [];
     private readonly string _id = "trazos-tabs-" + Guid.NewGuid().ToString("N")[..8];
+
+    /// <summary>The tab the query string points to, when it matches one.</summary>
+    private int? _queryIndex;
+    private bool _queryApplied;
+    private bool _listensToLocation;
+    private bool _disposed;
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
 
     [Parameter]
     public TabsVariant Variant { get; set; } = TabsVariant.Underline;
@@ -26,6 +37,17 @@ public partial class Tabs : ComponentBase
     [Parameter]
     public EventCallback<string?> ActiveKeyChanged { get; set; }
 
+    /// <summary>
+    /// Keeps the active tab in the query string of the URL, so Back and Forward restore it.
+    /// Off by default: without it the component never touches the URL.
+    /// </summary>
+    [Parameter]
+    public bool BindToQuery { get; set; }
+
+    /// <summary>Name of the query parameter that holds the active tab. Defaults to "tab".</summary>
+    [Parameter]
+    public string QueryParameter { get; set; } = "tab";
+
     [Parameter]
     public string? Class { get; set; }
 
@@ -40,6 +62,12 @@ public partial class Tabs : ComponentBase
         get
         {
             if (_tabs.Count == 0) return null;
+
+            // The query string wins while it points to one of the tabs.
+            if (_queryIndex is int queryIndex && queryIndex >= 0 && queryIndex < _tabs.Count)
+            {
+                return _tabs[queryIndex];
+            }
 
             if (!string.IsNullOrEmpty(ActiveKey))
             {
@@ -63,6 +91,9 @@ public partial class Tabs : ComponentBase
         _ => "underline"
     };
 
+    /// <summary>The name of the query parameter, with the default when the app leaves it empty.</summary>
+    private string QueryParameterName => string.IsNullOrWhiteSpace(QueryParameter) ? "tab" : QueryParameter;
+
     internal void AddTab(TabItem tab)
     {
         if (!_tabs.Contains(tab))
@@ -85,6 +116,36 @@ public partial class Tabs : ComponentBase
         StateHasChanged();
     }
 
+    protected override void OnParametersSet()
+    {
+        if (BindToQuery && !_listensToLocation)
+        {
+            Navigation.LocationChanged += HandleLocationChanged;
+            _listensToLocation = true;
+        }
+        else if (!BindToQuery && _listensToLocation)
+        {
+            Navigation.LocationChanged -= HandleLocationChanged;
+            _listensToLocation = false;
+        }
+    }
+
+    /// <summary>
+    /// Reads the query string once the tabs are known, so the tab of the URL is the active one.
+    /// The tabs register themselves while the first render runs, so the query is read afterwards.
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!BindToQuery || _queryApplied || _tabs.Count == 0) return;
+        _queryApplied = true;
+
+        var resolved = ResolveFromUri(Navigation.Uri);
+        if (resolved is null) return;
+
+        await ApplySelectionAsync(resolved.Value);
+        StateHasChanged();
+    }
+
     private async Task SelectTabAsync(TabItem tab, int index)
     {
         if (tab.Disabled) return;
@@ -104,11 +165,22 @@ public partial class Tabs : ComponentBase
             }
         }
 
+        if (BindToQuery)
+        {
+            _queryIndex = index;
+            WriteQuery(tab, index);
+        }
+
         StateHasChanged();
     }
 
     private bool IsTabActive(TabItem tab, int index)
     {
+        if (_queryIndex is int queryIndex)
+        {
+            return index == queryIndex;
+        }
+
         if (!string.IsNullOrEmpty(ActiveKey) && !string.IsNullOrEmpty(tab.Key))
         {
             return string.Equals(tab.Key, ActiveKey, StringComparison.OrdinalIgnoreCase);
@@ -117,8 +189,121 @@ public partial class Tabs : ComponentBase
         return index == ActiveIndex || (ActiveTab == tab);
     }
 
+    /// <summary>The tab the query string points to, or null when it points to none of them.</summary>
+    private TabSelection? ResolveFromUri(string? uri)
+    {
+        if (_tabs.Count == 0) return null;
+
+        var value = ReadQueryValue(uri, QueryParameterName);
+        if (string.IsNullOrEmpty(value)) return null;
+
+        for (var i = 0; i < _tabs.Count; i++)
+        {
+            var key = _tabs[i].Key;
+            if (!string.IsNullOrEmpty(key) && string.Equals(key, value, StringComparison.OrdinalIgnoreCase))
+            {
+                return new TabSelection(i, key);
+            }
+        }
+
+        // Tabs without a key are addressed by their position.
+        if (_tabs.All(t => string.IsNullOrEmpty(t.Key))
+            && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index)
+            && index >= 0 && index < _tabs.Count)
+        {
+            return new TabSelection(index, null);
+        }
+
+        return null;
+    }
+
+    private async Task ApplySelectionAsync(TabSelection selection)
+    {
+        _queryIndex = selection.Index;
+
+        ActiveIndex = selection.Index;
+        if (ActiveIndexChanged.HasDelegate)
+        {
+            await ActiveIndexChanged.InvokeAsync(selection.Index);
+        }
+
+        ActiveKey = selection.Key;
+        if (selection.Key != null && ActiveKeyChanged.HasDelegate)
+        {
+            await ActiveKeyChanged.InvokeAsync(selection.Key);
+        }
+    }
+
+    /// <summary>Writes the selected tab to the query string, replacing the history entry.</summary>
+    private void WriteQuery(TabItem tab, int index)
+    {
+        var value = !string.IsNullOrEmpty(tab.Key) ? tab.Key : index.ToString(CultureInfo.InvariantCulture);
+        var uri = Navigation.GetUriWithQueryParameter(QueryParameterName, value);
+        Navigation.NavigateTo(uri, replace: true);
+    }
+
+    private void HandleLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (!BindToQuery || _disposed) return;
+
+        _ = InvokeAsync(async () =>
+        {
+            var resolved = ResolveFromUri(e.Location);
+            if (resolved is not null && resolved.Value.Index == _queryIndex) return;
+
+            if (resolved is null)
+            {
+                // The URL no longer points to a tab: the parameters of the app decide again.
+                _queryIndex = null;
+            }
+            else
+            {
+                await ApplySelectionAsync(resolved.Value);
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    /// <summary>Reads a value of the query string of a URI.</summary>
+    private static string? ReadQueryValue(string? uri, string name)
+    {
+        if (string.IsNullOrEmpty(uri)) return null;
+
+        var queryStart = uri.IndexOf('?');
+        if (queryStart < 0) return null;
+
+        var queryEnd = uri.IndexOf('#', queryStart);
+        var query = queryEnd < 0 ? uri[(queryStart + 1)..] : uri[(queryStart + 1)..queryEnd];
+
+        foreach (var pair in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var separator = pair.IndexOf('=');
+            var rawName = separator < 0 ? pair : pair[..separator];
+            if (!string.Equals(Uri.UnescapeDataString(rawName.Replace('+', ' ')), name, StringComparison.Ordinal)) continue;
+
+            var rawValue = separator < 0 ? "" : pair[(separator + 1)..];
+            return Uri.UnescapeDataString(rawValue.Replace('+', ' '));
+        }
+
+        return null;
+    }
+
     private string GetTabHeaderId(TabItem tab, int index) => $"{_id}-tab-{tab.Key ?? index.ToString()}";
     private string GetTabPanelId(TabItem tab, int index) => $"{_id}-panel-{tab.Key ?? index.ToString()}";
     private string GetActiveHeaderId() => ActiveTab != null ? GetTabHeaderId(ActiveTab, _tabs.IndexOf(ActiveTab)) : string.Empty;
     private string GetActivePanelId() => ActiveTab != null ? GetTabPanelId(ActiveTab, _tabs.IndexOf(ActiveTab)) : string.Empty;
+
+    public void Dispose()
+    {
+        _disposed = true;
+        if (_listensToLocation)
+        {
+            Navigation.LocationChanged -= HandleLocationChanged;
+            _listensToLocation = false;
+        }
+    }
+
+    /// <summary>The tab the query string points to: its position and its key, when it has one.</summary>
+    private readonly record struct TabSelection(int Index, string? Key);
 }

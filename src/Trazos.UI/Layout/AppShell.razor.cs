@@ -34,6 +34,21 @@ public partial class AppShell : IDisposable
     [Parameter]
     public RenderFragment? TopBar { get; set; }
 
+    /// <summary>Content of the context slot of the top bar, such as the active company switcher.</summary>
+    [Parameter]
+    public RenderFragment? Context { get; set; }
+
+    /// <summary>
+    /// Repeats the <see cref="Brand"/> at the top of the desktop sidebar. Off by default, so existing
+    /// layouts do not change.
+    /// </summary>
+    [Parameter]
+    public bool ShowBrandInSidebar { get; set; }
+
+    /// <summary>Content of the user menu, at the right end of the top bar and at the end of the mobile drawer.</summary>
+    [Parameter]
+    public RenderFragment? UserMenu { get; set; }
+
     [Parameter]
     public RenderFragment? DrawerHeader { get; set; }
 

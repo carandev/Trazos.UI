@@ -4,6 +4,12 @@
 <div class="trazos-app-shell">
     @* Sidebar - Desktop *@
     <aside class="trazos-shell-sidebar" aria-label="@Texts.ShellNavigationLabel">
+        @if (ShowBrandInSidebar && Brand != null)
+        {
+            <div class="trazos-shell-sidebar-brand">
+                @Brand
+            </div>
+        }
         @if (Sidebar != null)
         {
             @Sidebar
@@ -38,10 +44,23 @@
                 }
             </div>
 
+            @if (Context != null)
+            {
+                <div class="trazos-shell-topbar-context">
+                    @Context
+                </div>
+            }
+
             <div class="trazos-shell-topbar-right">
                 @if (TopBar != null)
                 {
                     @TopBar
+                }
+                @if (UserMenu != null)
+                {
+                    <div class="trazos-shell-topbar-user">
+                        @UserMenu
+                    </div>
                 }
             </div>
         </header>
@@ -76,6 +95,13 @@
             else if (Sidebar != null)
             {
                 @Sidebar
+            }
+
+            @if (UserMenu != null)
+            {
+                <div class="trazos-shell-drawer-user">
+                    @UserMenu
+                </div>
             }
         </ChildContent>
     </Drawer>

@@ -43,6 +43,19 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("Keeping the tab in the URL", "Mantener la pestaña en la URL")" Description="@L.T("With BindToQuery the active tab lives in the query string of the URL: the key of the tab in ?tab=resultado. The URL is replaced, not pushed, so Back leaves the page and coming back restores the tab.", "Con BindToQuery la pestaña activa vive en la query string de la URL: la clave de la pestaña en ?tab=resultado. La URL se reemplaza, no se apila, así que Atrás sale de la página y al volver se restaura la pestaña.")" Code="@BindToQueryCode" React="tabs/bind-to-query">
+        <div class="docs-stack">
+            <Tabs BindToQuery="true" QueryParameter="tab">
+                <TabItem Key="resultado" Title="@L.T("Result", "Resultado")">
+                    <ChildContent><p>@L.T("The URL keeps ?tab=resultado, so Back restores this tab.", "La URL conserva ?tab=resultado, así que Atrás restaura esta pestaña.")</p></ChildContent>
+                </TabItem>
+                <TabItem Key="pendiente" Title="@L.T("Pending", "Pendiente")">
+                    <ChildContent><p>@L.T("The pending tab lives in ?tab=pendiente.", "La pestaña pendiente vive en ?tab=pendiente.")</p></ChildContent>
+                </TabItem>
+            </Tabs>
+        </div>
+    </DemoBlock>
+
     <ApiTable Title="@F.Pick(L.T("Tabs parameters", "Parámetros de Tabs"), L.T("Tabs props", "Props de Tabs"))" Params="TabsParams" ReactParams="TabsReactParams" />
     <ApiTable Title="@F.Pick(L.T("TabItem parameters", "Parámetros de TabItem"), L.T("TabItem props", "Props de TabItem"))" Params="TabItemParams" ReactParams="TabItemReactParams" />
 </DocPage>
@@ -73,6 +86,13 @@
         </Tabs>
         """;
 
+    private const string BindToQueryCode = """
+        <Tabs BindToQuery="true" QueryParameter="tab">
+            <TabItem Key="resultado" Title="Result">…</TabItem>
+            <TabItem Key="pendiente" Title="Pending">…</TabItem>
+        </Tabs>
+        """;
+
     private IReadOnlyList<ApiParam> TabsParams =>
     [
         new("Variant", "TabsVariant", "Underline", L.T("Underline, Pills or Contained.", "Underline, Pills o Contained.")),
@@ -80,6 +100,8 @@
         new("ActiveIndexChanged", "EventCallback<int>", null, L.T("Raised when the active tab changes.", "Se dispara cuando cambia la pestaña activa.")),
         new("ActiveKey", "string?", null, L.T("Active tab by Key. Takes precedence over ActiveIndex. Supports @bind-ActiveKey.", "Pestaña activa por Key. Tiene prioridad sobre ActiveIndex. Admite @bind-ActiveKey.")),
         new("ActiveKeyChanged", "EventCallback<string?>", null, L.T("Raised with the Key of the new tab.", "Se dispara con la Key de la nueva pestaña.")),
+        new("BindToQuery", "bool", "false", L.T("Keeps the active tab in the query string of the URL, so Back and Forward restore it. Off by default: the component never touches the URL.", "Mantiene la pestaña activa en la query string de la URL, para que Atrás y Adelante la restauren. Por defecto está apagado: el componente nunca toca la URL.")),
+        new("QueryParameter", "string", "\"tab\"", L.T("Name of the query parameter that holds the active tab. Used when BindToQuery is true.", "Nombre del parámetro de consulta que guarda la pestaña activa. Se usa cuando BindToQuery es true.")),
         new("ChildContent", "RenderFragment?", null, L.T("TabItem components.", "Componentes TabItem.")),
         new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
         new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes.", "Atributos HTML adicionales.")),
@@ -105,6 +127,8 @@
         new("activeKey", "string", null, L.T("Controlled active tab by tabKey (case-insensitive). Wins over the index when it matches a tab.", "Pestaña activa controlada por tabKey (no distingue mayúsculas de minúsculas). Tiene prioridad sobre el índice cuando coincide con una pestaña.")),
         new("defaultActiveKey", "string", null, L.T("Initial active tab by tabKey when uncontrolled.", "Pestaña activa inicial por tabKey cuando no está controlado.")),
         new("onActiveKeyChange", "(key: string) => void", null, L.T("Called with the tabKey of the new tab; only for tabs that have one.", "Se llama con la tabKey de la nueva pestaña; solo para pestañas que la tienen.")),
+        new("bindToQuery", "boolean", "false", L.T("Keeps the active tab in the query string of the URL, so Back and Forward restore it. Off by default: the component never touches the URL.", "Mantiene la pestaña activa en la query string de la URL, para que Atrás y Adelante la restauren. Por defecto está apagado: el componente nunca toca la URL.")),
+        new("queryParameter", "string", "'tab'", L.T("Name of the query parameter that holds the active tab. Used when bindToQuery is true.", "Nombre del parámetro de consulta que guarda la pestaña activa. Se usa cuando bindToQuery es true.")),
         new("children", "ReactNode", null, L.T("TabItem elements, as direct children.", "Elementos TabItem, como hijos directos.")),
         new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
         new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other div attribute, including ref.", "Cualquier otro atributo de div, incluido ref.")),
