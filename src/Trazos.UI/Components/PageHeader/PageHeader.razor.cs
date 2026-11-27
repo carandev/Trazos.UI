@@ -59,6 +59,10 @@ public partial class PageHeader
     [Parameter]
     public string BackLabel { get; set; } = "Back";
 
+    /// <summary>Called when the back control is pressed, when there is no <see cref="BackHref"/>.</summary>
+    [Parameter]
+    public EventCallback OnBack { get; set; }
+
     /// <summary>Small content under the subtitle, such as badges or dates.</summary>
     [Parameter]
     public RenderFragment? Meta { get; set; }

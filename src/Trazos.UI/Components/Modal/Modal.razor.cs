@@ -1,10 +1,49 @@
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
+using Trazos.UI.Internal;
 
 namespace Trazos.UI.Components;
 
-public partial class Modal
+/// <summary>
+/// A dialog over the page: a title, a body and footer actions. It is a modal
+/// window for assistive technology (role="dialog" and aria-modal), it closes
+/// with Escape and it takes the focus when it opens.
+/// </summary>
+public partial class Modal : IAsyncDisposable
 {
+    private static int _instanceCounter;
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
+
+    private bool _trazosLocalized;
+    private bool _focused;
+    private IJSObjectReference? _module;
+
+    private readonly string _instanceId = $"trazos-modal-{Interlocked.Increment(ref _instanceCounter)}";
+
+    /// <summary>
+    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> before the first
+    /// parameters are applied, so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            var localization = TrazosLocalization.Resolve(TrazosServices);
+            CloseLabel = localization.ModalCloseLabel;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
     [Parameter]
     public bool IsOpen { get; set; }
 
@@ -26,11 +65,26 @@ public partial class Modal
     [Parameter]
     public bool ShowCloseButton { get; set; } = true;
 
+    /// <summary>Accessible name of the close button.</summary>
+    [Parameter]
+    public string CloseLabel { get; set; } = "Cerrar";
+
     [Parameter]
     public bool CloseOnBackdropClick { get; set; } = true;
 
     [Parameter]
     public EventCallback OnClose { get; set; }
+
+    /// <summary>Id of the dialog element, unique for every modal of the page.</summary>
+    private string DialogId => _instanceId;
+
+    /// <summary>Id of the title element, the one aria-labelledby points at.</summary>
+    private string TitleId => $"{_instanceId}-title";
+
+    private bool HasTitle => !string.IsNullOrEmpty(Title);
+
+    /// <summary>The title id, or nothing when the dialog has no title to be named with.</summary>
+    private string? TitleLabelledBy => HasTitle ? TitleId : null;
 
     private string SizeClass => Size.ToLower() switch
     {
@@ -42,6 +96,18 @@ public partial class Modal
     private async Task OnBackdropClick()
     {
         if (CloseOnBackdropClick)
+        {
+            await Close();
+            return;
+        }
+
+        // The click moved the focus out of the dialog; take it back, so Escape still closes it.
+        await FocusDialogAsync();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape")
         {
             await Close();
         }
@@ -58,5 +124,57 @@ public partial class Modal
     {
         IsOpen = true;
         await IsOpenChanged.InvokeAsync(true);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!IsOpen)
+        {
+            _focused = false;
+            return;
+        }
+
+        if (_focused)
+        {
+            return;
+        }
+
+        _focused = true;
+        await FocusDialogAsync();
+    }
+
+    /// <summary>
+    /// Moves the focus into the dialog with the library's own JS module, the same one the
+    /// skip link uses. Without JavaScript (prerendering) the focus stays where it was.
+    /// </summary>
+    private async Task FocusDialogAsync()
+    {
+        try
+        {
+            _module ??= await TrazosModule.ImportAsync(JS);
+            await _module.InvokeVoidAsync("focusById", DialogId);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+            // Focus is best effort: ignore prerendering (InvalidOperationException), a gone circuit,
+            // a cancelled call or a script error, but let any other failure surface.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the module with it.
+        }
     }
 }

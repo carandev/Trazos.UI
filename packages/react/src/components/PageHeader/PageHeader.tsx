@@ -17,6 +17,12 @@ export interface PageHeaderProps extends Omit<ComponentPropsWithRef<'header'>, '
   /** Target of a back link shown above the title. */
   backHref?: string;
   backLabel?: string;
+  /**
+   * Called when the back control is pressed. Without a `backHref` the header
+   * renders the back control as a button in the same spot, so apps never
+   * draw their own back button elsewhere.
+   */
+  onBack?: () => void;
   /** Small content under the subtitle, such as badges or dates. */
   meta?: ReactNode;
   /** Buttons aligned to the right of the title. They take the full width on phones. */
@@ -38,6 +44,7 @@ export function PageHeader({
   breadcrumbsLabel,
   backHref,
   backLabel,
+  onBack,
   meta,
   actions,
   className,
@@ -55,16 +62,21 @@ export function PageHeader({
           label={breadcrumbsLabel ?? localization.breadcrumbsLabel}
           className="trazos-page-header-breadcrumbs"
         />
-      ) : (
-        backHref && (
-          <TrazosLink className="trazos-page-header-back" href={backHref}>
-            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-            </svg>
-            {backLabel ?? localization.backLabel}
-          </TrazosLink>
-        )
-      )}
+      ) : backHref ? (
+        <TrazosLink className="trazos-page-header-back" href={backHref}>
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+          {backLabel ?? localization.backLabel}
+        </TrazosLink>
+      ) : onBack ? (
+        <button type="button" className="trazos-page-header-back" onClick={onBack}>
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+          {backLabel ?? localization.backLabel}
+        </button>
+      ) : null}
 
       <div className="trazos-page-header-row">
         <div className="trazos-page-header-text">

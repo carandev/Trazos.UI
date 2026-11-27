@@ -14,7 +14,7 @@
   - `Card`: Default, Lavender, Interactive, Olive, Gold, Wine and Sky variants with media, header and footer slots, and `Fill` for equal-height grids.
   - `Badge`: Success, Warning, Error, Info, Lavender, Cream, Neutral status tags.
   - `TextInput`, `SelectInput<TValue>`, `TextArea`, `Checkbox`, `RadioCardGroup<TValue>`: Accessible fields with labels, error states and helper texts. Bound with `@bind-Value` inside an `EditForm`, they show validation messages from the `EditContext` on their own.
-  - `Modal`: High-contrast, sketch-bordered dialogs with backdrop click handling and customizable sizes.
+  - `Modal`: High-contrast, sketch-bordered dialogs with backdrop click handling and customizable sizes. It is a modal window for assistive technology (`role="dialog"`, `aria-modal`), it closes with Escape and it takes the focus when it opens.
   - `Drawer`: Mobile responsive slide-out drawer with native touch-swipe gestures and body scroll lock.
   - `Toast`: Global notification toast system.
   - `LoadingSpinner`: Artisanal dual-ring spinning halo with overlay and message support.
@@ -32,7 +32,7 @@
   - `DataTable<TItem>` with `SortHeader`, toolbar, totals row, row actions and a `Pagination` slot; `Pagination` also works alone.
   - `DescriptionList`, `Stat`, `ProgressBar`, `Stepper`: Detail grids, dashboard numbers, progress and multi-step indicators.
   - `Alert`, `IPromptDialogService.PromptAsync`: Inline persistent messages and a confirmation that requires a typed reason.
-  - `PageHeader`, `Breadcrumbs`, `Divider`, `Ribbon`, `NoPrint`, `PrintOnly`: Page structure, status marks and print helpers. Printed pages always use the light tokens.
+  - `PageHeader`, `Breadcrumbs`, `Divider`, `Ribbon`, `NoPrint`, `PrintOnly`: Page structure, status marks and print helpers. The page header draws the back control above the title: a link with `BackHref` or a button with `OnBack`. Printed pages always use the light tokens.
 - **Decoration**:
   - `SketchUnderline`, `SketchCircle`, `SketchArrow`, `SketchSquiggle`: Hand-drawn inline SVG strokes with an optional draw-in animation.
   - `Tape`: A strip of translucent tape that pins a positioned parent.

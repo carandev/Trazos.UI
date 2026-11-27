@@ -147,7 +147,7 @@ export function RenameFlow() {
 | `ProgressBar`, `Stepper` | Progress with `valueText` or `indeterminate`; steps with `current` |
 | `Tabs` / `TabItem` | `variant`: `underline` `pills` `contained`; controlled by `activeIndex` or `activeKey` (`TabItem tabKey`) |
 | `MonthCalendar<T>` | `items` + `startSelector`/`endSelector`/`titleSelector`/`toneSelector`, `month`, `selectedDate`, `onItemClick`; helpers `getGridStart`, `getGridEndExclusive` |
-| `Modal` | `open` + `onOpenChange`, `title`, `footer`, `size`, `closeOnBackdropClick` |
+| `Modal` | `open` + `onOpenChange`, `title`, `footer`, `size`, `closeOnBackdropClick`, `closeButtonAriaLabel` |
 | `Drawer` | `open` + `onOpenChange`, `title`, `header` |
 | `ConfirmDialogProvider` + `useConfirm()` | `await confirm(message, overrides?)` or `confirm(options)` → `Promise<boolean>`. `usePrompt()` asks for a typed reason → `{ confirmed, text }` |
 | `Alert` | Inline persistent message: `tone`, `title`, `actions`, `dismissible` + `onDismiss` |
@@ -164,7 +164,7 @@ export function RenameFlow() {
 | `ThemeToggle`, `useTheme()`, `createThemeScript()` | Light and dark switching; see [Dark mode](#dark-mode) |
 | `SiteHeader`, `useScrollSpy(ids)` | Top bar for public sites: `links`, `navLabel`, `openMenuLabel`, `closeMenuLabel` (all required), `logo`, `actions`, `activeHref`, `currentType` |
 | `TrazosLinkProvider` | `component` renders the library's navigational links, such as a router's `Link`; see [Router links](#router-links) |
-| `PageHeader`, `Breadcrumbs`, `Divider` | Page title with breadcrumbs or back link and actions; trail with `aria-current`; separator with optional `label` |
+| `PageHeader`, `Breadcrumbs`, `Divider` | Page title with breadcrumbs or back link and actions; `backHref` + `backLabel` draw the back link, `onBack` draws the same control as a button; trail with `aria-current`; separator with optional `label` |
 | `Ribbon`, `NoPrint`, `PrintOnly` | Corner status band; print helpers. Printed pages always use the light tokens |
 | `AppShell` | `brand`, `sidebar`, `topBar`, `drawerHeader`, `drawerContent`, `isDevelopment`, `environmentName`, `showEnvironmentBadge` |
 

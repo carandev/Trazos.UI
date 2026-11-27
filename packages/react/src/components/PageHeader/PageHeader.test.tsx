@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PageHeader } from './index';
 import type { BreadcrumbItem } from '../Breadcrumbs';
 import { expectNoA11yViolations } from '../../../test/a11y';
@@ -88,6 +89,29 @@ describe('PageHeader', () => {
     expect(container.querySelector('.trazos-page-header-back')).toBeNull();
   });
 
+  it('renders a back button in the same place when onBack is given and there is no href', async () => {
+    const onBack = vi.fn();
+    render(<PageHeader title="Detail" onBack={onBack} />);
+    const back = screen.getByRole('button', { name: 'Back' });
+    expect(back).toHaveClass('trazos-page-header-back');
+    expect(back.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    // The same spot as the back link: right above the header row.
+    expect(back.nextElementSibling).toHaveClass('trazos-page-header-row');
+    await userEvent.click(back);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('labels the back button with backLabel', () => {
+    render(<PageHeader title="Detail" backLabel="Volver" onBack={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Volver' })).toHaveClass('trazos-page-header-back');
+  });
+
+  it('prefers the back link over the back button', () => {
+    render(<PageHeader title="Detail" backHref="/list" onBack={() => {}} />);
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/list');
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+  });
+
   it('makes the actions full width on phones', () => {
     const phone = pageHeaderCss.match(/@media \(max-width: 640px\) \{[\s\S]*?\n\}/)?.[0];
     expect(phone).toMatch(/\.trazos-page-header-actions \{\s*width: 100%;/);
@@ -107,6 +131,11 @@ describe('PageHeader', () => {
     const { container } = render(
       <PageHeader title="Ada Lovelace" subtitle="Engineer" breadcrumbs={trail} actions={<button type="button">Edit</button>} />,
     );
+    await expectNoA11yViolations(container);
+  });
+
+  it('has no accessibility violations with a back button', async () => {
+    const { container } = render(<PageHeader title="Ada Lovelace" onBack={() => {}} />);
     await expectNoA11yViolations(container);
   });
 });
