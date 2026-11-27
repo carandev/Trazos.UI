@@ -1,0 +1,9 @@
+/* ========================================
+   ROW ACTIONS - Trazos UI (Calidez y Bordes Vivos)
+   ======================================== */
+
+.trazos-row-actions-icon {
+    display: block;
+    width: 1.1rem;
+    height: 1.1rem;
+}

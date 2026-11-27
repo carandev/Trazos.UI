@@ -1,0 +1,28 @@
+<DataTable TItem="Row" Items="Items" ActionsLabel="Acciones">
+    <TableHeader>
+        <th>Empleado</th>
+    </TableHeader>
+    <RowTemplate>
+        <td>@context.Name</td>
+    </RowTemplate>
+    <RowActions>
+        <RowActions Items="MenuItems" OnSelect="OnSelect" />
+    </RowActions>
+</DataTable>
+
+@code {
+    public sealed record Row(string Name);
+
+    [Parameter] public IReadOnlyList<Row> Items { get; set; } = [new("Ana"), new("Julián")];
+
+    public static readonly DropdownMenuItem[] MenuItems =
+    [
+        new() { Id = "view", Text = "Ver detalle" },
+        new() { Id = "duplicate", Text = "Duplicar" },
+        new() { Id = "delete", Text = "Eliminar", Danger = true },
+    ];
+
+    public string? Chosen { get; private set; }
+
+    private void OnSelect(DropdownMenuItem item) => Chosen = item.Text;
+}

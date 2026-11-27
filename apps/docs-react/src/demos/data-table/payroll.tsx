@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button, DataTable, Pagination, SortHeader, TextInput } from '@carandev/trazos-ui';
-import type { TableSort } from '@carandev/trazos-ui';
+import { DataTable, Pagination, RowActions, SortHeader, TextInput } from '@carandev/trazos-ui';
+import type { DropdownMenuItem, TableSort } from '@carandev/trazos-ui';
 import { t } from '../../i18n';
 
 interface Payslip {
@@ -20,6 +20,18 @@ const payslips: Payslip[] = [
 ];
 
 const money = (value: number) => value.toLocaleString();
+
+// The secondary actions of a row live in one menu, so the row shows one button
+// instead of three to six of them.
+const payslipActions: DropdownMenuItem[] = [
+  { id: 'view', text: t('View detail', 'Ver detalle') },
+  { id: 'duplicate', text: t('Duplicate', 'Duplicar') },
+  { id: 'sep', text: '', isSeparator: true },
+  { id: 'delete', text: t('Delete', 'Eliminar'), danger: true },
+  { id: 'renew', text: t('Renew', 'Renovar'), disabled: true },
+];
+
+const actionsOf = (name: string) => t('Actions of', 'Acciones de') + ' ' + name;
 
 export default function Demo() {
   const [sort, setSort] = useState<TableSort | null>({ field: 'name', descending: false });
@@ -74,9 +86,11 @@ export default function Demo() {
           </>
         )}
         rowActions={(slip) => (
-          <Button size="small" variant="ghost" onClick={() => setOpened(slip.name)}>
-            {t('View', 'Ver')}
-          </Button>
+          <RowActions
+            items={payslipActions}
+            label={actionsOf(slip.name)}
+            onSelect={(item) => setOpened(item.text)}
+          />
         )}
         tableFooter={
           <>

@@ -123,6 +123,20 @@ export interface TrazosLocalization {
   /** Title of the environment badge. `{0}` is the environment name. */
   shellEnvironmentBadgeFormat: string;
 
+  // Menus
+  /** Accessible name of the trigger of a row-actions menu. */
+  rowActionsLabel: string;
+
+  // Context switcher
+  /** Accessible name of the context selector. */
+  contextSwitcherLabel: string;
+  /** Text shown while no context is selected. */
+  contextSwitcherPlaceholder: string;
+  /** Accessible name of the filter box of a long list of contexts. */
+  contextSwitcherFilterLabel: string;
+  /** Placeholder of the filter box of a long list of contexts. */
+  contextSwitcherFilterPlaceholder: string;
+
   // Feedback and overlays
   /** Accessible name of the alert's dismiss button. */
   alertDismissLabel: string;
@@ -199,6 +213,13 @@ export const localizationDefault: TrazosLocalization = {
   shellOpenMenuLabel: 'Abrir menú de navegación',
   shellEnvironmentBadgeFormat: 'Running in {0} mode',
 
+  rowActionsLabel: 'More actions',
+
+  contextSwitcherLabel: 'Active context',
+  contextSwitcherPlaceholder: 'Select…',
+  contextSwitcherFilterLabel: 'Filter contexts',
+  contextSwitcherFilterPlaceholder: 'Type to filter…',
+
   alertDismissLabel: 'Dismiss',
   toastCloseLabel: 'Cerrar notificación',
   drawerCloseLabel: 'Cerrar menú',
@@ -263,5 +284,10 @@ export const localizationEs: TrazosLocalization = {
   stepperCompletedLabel: 'Completado',
   shellEnvironmentBadgeFormat: 'Ejecutando en modo {0}',
   alertDismissLabel: 'Descartar',
+  rowActionsLabel: 'Más acciones',
+  contextSwitcherLabel: 'Contexto activo',
+  contextSwitcherPlaceholder: 'Selecciona…',
+  contextSwitcherFilterLabel: 'Filtrar contextos',
+  contextSwitcherFilterPlaceholder: 'Escribe para filtrar…',
   formErrorSummaryLabel: 'Corrige lo siguiente:',
 };

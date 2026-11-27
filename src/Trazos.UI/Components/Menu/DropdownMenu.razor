@@ -1,0 +1,137 @@
+@namespace Trazos.UI.Components
+
+<div class="trazos-menu @Class" @attributes="AdditionalAttributes">
+    <button type="button"
+            id="@TriggerId"
+            class="trazos-menu-trigger"
+            tabindex="0"
+            aria-haspopup="@RoleValue"
+            aria-expanded="@(_isOpen ? "true" : "false")"
+            aria-controls="@ListId"
+            aria-label="@Label"
+            aria-labelledby="@LabelledBy"
+            disabled="@Disabled"
+            @ref="_trigger"
+            @onclick="OnTriggerClickAsync"
+            @onkeydown="OnTriggerKeyDownAsync">
+        @if (Trigger is not null)
+        {
+            @Trigger
+        }
+        else
+        {
+            <span class="trazos-menu-trigger-text">@Text</span>
+            <span class="trazos-menu-trigger-arrow" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                </svg>
+            </span>
+        }
+    </button>
+
+    @if (_isOpen)
+    {
+        <div class="trazos-menu-popup @(Align == MenuAlign.End ? "trazos-menu-popup-end" : null)" @ref="_popup">
+            @if (ShowFilter)
+            {
+                <div class="trazos-menu-filter">
+                    <label class="trazos-menu-filter-label" for="@FilterId">@FilterLabel</label>
+                    <input id="@FilterId"
+                           class="trazos-menu-filter-input"
+                           type="text"
+                           autocomplete="off"
+                           placeholder="@FilterPlaceholder"
+                           value="@_filter"
+                           @oninput="OnFilterInput"
+                           @onkeydown="OnFilterKeyDownAsync" />
+                </div>
+            }
+            <div id="@ListId"
+                 class="trazos-menu-list"
+                 role="@RoleValue"
+                 aria-labelledby="@TriggerId"
+                 @onkeydown="OnMenuKeyDownAsync">
+                @for (var index = 0; index < VisibleItems.Count; index++)
+                {
+                    var position = index;
+                    var item = VisibleItems[position];
+                    var itemClass = "trazos-menu-item"
+                        + (item.Danger ? " trazos-menu-item-danger" : null)
+                        + (item.Disabled ? " trazos-menu-item-disabled" : null)
+                        + (position == _activeIndex ? " trazos-menu-item-active" : null);
+
+                    @if (item.IsSeparator)
+                    {
+                        @if (Role == MenuRole.Menu)
+                        {
+                            <div class="trazos-menu-separator" role="separator"></div>
+                        }
+                    }
+                    else if (Role == MenuRole.Listbox)
+                    {
+                        <button type="button"
+                                id="@ItemId(position)"
+                                class="@itemClass"
+                                role="option"
+                                aria-selected="@(SelectedId is not null && item.Id == SelectedId ? "true" : "false")"
+                                aria-disabled="@(item.Disabled ? "true" : null)"
+                                tabindex="-1"
+                                @onclick="() => SelectAsync(item)">
+                            @ItemContent(item)
+                        </button>
+                    }
+                    else if (item.Href is not null)
+                    {
+                        <a id="@ItemId(position)"
+                           class="@itemClass"
+                           role="menuitem"
+                           href="@item.Href"
+                           tabindex="-1"
+                           @onclick="() => SelectAsync(item)">
+                            @ItemContent(item)
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                id="@ItemId(position)"
+                                class="@itemClass"
+                                role="menuitem"
+                                tabindex="-1"
+                                disabled="@item.Disabled"
+                                @onclick="() => SelectAsync(item)">
+                            @ItemContent(item)
+                        </button>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>The text of an entry, plus the check of the chosen one in a listbox.</summary>
+    private RenderFragment ItemContent(DropdownMenuItem item) => builder =>
+    {
+        builder.OpenElement(0, "span");
+        builder.AddAttribute(1, "class", "trazos-menu-item-text");
+        if (item.ChildContent is not null)
+        {
+            builder.AddContent(2, item.ChildContent);
+        }
+        else
+        {
+            builder.AddContent(3, item.Text);
+        }
+        builder.CloseElement();
+
+        if (Role == MenuRole.Listbox && SelectedId is not null && item.Id == SelectedId)
+        {
+            builder.OpenElement(4, "span");
+            builder.AddAttribute(5, "class", "trazos-menu-item-check");
+            builder.AddAttribute(6, "aria-hidden", "true");
+            builder.AddContent(7, "✓");
+            builder.CloseElement();
+        }
+    };
+}

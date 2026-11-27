@@ -103,6 +103,20 @@ public sealed class TrazosLocalization
     /// <summary>{0} = environment name.</summary>
     public string ShellEnvironmentBadgeFormat { get; set; } = "Running in {0} mode";
 
+    // Menus
+    /// <summary>Accessible name of the trigger of a row-actions menu.</summary>
+    public string RowActionsLabel { get; set; } = "More actions";
+
+    // Context switcher
+    /// <summary>Accessible name of the context selector.</summary>
+    public string ContextSwitcherLabel { get; set; } = "Active context";
+    /// <summary>Text shown while no context is selected.</summary>
+    public string ContextSwitcherPlaceholder { get; set; } = "Select…";
+    /// <summary>Accessible name of the filter box of a long list of contexts.</summary>
+    public string ContextSwitcherFilterLabel { get; set; } = "Filter contexts";
+    /// <summary>Placeholder of the filter box of a long list of contexts.</summary>
+    public string ContextSwitcherFilterPlaceholder { get; set; } = "Type to filter…";
+
     // Feedback and overlays
     public string AlertDismissLabel { get; set; } = "Dismiss";
     public string ToastCloseLabel { get; set; } = "Cerrar notificación";
@@ -172,6 +186,11 @@ public sealed class TrazosLocalization
         StepperCompletedLabel = "Completado",
         ShellEnvironmentBadgeFormat = "Ejecutando en modo {0}",
         AlertDismissLabel = "Descartar",
+        RowActionsLabel = "Más acciones",
+        ContextSwitcherLabel = "Contexto activo",
+        ContextSwitcherPlaceholder = "Selecciona…",
+        ContextSwitcherFilterLabel = "Filtrar contextos",
+        ContextSwitcherFilterPlaceholder = "Escribe para filtrar…",
     };
 
     /// <summary>

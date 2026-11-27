@@ -21,7 +21,9 @@
                 <td class="trazos-cell-numeric">@slip.Net.ToString("N0")</td>
             </RowTemplate>
             <RowActions Context="slip">
-                <Button Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => _opened = slip.Name">@L.T("View", "Ver")</Button>
+                <RowActions Items="@PayslipActions(slip)"
+                            Label="@L.T($"Actions of {slip.Name}", $"Acciones de {slip.Name}")"
+                            OnSelect="@(item => _opened = item.Text)" />
             </RowActions>
             <TableFooter>
                 <td>@L.T("Total", "Total")</td>
@@ -149,6 +151,7 @@
     <ul>
         <li>@F.Pick(L.T("OnRowClick suits one obvious action per row, usually opening the detail. Rows get a pointer cursor, become focusable and open with Enter.", "OnRowClick sirve para una acción evidente por fila, normalmente abrir el detalle. Las filas muestran el cursor de mano, reciben foco y se abren con Enter."), L.T("onRowClick suits one obvious action per row, usually opening the detail. Rows get a pointer cursor, become focusable and open with Enter or Space.", "onRowClick sirve para una acción evidente por fila, normalmente abrir el detalle. Las filas muestran el cursor de mano, reciben foco y se abren con Enter o Espacio."))</li>
         <li>@F.Pick(L.T("RowActions suits several or destructive actions (edit, approve, delete). They go in a last column whose header has a screen-reader name (ActionsLabel); clicks and keys there never raise OnRowClick.", "RowActions sirve para varias acciones o acciones destructivas (editar, aprobar, eliminar). Van en una última columna cuyo encabezado tiene un nombre para lectores de pantalla (ActionsLabel); los clics y teclas allí nunca disparan OnRowClick."), L.T("rowActions suits several or destructive actions (edit, approve, delete). They go in a last column whose header has a screen-reader name (actionsLabel); clicks and keys there never call onRowClick.", "rowActions sirve para varias acciones o acciones destructivas (editar, aprobar, eliminar). Van en una última columna cuyo encabezado tiene un nombre para lectores de pantalla (actionsLabel); los clics y teclas allí nunca llaman a onRowClick."))</li>
+        <li>@L.T("When the row shows three to six text buttons, put them in a RowActions menu: the row shows one ⋯ button and the actions stay in one place. Give it a name for the row (\"Actions of Ana\") when the table has more than one.", "Cuando la fila muestra de tres a seis botones de texto, ponlos en un menú RowActions: la fila muestra un botón ⋯ y las acciones quedan en un solo lugar. Dale un nombre para la fila (\"Acciones de Ana\") cuando la tabla tenga más de una.")</li>
         <li>@L.T("Both can be combined. Do not put links or buttons inside regular cells of a clickable row: use the actions column for them.", "Ambos se pueden combinar. No pongas enlaces ni botones en las celdas normales de una fila clicable: usa la columna de acciones.")</li>
     </ul>
 
@@ -196,6 +199,16 @@
     private string? _filter;
     private string? _opened;
 
+    /// <summary>The actions of a row, in the menu of the row.</summary>
+    private IReadOnlyList<DropdownMenuItem> PayslipActions(Payslip slip) =>
+    [
+        new() { Id = "view", Text = L.T("View detail", "Ver detalle") },
+        new() { Id = "duplicate", Text = L.T("Duplicate", "Duplicar") },
+        new() { IsSeparator = true },
+        new() { Id = "delete", Text = L.T("Delete", "Eliminar"), Danger = true },
+        new() { Id = "renew", Text = L.T("Renew", "Renovar"), Disabled = true },
+    ];
+
     private string? Filter
     {
         get => _filter;
@@ -234,7 +247,9 @@
                 <td class="trazos-cell-numeric">@slip.Net.ToString("N0")</td>
             </RowTemplate>
             <RowActions Context="slip">
-                <Button Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => Open(slip)">View</Button>
+                <RowActions Items="@PayslipActions(slip)"
+                            Label="@L.T($"Actions of {slip.Name}", $"Acciones de {slip.Name}")"
+                            OnSelect="@(item => _opened = item.Text)" />
             </RowActions>
             <TableFooter>
                 <td>Total</td>
@@ -250,6 +265,17 @@
             private TableSort? _sort = new("name");
             private int _page = 1;
             private int _pageSize = 10;
+
+            // The secondary actions of a row live in one menu, so the row shows one
+            // button instead of three to six of them.
+            private IReadOnlyList<DropdownMenuItem> PayslipActions(Payslip slip) =>
+            [
+                new() { Id = "view", Text = "View detail" },
+                new() { Id = "duplicate", Text = "Duplicate" },
+                new() { IsSeparator = true },
+                new() { Id = "delete", Text = "Delete", Danger = true },
+                new() { Id = "renew", Text = "Renew", Disabled = true },
+            ];
 
             // Sort with _sort.Field / _sort.Descending, then Skip/Take for the page,
             // in memory or in your API query.

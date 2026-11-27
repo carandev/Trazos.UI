@@ -1,0 +1,183 @@
+/* ========================================
+   DROPDOWN MENU - Trazos UI (Calidez y Bordes Vivos)
+   ======================================== */
+
+.trazos-menu {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.trazos-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--trazos-text);
+  background: var(--trazos-surface);
+  border: 1.5px solid var(--trazos-border);
+  border-radius: 12px 14px 10px 13px / 13px 10px 14px 12px;
+  box-shadow: 1px 1px 0px rgb(var(--trazos-shadow-rgb) / calc(0.04 * var(--trazos-shadow-strength)));
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trazos-menu-trigger:hover:not(:disabled) {
+  border-color: var(--trazos-border-strong);
+}
+
+.trazos-menu-trigger:focus-visible {
+  outline: none;
+  border-color: var(--trazos-focus);
+  box-shadow: 0 0 0 3px var(--trazos-focus-ring);
+}
+
+.trazos-menu-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.trazos-menu-trigger-text {
+  white-space: nowrap;
+}
+
+.trazos-menu-trigger-arrow {
+  display: inline-flex;
+  align-items: center;
+  color: var(--trazos-text-muted);
+}
+
+.trazos-menu-trigger-arrow svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/* ----- Popup ----- */
+
+.trazos-menu-popup {
+  /* The browser places the popup under the trigger; the component moves it next to
+     the trigger and flips it up when there is no room below. */
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  z-index: 60;
+  min-width: 12rem;
+  max-width: 20rem;
+  padding: 0.3rem;
+  background: var(--trazos-surface);
+  border: 1.5px solid var(--trazos-border);
+  border-radius: 14px 16px 12px 15px / 15px 12px 16px 14px;
+  box-shadow: 0 10px 30px -5px rgb(var(--trazos-shadow-rgb) / calc(0.15 * var(--trazos-shadow-strength)));
+}
+
+.trazos-menu-popup-end {
+  left: auto;
+  right: 0;
+}
+
+.trazos-menu-list {
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.trazos-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: left;
+  text-decoration: none;
+  color: var(--trazos-text);
+  background: transparent;
+  border: none;
+  border-radius: 8px 10px 7px 9px / 9px 7px 10px 8px;
+  cursor: pointer;
+}
+
+.trazos-menu-item:hover:not(:disabled),
+.trazos-menu-item-active {
+  background: var(--trazos-olive-soft);
+  color: var(--trazos-olive-text-strong);
+}
+
+.trazos-menu-item:focus-visible {
+  outline: 2px solid var(--trazos-focus);
+  outline-offset: -2px;
+}
+
+.trazos-menu-item-disabled,
+.trazos-menu-item:disabled {
+  color: var(--trazos-text-disabled);
+  cursor: not-allowed;
+}
+
+.trazos-menu-item-danger {
+  color: var(--trazos-danger);
+}
+
+.trazos-menu-item-danger:hover:not(:disabled),
+.trazos-menu-item-danger.trazos-menu-item-active {
+  background: var(--trazos-wine-soft);
+  color: var(--trazos-wine-text);
+}
+
+.trazos-menu-item-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trazos-menu-item-check {
+  display: inline-flex;
+  align-items: center;
+  color: var(--trazos-olive-text-strong);
+}
+
+.trazos-menu-separator {
+  height: 1px;
+  margin: 0.3rem 0.4rem;
+  background: var(--trazos-divider);
+}
+
+/* ----- Filter ----- */
+
+.trazos-menu-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem 0.35rem 0.5rem;
+}
+
+.trazos-menu-filter-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--trazos-text-light);
+}
+
+.trazos-menu-filter-input {
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--trazos-text);
+  background: var(--trazos-field);
+  border: 1.5px solid var(--trazos-border-input);
+  border-radius: 10px 12px 9px 11px / 11px 9px 12px 10px;
+}
+
+.trazos-menu-filter-input:focus-visible {
+  outline: none;
+  border-color: var(--trazos-focus);
+  box-shadow: 0 0 0 3px var(--trazos-focus-ring);
+}

@@ -141,6 +141,9 @@ export function RenameFlow() {
 | `AutocompleteSelect<T, V>` | Searchable select bound to an id: `items`, `valueSelector`, `value` + `onValueChange`, `resolveItem` |
 | `Autocomplete<T>` | `searchFn(query, signal)`, `itemText`, `renderItem`, `selectedItem` + `onSelectedItemChange`, `clearOnSelect`, `minChars`, `debounceMs` |
 | `DataTable<T>` | `items`, `tableHeader`, `rowTemplate`, `loading`, `emptyMessage`, `onRowClick`; `SortHeader` + `sort`/`onSortChange`, `toolbar`, `tableFooter`, `rowActions`, `pagination`, `trazos-cell-numeric` |
+| `DropdownMenu` | `items` (`text`, `id?`, `href?`, `danger?`, `disabled?`, `isSeparator?`), `text` or `trigger`, `label` for an icon-only trigger, `role`: `menu` `listbox`, `align`: `start` `end`, `showFilter` + `filterLabel`/`filterPlaceholder`, `onSelect`, `onOpenChange` |
+| `RowActions` | `items`, `label` (named "More actions" by default), `align`, `onSelect`: the `⋯` menu for the secondary actions of a table row |
+| `ContextSwitcher` | `items` (`id`, `label`, `description?`), `value` + `onChange` or `defaultValue`, `label`, `placeholder`, `storageKey` (keeps the choice in the session storage), `showFilter` + `filterThreshold`: the active company or tenant of the top bar |
 | `Pagination` | `page` + `onPageChange`, `pageSize` + `onPageSizeChange`, `totalCount`, `pageSizeOptions`, labels as props |
 | `DescriptionList` + `DescriptionItem` | Label/value grid: `columns`, `bordered`, `hint`, `emptyText`, `fullWidth` |
 | `Stat` | `label`, `value`, `delta`, `trend`, `inverted`, `icon` |

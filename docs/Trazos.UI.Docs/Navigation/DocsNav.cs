@@ -93,6 +93,8 @@ public static class DocsNav
             new("AppShell", "components/app-shell"),
             new("SidebarNav", "components/sidebar-nav"),
             new("Drawer", "components/drawer"),
+            new("DropdownMenu", "components/dropdown-menu"),
+            new("ContextSwitcher", "components/context-switcher"),
         ]),
         new("Overlays & feedback", "Superposiciones y avisos",
         [
