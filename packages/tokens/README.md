@@ -86,7 +86,7 @@ The scrollbars are global and follow the theme. The rules live under `[data-them
 | `--trazos-scrollbar-track` | `#F4ECE0` | `#1E1814` | The groove behind the bar. |
 | `--trazos-scrollbar-width` | `12px` | `12px` | Thickness of the legacy custom scrollbar. |
 
-The standard `scrollbar-color` and `scrollbar-width` properties do the work; browsers that do not support them yet draw the rounded, hand-drawn thumb with the `::-webkit-scrollbar` rules. The thumb keeps a 3:1 contrast against the track in both themes, and the scrollbars are never hidden, so the overlay scrollbars of mobile and the "always show scrollbars" preference of the operating system keep working.
+The standard `scrollbar-color` property does the work, set on `:where([data-theme])` (zero specificity, so any scrollbar rule of your app wins) and inherited by every descendant; `scrollbar-width` is never set, so the platform keeps deciding it; browsers that do not support them yet draw the rounded, hand-drawn thumb with the `::-webkit-scrollbar` rules. The thumb keeps a 3:1 contrast against the track in both themes, and the scrollbars are never hidden, so the overlay scrollbars of mobile and the "always show scrollbars" preference of the operating system keep working.
 
 To style a scroll area of your own, read the same tokens:
 

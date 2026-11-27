@@ -98,8 +98,8 @@
     </p>
     <p>
         <Tr>
-            <En>The standard <code>scrollbar-color</code> and <code>scrollbar-width</code> properties do the work. Browsers that do not support them yet draw the rounded, hand-drawn thumb with the <code>::-webkit-scrollbar</code> rules, and a browser without either support keeps its own scrollbar.</En>
-            <Es>Las propiedades estándar <code>scrollbar-color</code> y <code>scrollbar-width</code> hacen el trabajo. Los navegadores que aún no las soportan dibujan el pulgar redondeado, dibujado a mano, con las reglas <code>::-webkit-scrollbar</code>, y un navegador sin ninguno de los dos soportes conserva su propia barra.</Es>
+            <En>The standard <code>scrollbar-color</code> property does the work, set on <code>:where([data-theme])</code> with zero specificity so any scrollbar rule of your app wins; <code>scrollbar-width</code> is never set. Browsers that do not support them yet draw the rounded, hand-drawn thumb with the <code>::-webkit-scrollbar</code> rules, and a browser without either support keeps its own scrollbar.</En>
+            <Es>La propiedad estándar <code>scrollbar-color</code> hace el trabajo, definida en <code>:where([data-theme])</code> con especificidad cero para que cualquier regla de barras de tu app gane; <code>scrollbar-width</code> nunca se define. Los navegadores que aún no las soportan dibujan el pulgar redondeado, dibujado a mano, con las reglas <code>::-webkit-scrollbar</code>, y un navegador sin ninguno de los dos soportes conserva su propia barra.</Es>
         </Tr>
     </p>
     <p>

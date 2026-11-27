@@ -50,19 +50,19 @@
 
    The rules sit under [data-theme], the attribute the theme system already
    uses: an app that sets it gets the themed scrollbars, and an app that does
-   not keeps the scrollbar of its browser. Both properties are inherited, so
+   not keeps the scrollbar of its browser. scrollbar-color is inherited, so
    the descendants of the themed element (the AppShell, the modal body, the
-   table wrapper, the lists that open over the page) are covered as well.
+   table wrapper, the lists that open over the page) are covered as well, and
+   a nested [data-theme="dark"] island recomputes it with its own tokens.
+
+   :where() keeps the rule at zero specificity, so any scrollbar-color or
+   scrollbar-width an app sets itself always wins. scrollbar-width is left
+   alone: the platform (or the app) decides it, which keeps overlay scrollbars
+   and the "always show scrollbars" preference of the operating system.
    ========================================================================== */
 
-[data-theme],
-[data-theme] * {
+:where([data-theme]) {
     scrollbar-color: var(--trazos-scrollbar-thumb) var(--trazos-scrollbar-track);
-    /* scrollbar-width only takes auto, thin or none, so the pixel width of
-       --trazos-scrollbar-width cannot be used here. "auto" leaves the width
-       to the platform, which keeps the "always show scrollbars" preference of
-       the operating system working. */
-    scrollbar-width: auto;
 }
 
 /*

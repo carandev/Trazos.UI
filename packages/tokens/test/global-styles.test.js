@@ -60,12 +60,14 @@ test('the scrollbars are styled globally, under the theme attribute', () => {
   }
 });
 
-test('the standard scrollbar width never hides the scrollbar', () => {
-  const widthRules = rulesDeclaring('scrollbar-width');
-  assert.ok(widthRules.length > 0, 'no rule declares scrollbar-width');
-  for (const rule of widthRules) {
-    assert.doesNotMatch(rule.body, /scrollbar-width\s*:\s*none/);
+test('the global scrollbar rule has zero specificity, so app rules always win', () => {
+  for (const rule of rulesDeclaring('scrollbar-color')) {
+    assert.equal(rule.selector.trim(), ':where([data-theme])', `"${rule.selector}" can override app scrollbar rules`);
   }
+});
+
+test('the scrollbar width is never forced, so app and platform widths are kept', () => {
+  assert.deepEqual(rulesDeclaring('scrollbar-width'), []);
 });
 
 test('the styles never force a scrollbar gutter with overflow: scroll', () => {
