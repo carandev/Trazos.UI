@@ -1,0 +1,185 @@
+@page "/components/money"
+@using System.Globalization
+
+<DocPage Title="Money & Number" Category="@L.T("Display", "Visualización")"
+         Lead="@L.T("Amounts and quantities written the way the culture of the app writes them: $ 1.750.905 in es-CO. The same format is available in code, so a component and a calculation show the same text.", "Montos y cantidades escritos como los escribe la cultura de la app: $ 1.750.905 en es-CO. El mismo formato está disponible en código, para que un componente y un cálculo muestren el mismo texto.")">
+
+    <DemoBlock Title="@L.T("Amounts and quantities", "Montos y cantidades")"
+               Description="@L.T("The amount shows the symbol of the currency and the digits of that currency: COP has none and USD has two. The quantity shows the decimals it needs.", "El monto muestra el símbolo de la moneda y los decimales de esa moneda: el COP no tiene y el USD tiene dos. La cantidad muestra los decimales que necesita.")"
+               Code="@BasicCode" React="money/basic">
+        <div class="docs-stack">
+            <div class="docs-row">
+                <Money Value="1750905" Currency="COP" Culture="_esCo" />
+                <Money Value="1750905" Currency="USD" Culture="_esCo" />
+                <Money Value="-1750905" Currency="COP" Culture="_esCo" />
+            </div>
+            <div class="docs-row">
+                <NumberDisplay Value="_quantity" Culture="_esCo" />
+                <NumberDisplay Value="4" Culture="_esCo" Decimals="4" />
+                <NumberDisplay Value="4" Culture="_esCo" MaximumDecimals="2" />
+            </div>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("In a table", "En una tabla")"
+               Description="@L.T("A numeric column right-aligns its header and its cells, and the figures keep the same width so the amounts line up.", "Una columna numérica alinea a la derecha su encabezado y sus celdas, y las cifras conservan el mismo ancho para que los montos queden alineados.")"
+               Code="@TableCode" React="money/table">
+        <DataTable TItem="Payslip" Items="_payslips" AriaLabel="@L.T("Payslips", "Desprendibles")">
+            <TableHeader>
+                <SortHeader Field="name">@L.T("Employee", "Empleado")</SortHeader>
+                <SortHeader Field="net" Numeric="true">@L.T("Net pay", "Neto a pagar")</SortHeader>
+            </TableHeader>
+            <RowTemplate Context="slip">
+                <td>@slip.Name</td>
+                <TableCell Numeric="true"><Money Value="slip.Net" Currency="COP" Culture="_esCo" /></TableCell>
+            </RowTemplate>
+        </DataTable>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
+
+    <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
+    <ul>
+        <li>@L.T("To show an amount: a net pay, an invoice total, a balance. The symbol and the digits come from the currency, so COP shows no decimals and USD shows two.", "Para mostrar un monto: un neto a pagar, el total de una factura, un saldo. El símbolo y los decimales vienen de la moneda, así que el COP no muestra decimales y el USD muestra dos.")</li>
+        <li>@L.T("To show a quantity: a percentage, a count, a weight. It keeps the decimals it needs and the ones the caller asks for.", "Para mostrar una cantidad: un porcentaje, un conteo, un peso. Conserva los decimales que necesita y los que pida quien lo usa.")</li>
+        <li>@L.T("Not for the text of an amount the user types: use NumberInput, which reads and writes the number with the culture.", "No para el texto de un monto que escribe el usuario: usa NumberInput, que lee y escribe el número con la cultura.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Step by step", "Paso a paso")</h3>
+    <ol>
+        <li>@L.T("Give the component the amount and, when the app needs another currency, the ISO code of it (COP, USD).", "Dale al componente el monto y, cuando la app necesita otra moneda, el código ISO de ella (COP, USD).")</li>
+        <li><Tr><En>The culture comes from the localization of the app; a component that needs another one takes a <code>Culture</code> of its own.</En><Es>La cultura viene de la localización de la app; un componente que necesita otra toma su propia <code>Culture</code>.</Es></Tr></li>
+        <li><Tr><En>Use <code>Decimals</code> for a fixed number of decimals and <code>MaximumDecimals</code> to cut the extra ones.</En><Es>Usa <code>Decimals</code> para una cantidad fija de decimales y <code>MaximumDecimals</code> para recortar los sobrantes.</Es></Tr></li>
+        <li><Tr><En>In React the provider carries the locale and the currency: <code>locale=\"es-CO\"</code> and <code>currency=\"COP\"</code>.</En><Es>En React el proveedor lleva el idioma y la moneda: <code>locale=\"es-CO\"</code> y <code>currency=\"COP\"</code>.</Es></Tr></li>
+    </ol>
+    <CodeBlock Language="@F.Pick("razor", "tsx")" Code="@F.Pick(FormatCode, ReactFormatCode)" />
+
+    <h3 class="docs-h3">@L.T("The format in code", "El formato en código")</h3>
+    <p>
+        @L.T("The same format is available as a helper, so a calculation and a component show the same text: TrazosFormat.Money in Blazor and formatMoney in React. Both take the culture and the currency, and both fall back to the ones of the app.",
+             "El mismo formato está disponible como helper, para que un cálculo y un componente muestren el mismo texto: TrazosFormat.Money en Blazor y formatMoney en React. Los dos reciben la cultura y la moneda, y los dos usan las de la app cuando no se les pasa ninguna.")
+    </p>
+
+    <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
+    <ul>
+        <li>@L.T("The amount is a data element: its value attribute keeps the plain number, so the machines that read the page find 1750905 and not the text with the symbol.", "El monto es un elemento data: su atributo value conserva el número plano, así que las máquinas que leen la página encuentran 1750905 y no el texto con el símbolo.")</li>
+        <li>@L.T("The figures use tabular numerals, so the amounts of a column line up and the eye reads the decimals without effort.", "Las cifras usan números tabulares, así que los montos de una columna quedan alineados y el ojo lee los decimales sin esfuerzo.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Common pitfalls", "Errores comunes")</h3>
+    <ul>
+        <li>@L.T("Formatting the amount with ToString() or toLocaleString() in the view: the result depends on the machine that runs the code, not on the culture of the app.", "Formatear el monto con ToString() o toLocaleString() en la vista: el resultado depende de la máquina que corre el código, no de la cultura de la app.")</li>
+        <li>@L.T("Showing an amount with four decimals when the currency has none: the extra zeros make the column harder to read.", "Mostrar un monto con cuatro decimales cuando la moneda no tiene: los ceros de más dificultan la lectura de la columna.")</li>
+    </ul>
+
+    <ApiTable Title="@F.Pick(L.T("Money parameters", "Parámetros de Money"), L.T("Money props", "Props de Money"))" Params="MoneyParams" ReactParams="ReactMoneyParams" />
+    <ApiTable Title="@F.Pick(L.T("NumberDisplay parameters", "Parámetros de NumberDisplay"), L.T("NumberDisplay props", "Props de NumberDisplay"))" Params="NumberParams" ReactParams="ReactNumberParams" />
+    <ApiTable Title="@F.Pick(L.T("TrazosFormat", "TrazosFormat"), L.T("formatMoney and formatNumber", "formatMoney y formatNumber"))" Params="FormatParams" ReactParams="ReactFormatParams" />
+</DocPage>
+
+@code {
+    private readonly CultureInfo _esCo = new("es-CO");
+    private readonly decimal _quantity = 56.5m;
+
+    private sealed record Payslip(string Name, decimal Net);
+
+    private static readonly Payslip[] Payslips =
+    [
+        new("Ana María Restrepo", 3_210_000), new("Julián Ospina", 4_580_000), new("Luisa Fernanda Gil", 2_890_000),
+    ];
+
+    private IReadOnlyList<Payslip> _payslips => Payslips;
+
+    private const string BasicCode = """
+        <Money Value="1750905" Currency="COP" Culture="_esCo" />
+        <Money Value="1750905" Currency="USD" Culture="_esCo" />
+        <Money Value="-1750905" Currency="COP" Culture="_esCo" />
+
+        <NumberDisplay Value="56.5" Culture="_esCo" />
+        <NumberDisplay Value="4" Culture="_esCo" Decimals="4" />
+        <NumberDisplay Value="4" Culture="_esCo" MaximumDecimals="2" />
+
+        @code {
+            private readonly CultureInfo _esCo = new("es-CO");
+        }
+        """;
+
+    private const string TableCode = """
+        <DataTable TItem="Payslip" Items="_payslips">
+            <TableHeader>
+                <SortHeader Field="name">Employee</SortHeader>
+                <SortHeader Field="net" Numeric="true">Net pay</SortHeader>
+            </TableHeader>
+            <RowTemplate Context="slip">
+                <td>@slip.Name</td>
+                <TableCell Numeric="true"><Money Value="slip.Net" Currency="COP" Culture="_esCo" /></TableCell>
+            </RowTemplate>
+        </DataTable>
+        """;
+
+    private const string FormatCode = """
+        // In a view, in a service or in a calculation.
+        var text = TrazosFormat.Money(1750905m, "COP", new CultureInfo("es-CO"));
+        var quantity = TrazosFormat.Number(56.5m, new CultureInfo("es-CO"));
+        """;
+
+    private const string ReactFormatCode = """
+        // In a view, in a service or in a calculation.
+        const text = formatMoney(1750905, { currency: 'COP', locale: 'es-CO' });
+        const quantity = formatNumber(56.5, { locale: 'es-CO' });
+        """;
+
+    private IReadOnlyList<ApiParam> MoneyParams =>
+    [
+        new("Value", "decimal", "required", L.T("The amount to show.", "El monto que se muestra.")),
+        new("Currency", "string?", null, L.T("ISO 4217 code of the currency, such as COP. Defaults to the currency of the localization and then to the one of the culture.", "Código ISO 4217 de la moneda, como COP. Por defecto la moneda de la localización y luego la de la cultura.")),
+        new("Culture", "CultureInfo?", null, L.T("Culture that writes the number. Defaults to the culture of the localization and then to the current culture.", "Cultura que escribe el número. Por defecto la cultura de la localización y luego la actual.")),
+        new("Decimals", "int?", null, L.T("Fixed number of decimals. Defaults to the digits of the currency.", "Cantidad fija de decimales. Por defecto los decimales de la moneda.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes of the element.", "Atributos HTML adicionales del elemento.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactMoneyParams =>
+    [
+        new("value", "number", "required", L.T("The amount to show.", "El monto que se muestra.")),
+        new("currency", "string", null, L.T("ISO 4217 code of the currency, such as COP. Defaults to the currency of the provider and then to USD.", "Código ISO 4217 de la moneda, como COP. Por defecto la moneda del proveedor y luego USD.")),
+        new("locale", "string", null, L.T("BCP 47 locale that writes the number. Defaults to the locale of the provider.", "Idioma BCP 47 que escribe el número. Por defecto el idioma del proveedor.")),
+        new("decimals", "number", null, L.T("Fixed number of decimals. Defaults to the digits of the currency.", "Cantidad fija de decimales. Por defecto los decimales de la moneda.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'data'>", null, L.T("Any other attribute of the element, including ref.", "Cualquier otro atributo del elemento, incluido ref.")),
+    ];
+
+    private IReadOnlyList<ApiParam> NumberParams =>
+    [
+        new("Value", "decimal", "required", L.T("The number to show.", "El número que se muestra.")),
+        new("Culture", "CultureInfo?", null, L.T("Culture that writes the number. Defaults to the culture of the localization and then to the current culture.", "Cultura que escribe el número. Por defecto la cultura de la localización y luego la actual.")),
+        new("Decimals", "int?", null, L.T("Fixed number of decimals. Without it the number keeps the ones it needs.", "Cantidad fija de decimales. Sin ella el número conserva los que necesita.")),
+        new("MaximumDecimals", "int?", null, L.T("Most decimals to show. Without it a number keeps up to three.", "Máximo de decimales que se muestran. Sin él un número conserva hasta tres.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes of the element.", "Atributos HTML adicionales del elemento.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactNumberParams =>
+    [
+        new("value", "number", "required", L.T("The number to show.", "El número que se muestra.")),
+        new("locale", "string", null, L.T("BCP 47 locale that writes the number. Defaults to the locale of the provider.", "Idioma BCP 47 que escribe el número. Por defecto el idioma del proveedor.")),
+        new("decimals", "number", null, L.T("Fixed number of decimals. Without it the number keeps the ones it needs.", "Cantidad fija de decimales. Sin ella el número conserva los que necesita.")),
+        new("maximumDecimals", "number", null, L.T("Most decimals to show. Without it a number keeps up to three.", "Máximo de decimales que se muestran. Sin él un número conserva hasta tres.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'span'>", null, L.T("Any other attribute of the element, including ref.", "Cualquier otro atributo del elemento, incluido ref.")),
+    ];
+
+    private IReadOnlyList<ApiParam> FormatParams =>
+    [
+        new("Money(value, currency?, culture?, decimals?)", "string", null, L.T("The symbol of the currency, the space of the culture and the number with the digits of the currency.", "El símbolo de la moneda, el espacio de la cultura y el número con los decimales de la moneda.")),
+        new("Number(value, culture?, decimals?, maximumDecimals?)", "string", null, L.T("The number the way the culture writes it.", "El número como lo escribe la cultura.")),
+        new("CurrencyOf(culture?)", "string", null, L.T("ISO 4217 code of the currency of the culture.", "Código ISO 4217 de la moneda de la cultura.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactFormatParams =>
+    [
+        new("formatMoney(value, options?)", "string", null, L.T("The symbol of the currency, the space of the culture and the number with the digits of the currency. The options are currency, locale and decimals.", "El símbolo de la moneda, el espacio de la cultura y el número con los decimales de la moneda. Las opciones son currency, locale y decimals.")),
+        new("formatNumber(value, options?)", "string", null, L.T("The number the way the culture writes it. The options are locale, decimals and maximumDecimals.", "El número como lo escribe la cultura. Las opciones son locale, decimals y maximumDecimals.")),
+        new("FALLBACK_CURRENCY", "string", "'USD'", L.T("The currency used when the app configures none: Intl always needs one.", "La moneda que se usa cuando la app no configura ninguna: Intl siempre necesita una.")),
+    ];
+}

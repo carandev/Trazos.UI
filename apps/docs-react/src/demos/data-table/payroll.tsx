@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DataTable, Pagination, RowActions, SortHeader, TextInput } from '@carandev/trazos-ui';
+import { DataTable, Pagination, RowActions, SortHeader, TableCell, TextInput } from '@carandev/trazos-ui';
 import type { DropdownMenuItem, TableSort } from '@carandev/trazos-ui';
 import { t } from '../../i18n';
 
@@ -74,7 +74,7 @@ export default function Demo() {
         tableHeader={
           <>
             <SortHeader field="name">{t('Employee', 'Empleado')}</SortHeader>
-            <SortHeader field="net" align="end">
+            <SortHeader field="net" numeric>
               {t('Net pay', 'Neto a pagar')}
             </SortHeader>
           </>
@@ -82,7 +82,7 @@ export default function Demo() {
         rowTemplate={(slip) => (
           <>
             <td>{slip.name}</td>
-            <td className="trazos-cell-numeric">{money(slip.net)}</td>
+            <TableCell numeric>{money(slip.net)}</TableCell>
           </>
         )}
         rowActions={(slip) => (
@@ -95,7 +95,7 @@ export default function Demo() {
         tableFooter={
           <>
             <td>{t('Total', 'Total')}</td>
-            <td className="trazos-cell-numeric">{money(total)}</td>
+            <TableCell numeric>{money(total)}</TableCell>
           </>
         }
         pagination={

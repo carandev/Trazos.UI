@@ -9,11 +9,18 @@ export interface TrazosLocalizationContextValue {
   localization: TrazosLocalization;
   /** The culture the app configured, as a BCP 47 tag. `undefined` when the app set none. */
   locale: string | undefined;
+  /**
+   * The currency the app configured, as an ISO 4217 code such as `COP`.
+   * `undefined` when the app set none: Intl always needs one, so the money
+   * components fall back to `USD`.
+   */
+  currency: string | undefined;
 }
 
 const LocalizationContext = createContext<TrazosLocalizationContextValue>({
   localization: localizationDefault,
   locale: undefined,
+  currency: undefined,
 });
 
 export interface TrazosLocalizationProviderProps {
@@ -24,6 +31,11 @@ export interface TrazosLocalizationProviderProps {
    * and the numbers of the culture-aware components.
    */
   locale?: string;
+  /**
+   * ISO 4217 code of the currency used to show amounts, such as `'COP'`. It
+   * drives the money components.
+   */
+  currency?: string;
   children?: ReactNode;
 }
 
@@ -44,14 +56,16 @@ export interface TrazosLocalizationProviderProps {
 export function TrazosLocalizationProvider({
   localization,
   locale,
+  currency,
   children,
 }: TrazosLocalizationProviderProps) {
   const value = useMemo<TrazosLocalizationContextValue>(
     () => ({
       localization: localization ? { ...localizationDefault, ...localization } : localizationDefault,
       locale,
+      currency,
     }),
-    [localization, locale],
+    [localization, locale, currency],
   );
 
   return <LocalizationContext.Provider value={value}>{children}</LocalizationContext.Provider>;

@@ -118,4 +118,35 @@ public class DataTableTests : BunitContext
         Assert.Null(cut.Find("tr.trazos-table-row").GetAttribute("tabindex"));
         Assert.Equal("a", cut.Find("tbody td").TextContent);
     }
+
+    [Fact]
+    public void A_numeric_column_right_aligns_its_header_and_its_cells()
+    {
+        var cut = Render<NumericTable>();
+
+        var header = cut.Find("th.trazos-sort-header.trazos-cell-numeric");
+        Assert.Equal("Salary", header.TextContent.Trim());
+        Assert.Contains("trazos-cell-numeric", cut.Find("td.trazos-cell-numeric").ClassList);
+
+        // A column that does not ask for it keeps its own alignment.
+        Assert.DoesNotContain("trazos-cell-numeric", cut.FindAll("th.trazos-sort-header")[0].ClassList);
+        Assert.DoesNotContain("trazos-cell-numeric", cut.FindAll("tbody td")[0].ClassList);
+    }
+
+    [Fact]
+    public void The_last_column_is_sticky_only_when_the_table_asks_for_it()
+    {
+        var plain = Render<EmployeeTable>();
+        Assert.Empty(plain.FindAll(".trazos-table-sticky-last"));
+
+        var sticky = Render<DataTable<string>>(p => p
+            .Add(x => x.Items, ["a"])
+            .Add(x => x.TableHeader, b => b.AddMarkupContent(0, "<th>Name</th>"))
+            .Add(x => x.RowTemplate, item => b => b.AddMarkupContent(0, $"<td>{item}</td>"))
+            .Add(x => x.RowActions, item => b => b.AddMarkupContent(0, "<button>Edit</button>"))
+            .Add(x => x.StickyLastColumn, true));
+
+        Assert.NotNull(sticky.Find("th.trazos-table-actions-head.trazos-table-sticky-last"));
+        Assert.NotNull(sticky.Find("td.trazos-table-actions.trazos-table-sticky-last"));
+    }
 }

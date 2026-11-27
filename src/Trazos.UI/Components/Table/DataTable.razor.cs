@@ -49,6 +49,13 @@ public partial class DataTable<TItem> : IDataTableSortContext
     [Parameter]
     public string ActionsLabel { get; set; } = "Actions";
 
+    /// <summary>
+    /// Keeps the last column (the row actions) visible while the table scrolls
+    /// sideways. Off by default.
+    /// </summary>
+    [Parameter]
+    public bool StickyLastColumn { get; set; }
+
     /// <summary>Footer cells, such as a totals row.</summary>
     [Parameter]
     public RenderFragment? TableFooter { get; set; }

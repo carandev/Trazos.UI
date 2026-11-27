@@ -1,0 +1,9 @@
+/* ========================================
+   NUMBER - Trazos UI
+   ======================================== */
+
+.trazos-number {
+    /* Quantities line up in a column when the figures have the same width. */
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}

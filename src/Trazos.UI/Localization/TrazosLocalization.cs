@@ -22,6 +22,12 @@ public sealed class TrazosLocalization
     /// </summary>
     public CultureInfo? Culture { get; set; }
 
+    /// <summary>
+    /// ISO 4217 code of the currency used to show amounts, such as <c>COP</c>.
+    /// When the app sets none, the currency of <see cref="Culture"/> is used.
+    /// </summary>
+    public string? Currency { get; set; }
+
     // Pagination
     public string PaginationLabel { get; set; } = "Pagination";
     public string PaginationPreviousLabel { get; set; } = "Previous page";

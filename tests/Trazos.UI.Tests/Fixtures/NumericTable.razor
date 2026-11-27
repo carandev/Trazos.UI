@@ -1,0 +1,17 @@
+<DataTable TItem="Row" Items="Items">
+    <TableHeader>
+        <SortHeader Field="name">Name</SortHeader>
+        <SortHeader Field="salary" Numeric="true">Salary</SortHeader>
+    </TableHeader>
+    <RowTemplate>
+        <td>@context.Name</td>
+        <TableCell Numeric="true">@context.Salary</TableCell>
+    </RowTemplate>
+    <RowActions><button class="edit">Edit</button></RowActions>
+</DataTable>
+
+@code {
+    public sealed record Row(string Name, int Salary);
+
+    [Parameter] public IReadOnlyList<Row> Items { get; set; } = [new("Ada", 100), new("Grace", 200)];
+}

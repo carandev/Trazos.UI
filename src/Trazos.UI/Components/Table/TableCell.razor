@@ -1,0 +1,37 @@
+@namespace Trazos.UI.Components
+
+<td class="@CssClass" @attributes="AdditionalAttributes">@ChildContent</td>
+
+@code {
+    /// <summary>Alignment of the cell.</summary>
+    [Parameter]
+    public TableAlign Align { get; set; } = TableAlign.Start;
+
+    /// <summary>
+    /// Right-aligns the cell and uses tabular figures, for amounts. The header of
+    /// the column uses the same flag, with <see cref="SortHeader"/>.
+    /// </summary>
+    [Parameter]
+    public bool Numeric { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Extra CSS classes on the cell.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>Extra HTML attributes of the cell.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string CssClass => string.Join(" ", new[] { AlignClass, Numeric ? "trazos-cell-numeric" : null, Class }
+        .Where(value => !string.IsNullOrEmpty(value)));
+
+    private string AlignClass => Align switch
+    {
+        TableAlign.End => "trazos-cell-end",
+        TableAlign.Center => "trazos-cell-center",
+        _ => string.Empty,
+    };
+}

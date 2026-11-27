@@ -1,0 +1,8 @@
+/* ========================================
+   TABLE CELL - Trazos UI (ported from Components/Table/TableCell.razor)
+   ======================================== */
+
+.trazos-cell-numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}

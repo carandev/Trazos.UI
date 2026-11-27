@@ -126,6 +126,22 @@
     gap: 0.375rem;
 }
 
+/* The last column stays in sight while the table scrolls sideways. */
+.trazos-table-sticky-last {
+    position: sticky;
+    right: 0;
+    background: var(--trazos-surface);
+    box-shadow: -1px 0 0 var(--trazos-divider);
+}
+
+.trazos-table-head .trazos-table-sticky-last {
+    background: var(--trazos-surface-muted);
+}
+
+.trazos-table-row:hover .trazos-table-sticky-last {
+    background: var(--trazos-surface-muted);
+}
+
 /* Toolbar and pagination areas inside the frame. */
 .trazos-table-toolbar {
     display: flex;

@@ -35,6 +35,8 @@ export * from './components/Form';
 
 // Data and navigation
 export * from './components/DataTable';
+export * from './components/Format';
+export * from './components/WorkflowStatus';
 export * from './components/DropdownMenu';
 export * from './components/ContextSwitcher';
 export * from './components/Tabs';

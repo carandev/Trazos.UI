@@ -1,6 +1,6 @@
 @namespace Trazos.UI.Components
 
-<th class="trazos-sort-header @AlignClass @Class" aria-sort="@AriaSort" scope="col" @attributes="AdditionalAttributes">
+<th class="@CssClass" aria-sort="@AriaSort" scope="col" @attributes="AdditionalAttributes">
     <button type="button" class="trazos-sort-button" @onclick="ToggleAsync">
         <span>@ChildContent</span>
         <svg class="trazos-sort-icon is-@State" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
@@ -27,6 +27,13 @@
     [Parameter]
     public TableAlign Align { get; set; } = TableAlign.Start;
 
+    /// <summary>
+    /// Right-aligns the column and uses tabular figures, for amounts. The cells of
+    /// the column use the same class, with <see cref="TableCell"/>.
+    /// </summary>
+    [Parameter]
+    public bool Numeric { get; set; }
+
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -48,6 +55,9 @@
         TableAlign.Center => "trazos-cell-center",
         _ => string.Empty,
     };
+
+    private string CssClass => string.Join(" ", new[] { "trazos-sort-header", Numeric ? "trazos-cell-numeric" : null, AlignClass, Class }
+        .Where(value => !string.IsNullOrEmpty(value)));
 
     private Task ToggleAsync() => Table?.ToggleSortAsync(Field) ?? Task.CompletedTask;
 }

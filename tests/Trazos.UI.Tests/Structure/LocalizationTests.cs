@@ -72,6 +72,8 @@ public class LocalizationTests : BunitContext
         var empty = typeof(TrazosLocalization)
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(p => p.PropertyType == typeof(string))
+            // Currency is an optional setting (null = the culture's currency), not a text.
+            .Where(p => p.Name != nameof(TrazosLocalization.Currency))
             .Where(p => string.IsNullOrWhiteSpace((string?)p.GetValue(localization)))
             .Select(p => p.Name);
 

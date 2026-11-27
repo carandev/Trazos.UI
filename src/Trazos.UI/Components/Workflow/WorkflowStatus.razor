@@ -1,0 +1,91 @@
+@namespace Trazos.UI.Components
+
+<div class="trazos-workflow @Class" @attributes="AdditionalAttributes">
+    <Stepper Steps="_steps" Current="_currentIndex" Label="@Label" Class="trazos-workflow-steps" />
+
+    @if (AllowedActions.Count > 0)
+    {
+        <div class="trazos-workflow-actions">
+            @foreach (var action in AllowedActions)
+            {
+                <Button Variant="@(action.Danger ? ButtonVariant.Wine : ButtonVariant.Primary)"
+                        Disabled="@action.Disabled"
+                        OnClick="@(() => RunAsync(action))">@action.Label</Button>
+            }
+        </div>
+    }
+
+    @if (IsTerminal && !string.IsNullOrWhiteSpace(CompletedText))
+    {
+        <p class="trazos-workflow-note">@CompletedText</p>
+    }
+</div>
+
+@code {
+    /// <summary>The states of the path, in order.</summary>
+    [Parameter]
+    public IReadOnlyList<WorkflowState> States { get; set; } = [];
+
+    /// <summary>Key of the current state.</summary>
+    [Parameter]
+    public string Current { get; set; } = string.Empty;
+
+    /// <summary>The actions of the workflow. Only the ones allowed from the current state show.</summary>
+    [Parameter]
+    public IReadOnlyList<WorkflowAction> Actions { get; set; } = [];
+
+    /// <summary>Accessible name of the path, such as the name of the workflow.</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>Note shown when the workflow is over and no action is left.</summary>
+    [Parameter]
+    public string? CompletedText { get; set; }
+
+    /// <summary>Raised when an action is chosen, with the action that was chosen.</summary>
+    [Parameter]
+    public EventCallback<WorkflowAction> OnAction { get; set; }
+
+    /// <summary>Extra CSS classes.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>Extra HTML attributes of the wrapper.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private IReadOnlyList<StepperStep> _steps => States
+        .Select(state => new StepperStep(state.Label))
+        .ToList();
+
+    private int _currentIndex => States.ToList().FindIndex(state => state.Key == Current);
+
+    /// <summary>The actions the user can choose from the current state.</summary>
+    private List<WorkflowAction> AllowedActions => Actions
+        .Where(action => action.AllowedFrom is null
+            || action.AllowedFrom.Count == 0
+            || action.AllowedFrom.Contains(Current, StringComparer.Ordinal))
+        .ToList();
+
+    /// <summary>The workflow is over when no action is left from the current state.</summary>
+    private bool IsTerminal => AllowedActions.Count == 0;
+
+    private async Task RunAsync(WorkflowAction action)
+    {
+        if (action.Disabled)
+        {
+            return;
+        }
+
+        // The action runs first, so the workflow moves before the app reacts.
+        if (action.OnClick.HasDelegate)
+        {
+            await action.OnClick.InvokeAsync();
+        }
+
+        if (OnAction.HasDelegate)
+        {
+            await OnAction.InvokeAsync(action);
+        }
+    }
+}

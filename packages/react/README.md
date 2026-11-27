@@ -81,6 +81,8 @@ import { TrazosLocalizationProvider, localizationEs } from '@carandev/trazos-ui'
 
 `localizationDefault`, `localizationEn` and `localizationEs` are the three complete presets, and the provider takes them key by key, so `localization={{ ...localizationEs, paginationSummaryFormat: '{0}–{1} de {2}' }}` changes a single text. A prop given straight to a component always wins over the provider, and the provider wins over the defaults. The `locale` is the culture of the app: it is the one that will drive the dates and the numbers of the culture-aware fields. The confirm and prompt dialogs keep their own texts.
 
+The provider also takes a `currency`, the ISO 4217 code of the currency the app shows amounts in (`currency="COP"`). The money components use it, and the helpers `formatMoney` and `formatNumber` do the same formatting in code. Intl always needs a currency, so when the app configures none the money falls back to `USD`.
+
 The locale also changes the dates: a `DateInput` with a locale shows a text box that reads and writes the date the way the culture writes it (`27/11/2026` in `es-CO`), with the pattern of the culture as placeholder, instead of the native picker of the browser. `DateInput` takes a `locale` of its own, which wins over the one of the provider, and `native` keeps the picker even with a locale. `NumberInput` reads and writes the number with the locale, so `7,5` is seven and a half in `es-CO`. Without a locale every field keeps the behavior it had: the native date picker and the browser's locale for the numbers.
 
 ## Use
@@ -140,14 +142,16 @@ export function RenameFlow() {
 | `RadioCardGroup<T>` | `options: RadioCardOption<T>[]`, `value` + `onValueChange`, `columns` |
 | `AutocompleteSelect<T, V>` | Searchable select bound to an id: `items`, `valueSelector`, `value` + `onValueChange`, `resolveItem` |
 | `Autocomplete<T>` | `searchFn(query, signal)`, `itemText`, `renderItem`, `selectedItem` + `onSelectedItemChange`, `clearOnSelect`, `minChars`, `debounceMs` |
-| `DataTable<T>` | `items`, `tableHeader`, `rowTemplate`, `loading`, `emptyMessage`, `onRowClick`; `SortHeader` + `sort`/`onSortChange`, `toolbar`, `tableFooter`, `rowActions`, `pagination`, `trazos-cell-numeric` |
+| `DataTable<T>` | `items`, `tableHeader`, `rowTemplate`, `loading`, `emptyMessage`, `onRowClick`; `SortHeader` + `sort`/`onSortChange`, `toolbar`, `tableFooter`, `rowActions`, `pagination`, `stickyLastColumn`; `TableCell` and the `numeric` flag of `SortHeader` right-align a column with tabular figures |
 | `DropdownMenu` | `items` (`text`, `id?`, `href?`, `danger?`, `disabled?`, `isSeparator?`), `text` or `trigger`, `label` for an icon-only trigger, `role`: `menu` `listbox`, `align`: `start` `end`, `showFilter` + `filterLabel`/`filterPlaceholder`, `onSelect`, `onOpenChange` |
 | `RowActions` | `items`, `label` (named "More actions" by default), `align`, `onSelect`: the `⋯` menu for the secondary actions of a table row |
 | `ContextSwitcher` | `items` (`id`, `label`, `description?`), `value` + `onChange` or `defaultValue`, `label`, `placeholder`, `storageKey` (keeps the choice in the session storage), `showFilter` + `filterThreshold`: the active company or tenant of the top bar |
 | `Pagination` | `page` + `onPageChange`, `pageSize` + `onPageSizeChange`, `totalCount`, `pageSizeOptions`, labels as props |
 | `DescriptionList` + `DescriptionItem` | Label/value grid: `columns`, `bordered`, `hint`, `emptyText`, `fullWidth` |
 | `Stat` | `label`, `value`, `delta`, `trend`, `inverted`, `icon` |
+| `Money`, `NumberDisplay` | Amounts and quantities written the way the culture writes them (`$ 1.750.905` in `es-CO`): `value`, `currency`, `locale`, `decimals`, `maximumDecimals`. The helpers `formatMoney` and `formatNumber` do the same in code |
 | `ProgressBar`, `Stepper` | Progress with `valueText` or `indeterminate`; steps with `current` |
+| `WorkflowStatus` | The state of a workflow: `states` (`key`, `label`), `current`, `actions` (`label`, `target`, `danger?`, `disabled?`, `allowedFrom?`, `onAction?`), `label`, `completedText`, `onAction` |
 | `Tabs` / `TabItem` | `variant`: `underline` `pills` `contained`; controlled by `activeIndex` or `activeKey` (`TabItem tabKey`); `bindToQuery` + `queryParameter` keep the active tab in the URL |
 | `MonthCalendar<T>` | `items` + `startSelector`/`endSelector`/`titleSelector`/`toneSelector`, `month`, `selectedDate`, `onItemClick`; helpers `getGridStart`, `getGridEndExclusive` |
 | `Modal` | `open` + `onOpenChange`, `title`, `footer`, `size`, `closeOnBackdropClick`, `closeButtonAriaLabel` |

@@ -85,8 +85,9 @@ describe('TrazosLocalization', () => {
 
   it('has the same keys as the Blazor class', () => {
     // `Culture` is not a text: React carries the culture in the provider's `locale`.
+    // `Currency` is not a text either: React carries it in the provider's `currency`.
     const blazorKeys = blazorPropertyNames(blazorSource)
-      .filter((name) => name !== 'Culture')
+      .filter((name) => name !== 'Culture' && name !== 'Currency')
       .map(camelCase);
     // `formErrorSummaryLabel` is React-only until the Blazor class gains it.
     const expected = new Set([...blazorKeys, 'formErrorSummaryLabel']);

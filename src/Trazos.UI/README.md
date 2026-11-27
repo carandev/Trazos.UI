@@ -30,7 +30,9 @@
   - `DateRangeInput<TValue>`: Two dates, a start and an end, with one label and one error: a period of vacations, a billing range, a report between two days.
   - `RadioGroup<TValue>`, `CheckboxGroup<TItem>`: Compact native choice lists built from `SelectOption` items.
   - `FormGrid`, `FormActions`, `FilterBar`, `Repeater<TItem>`: Responsive field grids, a submit bar that can stick on phones, a filter row above lists, and editable rows for tiered tables.
-  - `DataTable<TItem>` with `SortHeader`, toolbar, totals row, row actions and a `Pagination` slot; `Pagination` also works alone.
+  - `DataTable<TItem>` with `SortHeader`, toolbar, totals row, row actions and a `Pagination` slot; `Pagination` also works alone. A numeric column (`SortHeader` and `TableCell` with `Numeric`) right-aligns the header and the cells with tabular figures, and `StickyLastColumn` keeps the actions column in sight while the table scrolls sideways.
+  - `Money`, `NumberDisplay`: amounts and quantities written the way the culture of the app writes them (`$ 1.750.905` in `es-CO`), with the symbol and the digits of the currency. `TrazosFormat.Money` and `TrazosFormat.Number` do the same in code.
+  - `WorkflowStatus`: the state of a workflow (the path of states, the current one marked) and only the actions the user can take from there, with `AllowedFrom`, `Danger` and `Disabled`.
   - `ContextSwitcher`: A compact selector for the active company or tenant, for the `Context` slot of the `AppShell`. It is a listbox, so the chosen context is marked and the trigger is named by its label; with a `StorageKey` the choice is kept in the session storage and comes back after a reload of the page.
   - `DescriptionList`, `Stat`, `ProgressBar`, `Stepper`: Detail grids, dashboard numbers, progress and multi-step indicators.
   - `Tabs`, `TabItem`: Tab strip with underline, pills and contained variants, icons and badges, controlled by index (`ActiveIndex`) or by key (`ActiveKey`). With `BindToQuery` the active tab lives in the query string of the URL (`?tab=resultado`), so Back and Forward restore it; the URL is replaced, not pushed.
@@ -112,7 +114,7 @@ builder.Services.AddTrazosUI(options =>
 });
 ```
 
-`TrazosLocalization.Default()`, `TrazosLocalization.English()` and `TrazosLocalization.Spanish()` are the three complete presets, and an explicit component parameter always wins over them. The `Culture` is the culture of the app: it is the one that will drive the dates and the numbers of the culture-aware fields. The confirm and prompt dialogs keep their own texts, the compile-time defaults of their options.
+`TrazosLocalization.Default()`, `TrazosLocalization.English()` and `TrazosLocalization.Spanish()` are the three complete presets, and an explicit component parameter always wins over them. The `Culture` is the culture of the app: it is the one that will drive the dates and the numbers of the culture-aware fields. The `Currency` is the ISO 4217 code of the currency the app shows amounts in (`"COP"`); when it is not set, the currency of the culture is used. The confirm and prompt dialogs keep their own texts, the compile-time defaults of their options.
 
 The culture also changes the dates: a `DateInput` with a culture shows a text box that reads and writes the date the way the culture writes it (`27/11/2026` in `es-CO`), with the pattern of the culture as placeholder, instead of the native picker of the browser. `DateInput` takes a `Culture` of its own, which wins over the one of the localization, and `Native` keeps the picker even with a culture. `NumberInput` reads and writes the number with the culture, so `7,5` is seven and a half in `es-CO`. Without a culture every field keeps the behavior it had: the native date picker and the current culture for the numbers.
 

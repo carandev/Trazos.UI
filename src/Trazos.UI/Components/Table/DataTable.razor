@@ -16,7 +16,7 @@
                         @TableHeader
                         @if (RowActions != null)
                         {
-                            <th class="trazos-table-actions-head" scope="col">
+                            <th class="trazos-table-actions-head @(StickyLastColumn ? "trazos-table-sticky-last" : "")" scope="col">
                                 <VisuallyHidden>@ActionsLabel</VisuallyHidden>
                             </th>
                         }
@@ -63,7 +63,7 @@
                             @RowTemplate(item)
                             @if (RowActions != null)
                             {
-                                <td class="trazos-table-actions" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                                <td class="trazos-table-actions @(StickyLastColumn ? "trazos-table-sticky-last" : "")" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
                                     <div class="trazos-table-actions-inner">@RowActions(item)</div>
                                 </td>
                             }

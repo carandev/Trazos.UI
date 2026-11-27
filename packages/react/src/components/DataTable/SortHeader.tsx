@@ -9,6 +9,11 @@ export interface SortHeaderProps extends Omit<ComponentPropsWithRef<'th'>, 'alig
   /** Name of the column reported in `TableSort.field`. */
   field: string;
   align?: TableAlign;
+  /**
+   * Right-aligns the column and uses tabular figures, for amounts. The cells of
+   * the column use the same flag, with `TableCell`.
+   */
+  numeric?: boolean;
 }
 
 const alignClass: Record<TableAlign, string | undefined> = {
@@ -21,13 +26,18 @@ const alignClass: Record<TableAlign, string | undefined> = {
  * A sortable `<th>` for `DataTable`'s `tableHeader`. Clicking it asks the
  * table to toggle the sort; the table reports it through `onSortChange`.
  */
-export function SortHeader({ field, align = 'start', className, children, ...rest }: SortHeaderProps) {
+export function SortHeader({ field, align = 'start', numeric = false, className, children, ...rest }: SortHeaderProps) {
   const table = useContext(DataTableSortContext);
   const sort = table?.sort;
   const state = sort != null && sort.field === field ? (sort.descending ? 'descending' : 'ascending') : 'none';
 
   return (
-    <th {...rest} className={cx('trazos-sort-header', alignClass[align], className)} aria-sort={state} scope="col">
+    <th
+      {...rest}
+      className={cx('trazos-sort-header', alignClass[align], numeric && 'trazos-cell-numeric', className)}
+      aria-sort={state}
+      scope="col"
+    >
       <button
         type="button"
         className="trazos-sort-button"

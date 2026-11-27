@@ -36,6 +36,8 @@ public static class DocsNav
             new("ActionCard", "components/action-card"),
             new("DescriptionList", "components/description-list"),
             new("Stat", "components/stat"),
+            new("Money & Number", "components/money"),
+            new("WorkflowStatus", "components/workflow-status"),
             new("ProgressBar & Stepper", "components/progress"),
             new("DataTable", "components/data-table"),
             new("MonthCalendar", "components/month-calendar"),

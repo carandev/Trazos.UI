@@ -1,0 +1,25 @@
+/* ========================================
+   WORKFLOW STATUS - Trazos UI
+   ======================================== */
+
+.trazos-workflow {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.trazos-workflow-steps {
+    width: 100%;
+}
+
+.trazos-workflow-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.trazos-workflow-note {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--trazos-text-muted);
+}

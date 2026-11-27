@@ -18,6 +18,11 @@ export interface DataTableProps<T> extends ComponentPropsWithRef<'div'> {
   rowActions?: (item: T) => ReactNode;
   /** Screen-reader name of the row actions column. */
   actionsLabel?: string;
+  /**
+   * Keeps the last column (the row actions) visible while the table scrolls
+   * sideways. Off by default.
+   */
+  stickyLastColumn?: boolean;
   /** Footer cells (`<td>` elements), such as a totals row, rendered inside the `<tfoot>` row. */
   tableFooter?: ReactNode;
   /** Content above the table, such as a search box or filters. */
@@ -59,6 +64,7 @@ export function DataTable<T>({
   rowTemplate,
   rowActions,
   actionsLabel,
+  stickyLastColumn = false,
   tableFooter,
   toolbar,
   pagination,
@@ -148,7 +154,7 @@ export function DataTable<T>({
       >
         {rowTemplate(item)}
         {hasActions && (
-          <td className="trazos-table-actions">
+          <td className={cx('trazos-table-actions', stickyLastColumn && 'trazos-table-sticky-last')}>
             <div className="trazos-table-actions-inner">{rowActions(item)}</div>
           </td>
         )}
@@ -167,7 +173,10 @@ export function DataTable<T>({
                 <tr>
                   {tableHeader}
                   {hasActions && (
-                    <th className="trazos-table-actions-head" scope="col">
+                    <th
+                      className={cx('trazos-table-actions-head', stickyLastColumn && 'trazos-table-sticky-last')}
+                      scope="col"
+                    >
                       <VisuallyHidden>{actionsLabel ?? localization.tableActionsLabel}</VisuallyHidden>
                     </th>
                   )}
