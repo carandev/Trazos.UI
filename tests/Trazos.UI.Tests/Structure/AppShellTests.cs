@@ -22,7 +22,8 @@ public class AppShellTests : BunitContext
 
         Services.GetRequiredService<NavigationManager>().NavigateTo("/other");
 
-        Assert.DoesNotContain("open", cut.Find("aside.trazos-drawer").ClassList);
+        // The shell re-renders through InvokeAsync, so wait for that render instead of racing it.
+        cut.WaitForAssertion(() => Assert.DoesNotContain("open", cut.Find("aside.trazos-drawer").ClassList));
     }
 
     [Fact]
