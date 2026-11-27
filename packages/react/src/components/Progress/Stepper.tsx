@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import { VisuallyHidden } from '../VisuallyHidden';
 import './Stepper.css';
 
@@ -24,11 +25,12 @@ export function Stepper({
   steps,
   current = 0,
   label,
-  completedLabel = 'Completed',
+  completedLabel,
   vertical = false,
   className,
   ...rest
 }: StepperProps) {
+  const { localization } = useTrazosLocalization();
   return (
     <ol
       aria-label={label}
@@ -53,7 +55,7 @@ export function Stepper({
               {step.description != null && step.description !== '' && (
                 <span className="trazos-stepper-description">{step.description}</span>
               )}
-              {i < current && <VisuallyHidden>{completedLabel}</VisuallyHidden>}
+              {i < current && <VisuallyHidden>{completedLabel ?? localization.stepperCompletedLabel}</VisuallyHidden>}
             </span>
           </li>
         );

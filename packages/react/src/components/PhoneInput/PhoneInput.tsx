@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type ComponentPropsWithRef } from 'react';
 import { FieldShell, useFieldIds } from '../../internal/field/FieldShell';
+import { useTrazosLocalization } from '../../localization';
 import './PhoneInput.css';
 
 /** A country choice of a PhoneInput. */
@@ -78,7 +79,7 @@ export function PhoneInput({
   onChange,
   countries = defaultPhoneCountries,
   defaultDialCode,
-  countryLabel = 'Country code',
+  countryLabel,
   helperText,
   error,
   required = false,
@@ -87,6 +88,7 @@ export function PhoneInput({
   'aria-describedby': ariaDescribedBy,
   ...rest
 }: PhoneInputProps) {
+  const { localization } = useTrazosLocalization();
   const fallback = defaultDialCode ?? countries[0]?.dialCode ?? '+1';
   const [parts, setParts] = useState<PhoneParts>(() => split(value ?? defaultValue, fallback, undefined));
   const [lastValue, setLastValue] = useState(value);
@@ -131,7 +133,7 @@ export function PhoneInput({
     >
       <select
         className="trazos-phone-country"
-        aria-label={countryLabel}
+        aria-label={countryLabel ?? localization.phoneCountryLabel}
         disabled={disabled}
         value={parts.dial}
         onChange={handleCountry}

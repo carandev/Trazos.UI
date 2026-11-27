@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ChangeEvent, ComponentPropsWithRef } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import './Pagination.css';
 
 export interface PaginationProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {
@@ -22,7 +23,7 @@ export interface PaginationProps extends Omit<ComponentPropsWithRef<'nav'>, 'chi
   pageSizeOptions?: readonly number[];
   /** Pages shown on each side of the current one before an ellipsis. */
   siblings?: number;
-  /** Accessible name of the navigation. */
+  /** Accessible name of the navigation. Falls back to the localization. */
   label?: string;
   previousLabel?: string;
   nextLabel?: string;
@@ -84,15 +85,16 @@ export function Pagination({
   totalCount,
   pageSizeOptions,
   siblings = 1,
-  label = 'Pagination',
-  previousLabel = 'Previous page',
-  nextLabel = 'Next page',
-  pageLabelFormat = 'Page {0}',
-  pageSizeLabel = 'Rows per page',
-  summaryFormat = '{0}–{1} of {2}',
+  label,
+  previousLabel,
+  nextLabel,
+  pageLabelFormat,
+  pageSizeLabel,
+  summaryFormat,
   className,
   ...rest
 }: PaginationProps) {
+  const { localization } = useTrazosLocalization();
   const [innerPage, setInnerPage] = useState(defaultPage);
   const [innerSize, setInnerSize] = useState(defaultPageSize);
 
@@ -121,13 +123,15 @@ export function Pagination({
   };
 
   return (
-    <nav {...rest} className={cx('trazos-pagination', className)} aria-label={label}>
-      <p className="trazos-pagination-summary">{format(summaryFormat, first, last, total)}</p>
+    <nav {...rest} className={cx('trazos-pagination', className)} aria-label={label ?? localization.paginationLabel}>
+      <p className="trazos-pagination-summary">
+        {format(summaryFormat ?? localization.paginationSummaryFormat, first, last, total)}
+      </p>
 
       <div className="trazos-pagination-controls">
         {pageSizeOptions != null && pageSizeOptions.length > 0 && (
           <label className="trazos-pagination-size">
-            <span>{pageSizeLabel}</span>
+            <span>{pageSizeLabel ?? localization.paginationPageSizeLabel}</span>
             <select className="trazos-pagination-select" value={size} onChange={changeSize}>
               {pageSizeOptions.map((option) => (
                 <option key={option} value={option}>
@@ -141,7 +145,7 @@ export function Pagination({
         <button
           type="button"
           className="trazos-pagination-button trazos-pagination-previous"
-          aria-label={previousLabel}
+          aria-label={previousLabel ?? localization.paginationPreviousLabel}
           disabled={current <= 1}
           onClick={() => {
             goTo(current - 1);
@@ -168,7 +172,7 @@ export function Pagination({
                     number === current && 'trazos-pagination-page-current',
                   )}
                   aria-current={number === current ? 'page' : undefined}
-                  aria-label={format(pageLabelFormat, number)}
+                  aria-label={format(pageLabelFormat ?? localization.paginationPageLabelFormat, number)}
                   onClick={() => {
                     goTo(number);
                   }}
@@ -183,7 +187,7 @@ export function Pagination({
         <button
           type="button"
           className="trazos-pagination-button trazos-pagination-next"
-          aria-label={nextLabel}
+          aria-label={nextLabel ?? localization.paginationNextLabel}
           disabled={current >= pageCount}
           onClick={() => {
             goTo(current + 1);

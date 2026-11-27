@@ -67,6 +67,20 @@ import { Link } from 'react-router';
 
 Without the provider they render a plain `<a>`. Links that leave the app (`target="_blank"`, `download`, a `mailto:` or absolute URL) always stay plain anchors.
 
+### Localization
+
+Every default text of the library (the pagination summary, the empty table, the close buttons) can be set in one place. Without a provider the components keep the texts they shipped with, so an app that configures nothing sees no change.
+
+```tsx
+import { TrazosLocalizationProvider, localizationEs } from '@carandev/trazos-ui';
+
+<TrazosLocalizationProvider localization={localizationEs} locale="es-CO">
+  <App />
+</TrazosLocalizationProvider>
+```
+
+`localizationDefault`, `localizationEn` and `localizationEs` are the three complete presets, and the provider takes them key by key, so `localization={{ ...localizationEs, paginationSummaryFormat: '{0}–{1} de {2}' }}` changes a single text. A prop given straight to a component always wins over the provider, and the provider wins over the defaults. The `locale` is the culture of the app: it is the one that will drive the dates and the numbers of the culture-aware fields. The confirm and prompt dialogs keep their own texts.
+
 ## Use
 
 ```tsx
@@ -151,7 +165,7 @@ export function RenameFlow() {
 | `Ribbon`, `NoPrint`, `PrintOnly` | Corner status band; print helpers. Printed pages always use the light tokens |
 | `AppShell` | `brand`, `sidebar`, `topBar`, `drawerHeader`, `drawerContent`, `isDevelopment`, `environmentName`, `showEnvironmentBadge` |
 
-Every component forwards `ref`, `className` and native attributes to its root element (form controls: to the native `<input>`, `<textarea>` or `<select>`). Variant unions mirror the Blazor `*Variant` enums (`ButtonVariant.Primary` → `'primary'`). Default texts (aria-labels, "Confirmar", "Sin resultados", month names) match the Blazor library, which is Spanish-first; override them with props. Newer website components (`CopyButton`, `ThemeToggle`, `SiteHeader`) have no default texts, so their labels are required props. `CopyButton` and `ThemeToggle` forward native attributes to the button, and `LinkListItem` to the link.
+Every component forwards `ref`, `className` and native attributes to its root element (form controls: to the native `<input>`, `<textarea>` or `<select>`). Variant unions mirror the Blazor `*Variant` enums (`ButtonVariant.Primary` → `'primary'`). Default texts (aria-labels, "Confirmar", "Sin resultados", month names) match the Blazor library, which is Spanish-first; override them with props, or for the whole app with a [provider](#localization). Newer website components (`CopyButton`, `ThemeToggle`, `SiteHeader`) have no default texts, so their labels are required props. `CopyButton` and `ThemeToggle` forward native attributes to the button, and `LinkListItem` to the link.
 
 Try every component in the playground: `npm run dev -w @carandev/trazos-playground` from the repository root.
 

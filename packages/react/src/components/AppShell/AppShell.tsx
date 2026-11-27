@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import { ConfirmDialogProvider } from '../ConfirmDialog';
 import { Drawer } from '../Drawer';
 import { ToastProvider } from '../Toast';
@@ -43,13 +44,14 @@ export function AppShell({
   isDevelopment = false,
   environmentName,
   showEnvironmentBadge = true,
-  sidebarAriaLabel = 'Navegación principal',
-  hamburgerAriaLabel = 'Abrir menú de navegación',
+  sidebarAriaLabel,
+  hamburgerAriaLabel,
   closeDrawerOnNavigation = true,
   className,
   children,
   ...rest
 }: AppShellProps) {
+  const { localization } = useTrazosLocalization();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const brandBlock = brand != null && <div className="trazos-shell-brand">{brand}</div>;
@@ -65,7 +67,7 @@ export function AppShell({
       {/* Global confirm dialog and toast slots render after the drawer, as in Razor. */}
       <ConfirmDialogProvider>
         <ToastProvider>
-          <aside className="trazos-shell-sidebar" aria-label={sidebarAriaLabel}>
+          <aside className="trazos-shell-sidebar" aria-label={sidebarAriaLabel ?? localization.shellNavigationLabel}>
             {sidebar}
           </aside>
 
@@ -78,7 +80,7 @@ export function AppShell({
                   onClick={() => {
                     setDrawerOpen((value) => !value);
                   }}
-                  aria-label={hamburgerAriaLabel}
+                  aria-label={hamburgerAriaLabel ?? localization.shellOpenMenuLabel}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -100,7 +102,10 @@ export function AppShell({
                 {brandBlock}
 
                 {isDevelopment && showEnvironmentBadge && (
-                  <span className="trazos-env-badge" title={`Running in ${environmentName ?? 'Development'} mode`}>
+                  <span
+                    className="trazos-env-badge"
+                    title={localization.shellEnvironmentBadgeFormat.replace('{0}', environmentName ?? 'Development')}
+                  >
                     {environmentName ?? 'DEV'}
                   </span>
                 )}

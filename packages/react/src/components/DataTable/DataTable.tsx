@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ComponentPropsWithRef, Key, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import { Skeleton } from '../Skeleton';
 import { VisuallyHidden } from '../VisuallyHidden';
 import { DataTableSortContext } from './sortContext';
@@ -57,7 +58,7 @@ export function DataTable<T>({
   tableHeader,
   rowTemplate,
   rowActions,
-  actionsLabel = 'Actions',
+  actionsLabel,
   tableFooter,
   toolbar,
   pagination,
@@ -66,7 +67,7 @@ export function DataTable<T>({
   onSortChange,
   ariaLabel,
   emptyContent,
-  emptyMessage = 'No hay registros disponibles.',
+  emptyMessage,
   loading = false,
   loadingRows = 3,
   onRowClick,
@@ -75,6 +76,7 @@ export function DataTable<T>({
   className,
   ...rest
 }: DataTableProps<T>) {
+  const { localization } = useTrazosLocalization();
   const interactive = onRowClick !== undefined;
   const hasActions = rowActions !== undefined;
   const [innerSort, setInnerSort] = useState<TableSort | null>(defaultSort);
@@ -116,7 +118,9 @@ export function DataTable<T>({
     body = (
       <tr>
         <td colSpan={100} className="trazos-table-empty">
-          {emptyContent ?? <p className="trazos-table-empty-text">{emptyMessage}</p>}
+          {emptyContent ?? (
+            <p className="trazos-table-empty-text">{emptyMessage ?? localization.tableEmptyMessage}</p>
+          )}
         </td>
       </tr>
     );
@@ -164,7 +168,7 @@ export function DataTable<T>({
                   {tableHeader}
                   {hasActions && (
                     <th className="trazos-table-actions-head" scope="col">
-                      <VisuallyHidden>{actionsLabel}</VisuallyHidden>
+                      <VisuallyHidden>{actionsLabel ?? localization.tableActionsLabel}</VisuallyHidden>
                     </th>
                   )}
                 </tr>

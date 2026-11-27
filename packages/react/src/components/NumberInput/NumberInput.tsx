@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { FieldShell, useFieldIds } from '../../internal/field/FieldShell';
+import { useTrazosLocalization } from '../../localization';
 
 /** How a NumberInput presents its value. */
 export type NumberInputMode = 'number' | 'currency' | 'percent';
@@ -94,7 +95,7 @@ export function NumberInput({
   suffix,
   helperText,
   error,
-  parseErrorMessage = 'Enter a valid number.',
+  parseErrorMessage,
   required = false,
   disabled = false,
   readOnly = false,
@@ -104,6 +105,7 @@ export function NumberInput({
   'aria-describedby': ariaDescribedBy,
   ...rest
 }: NumberInputProps) {
+  const { localization } = useTrazosLocalization();
   const [inner, setInner] = useState<number | null>(defaultValue);
   // Text typed since the last commit; while set it is shown instead of the formatted value.
   const [draft, setDraft] = useState<string | null>(null);
@@ -169,7 +171,7 @@ export function NumberInput({
     if (draft === null) return;
     const parsed = parse(draft);
     if (parsed === undefined) {
-      setParseError(parseErrorMessage);
+      setParseError(parseErrorMessage ?? localization.invalidNumberMessage);
       return;
     }
     setParseError(null);

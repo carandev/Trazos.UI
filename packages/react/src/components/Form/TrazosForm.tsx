@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, SubmitEvent } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import './TrazosForm.css';
 
 export interface TrazosFormProps extends Omit<ComponentPropsWithRef<'form'>, 'onSubmit'> {
@@ -24,11 +25,12 @@ export interface TrazosFormProps extends Omit<ComponentPropsWithRef<'form'>, 'on
 export function TrazosForm({
   onSubmit,
   errors,
-  errorSummaryLabel = 'Please fix the following:',
+  errorSummaryLabel,
   className,
   children,
   ...rest
 }: TrazosFormProps) {
+  const { localization } = useTrazosLocalization();
   const hasErrors = errors != null && errors.length > 0;
 
   return (
@@ -42,7 +44,7 @@ export function TrazosForm({
     >
       {hasErrors && (
         <div className="trazos-form-summary" role="alert">
-          <p className="trazos-form-summary-title">{errorSummaryLabel}</p>
+          <p className="trazos-form-summary-title">{errorSummaryLabel ?? localization.formErrorSummaryLabel}</p>
           <ul>
             {errors.map((message, index) => (
               <li key={index}>{message}</li>

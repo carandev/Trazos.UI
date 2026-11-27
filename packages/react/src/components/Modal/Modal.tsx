@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
 import { useFocusTrap } from '../../internal/useFocusTrap';
+import { useTrazosLocalization } from '../../localization';
 import './Modal.css';
 
 /** Mirrors the `Size` string accepted by the Razor `Modal` ("small" | "medium" | "large"). */
@@ -41,12 +42,13 @@ export function Modal({
   size = 'medium',
   showCloseButton = true,
   closeOnBackdropClick = true,
-  closeButtonAriaLabel = 'Cerrar',
+  closeButtonAriaLabel,
   className,
   children,
   ref,
   ...rest
 }: ModalProps) {
+  const { localization } = useTrazosLocalization();
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
   const isOpen = open ?? innerOpen;
   const titleId = useId();
@@ -86,7 +88,12 @@ export function Modal({
             {title}
           </h3>
           {showCloseButton && (
-            <button type="button" className="trazos-modal-close" onClick={close} aria-label={closeButtonAriaLabel}>
+            <button
+              type="button"
+              className="trazos-modal-close"
+              onClick={close}
+              aria-label={closeButtonAriaLabel ?? localization.modalCloseLabel}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"

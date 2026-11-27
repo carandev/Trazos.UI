@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import './Toast.css';
 
 /** Mirrors `Trazos.UI.Components.Toast.ToastType`. */
@@ -59,7 +60,8 @@ const iconPaths: Record<ToastType, string> = {
 /**
  * Renders the toast stack (Razor `<Toast />`) and provides `useToast()` to its descendants.
  */
-export function ToastProvider({ children, closeButtonAriaLabel = 'Cerrar notificación' }: ToastProviderProps) {
+export function ToastProvider({ children, closeButtonAriaLabel }: ToastProviderProps) {
+  const { localization } = useTrazosLocalization();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -145,7 +147,7 @@ export function ToastProvider({ children, closeButtonAriaLabel = 'Cerrar notific
               onClick={() => {
                 remove(toast.id);
               }}
-              aria-label={closeButtonAriaLabel}
+              aria-label={closeButtonAriaLabel ?? localization.toastCloseLabel}
             >
               <svg {...svgProps} className="w-4 h-4">
                 <path strokeLinecap="round" strokeLinejoin="round" d={iconPaths.error} />

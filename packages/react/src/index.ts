@@ -1,6 +1,9 @@
 // Foundation first so component styles follow the tokens and utilities in the bundled CSS.
 import './styles/foundation.css';
 
+// Localization
+export * from './localization';
+
 // Primitives
 export * from './components/Badge';
 export * from './components/Button';

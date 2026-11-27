@@ -1,5 +1,6 @@
 import { useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import './Repeater.css';
 
 /** What a Repeater row receives. Mirrors `RepeaterContext<TItem>` in Blazor. */
@@ -70,11 +71,12 @@ export function Repeater<T>({
   maxItems,
   disabled = false,
   label,
-  addText = 'Add row',
-  removeLabelFormat = 'Remove row {0}',
+  addText,
+  removeLabelFormat,
   className,
   ...rest
 }: RepeaterProps<T>) {
+  const { localization } = useTrazosLocalization();
   const [internalItems, setInternalItems] = useState<readonly T[]>(defaultItems);
   const isControlled = items !== undefined;
   const current = isControlled ? items : internalItems;
@@ -126,7 +128,7 @@ export function Repeater<T>({
             <button
               type="button"
               className="trazos-repeater-remove"
-              aria-label={removeLabelFormat.replace('{0}', String(index + 1))}
+              aria-label={(removeLabelFormat ?? localization.repeaterRemoveLabelFormat).replace('{0}', String(index + 1))}
               disabled={!canRemove}
               onClick={() => {
                 removeAt(index);
@@ -151,7 +153,7 @@ export function Repeater<T>({
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.25" stroke="currentColor" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
-          {addText}
+          {addText ?? localization.repeaterAddText}
         </button>
       )}
     </div>

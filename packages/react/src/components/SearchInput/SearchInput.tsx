@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import { FieldShell, useFieldIds } from '../../internal/field/FieldShell';
 import { mergeRefs } from '../../internal/field/mergeRefs';
 import './SearchInput.css';
@@ -45,8 +46,8 @@ export function SearchInput({
   onChange,
   onKeyDown,
   debounce = 300,
-  ariaLabel = 'Search',
-  clearLabel = 'Clear search',
+  ariaLabel,
+  clearLabel,
   helperText,
   error,
   disabled = false,
@@ -55,6 +56,7 @@ export function SearchInput({
   'aria-describedby': ariaDescribedBy,
   ...rest
 }: SearchInputProps) {
+  const { localization } = useTrazosLocalization();
   const [text, setText] = useState(value ?? defaultValue);
   const [lastValue, setLastValue] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -118,7 +120,7 @@ export function SearchInput({
     <button
       type="button"
       className="trazos-search-clear"
-      aria-label={clearLabel}
+      aria-label={clearLabel ?? localization.searchClearLabel}
       onClick={() => {
         clear();
         inputRef.current?.focus();
@@ -156,7 +158,7 @@ export function SearchInput({
         value={text}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        aria-label={label ? undefined : ariaLabel}
+        aria-label={label ? undefined : (ariaLabel ?? localization.searchLabel)}
         aria-invalid={ids.hasError || undefined}
         aria-describedby={ids.describedBy}
       />

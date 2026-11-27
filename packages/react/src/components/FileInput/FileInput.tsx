@@ -1,5 +1,6 @@
 import { useId, useState, type ChangeEvent, type ComponentPropsWithRef } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import './FileInput.css';
 
 export interface FileInputProps
@@ -85,13 +86,13 @@ export function FileInput({
   maxFileSize,
   multiple = false,
   maxFiles = 10,
-  buttonText = 'Choose a file',
-  dropText = 'or drag it here',
+  buttonText,
+  dropText,
   hint,
-  removeLabelFormat = 'Remove {0}',
-  tooLargeMessage = '{0} is larger than {1}.',
-  notAcceptedMessage = '{0} is not an accepted file type.',
-  tooManyMessage = '{0} was not added: the limit is {1} files.',
+  removeLabelFormat,
+  tooLargeMessage,
+  notAcceptedMessage,
+  tooManyMessage,
   helperText,
   error,
   required = false,
@@ -100,6 +101,7 @@ export function FileInput({
   'aria-describedby': ariaDescribedBy,
   ...rest
 }: FileInputProps) {
+  const { localization } = useTrazosLocalization();
   const generatedId = `trazos-file-${useId()}`;
   const inputId = id ?? generatedId;
   const [inner, setInner] = useState<readonly File[]>(defaultValue);
@@ -129,11 +131,11 @@ export function FileInput({
 
     for (const file of incoming) {
       if (!isAccepted(file, accept)) {
-        messages.push(fill(notAcceptedMessage, file.name));
+        messages.push(fill(notAcceptedMessage ?? localization.fileNotAcceptedMessage, file.name));
       } else if (maxFileSize !== undefined && file.size > maxFileSize) {
-        messages.push(fill(tooLargeMessage, file.name, formatFileSize(maxFileSize)));
+        messages.push(fill(tooLargeMessage ?? localization.fileTooLargeMessage, file.name, formatFileSize(maxFileSize)));
       } else if (multiple && accepted.length >= limit) {
-        messages.push(fill(tooManyMessage, file.name, limit));
+        messages.push(fill(tooManyMessage ?? localization.fileTooManyMessage, file.name, limit));
       } else {
         if (!multiple) accepted = [];
         accepted.push(file);
@@ -187,7 +189,7 @@ export function FileInput({
           </svg>
         </span>
         <span className="trazos-file-prompt">
-          <strong>{buttonText}</strong> {dropText}
+          <strong>{buttonText ?? localization.fileButtonText}</strong> {dropText ?? localization.fileDropText}
         </span>
         {hint && <span className="trazos-file-hint">{hint}</span>}
       </div>
@@ -201,7 +203,7 @@ export function FileInput({
               <button
                 type="button"
                 className="trazos-file-remove"
-                aria-label={fill(removeLabelFormat, file.name)}
+                aria-label={fill(removeLabelFormat ?? localization.fileRemoveLabelFormat, file.name)}
                 disabled={disabled}
                 onClick={() => {
                   remove(file);

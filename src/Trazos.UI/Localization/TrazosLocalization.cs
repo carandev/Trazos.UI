@@ -49,6 +49,8 @@ public sealed class TrazosLocalization
     public string SearchLabel { get; set; } = "Search";
     public string SearchClearLabel { get; set; } = "Clear search";
     public string PhoneCountryLabel { get; set; } = "Country code";
+    /// <summary>Heading of the form's validation summary.</summary>
+    public string FormErrorSummaryLabel { get; set; } = "Please fix the following:";
 
     // FileInput
     public string FileButtonText { get; set; } = "Choose a file";
@@ -137,6 +139,7 @@ public sealed class TrazosLocalization
         SearchLabel = "Buscar",
         SearchClearLabel = "Limpiar búsqueda",
         PhoneCountryLabel = "Código de país",
+        FormErrorSummaryLabel = "Corrige lo siguiente:",
         FileButtonText = "Elegir un archivo",
         FileDropText = "o arrástralo aquí",
         FileRemoveLabelFormat = "Quitar {0}",

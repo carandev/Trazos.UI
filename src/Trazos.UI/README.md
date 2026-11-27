@@ -93,6 +93,23 @@ In your `index.html` or `App.razor`:
 
 `trazos.css` is only the design tokens and shared utilities. Every component's own layout and visuals (the `AppShell` sidebar, the `DataTable` borders, and so on) live in isolated `.razor.css` files, which Blazor bundles into your *host app's* own CSS-isolation file, not into `Trazos.UI`'s. Without that second link, components mount unstyled. Replace `{YOUR_APP_ASSEMBLY_NAME}` with your app's assembly name (e.g. a project called `MyApp` generates `MyApp.styles.css`); the Blazor project template already adds this link for a new app, but it is easy to miss when a library is added to an existing one.
 
+## Localization
+
+Every default text of the library (the pagination summary, the empty table, the close buttons) can be set in one place. Without configuration the components keep the texts they shipped with, so an app that configures nothing sees no change.
+
+```csharp
+using Trazos.UI;
+using Trazos.UI.Extensions;
+
+builder.Services.AddTrazosUI(options =>
+{
+    options.Localization = TrazosLocalization.Spanish();
+    options.Localization.Culture = new CultureInfo("es-CO");
+});
+```
+
+`TrazosLocalization.Default()`, `TrazosLocalization.English()` and `TrazosLocalization.Spanish()` are the three complete presets, and an explicit component parameter always wins over them. The `Culture` is the culture of the app: it is the one that will drive the dates and the numbers of the culture-aware fields. The confirm and prompt dialogs keep their own texts, the compile-time defaults of their options.
+
 ## Dark Mode
 
 Dark mode is opt-in, so existing apps keep their look:

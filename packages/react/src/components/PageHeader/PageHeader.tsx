@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import { Breadcrumbs, type BreadcrumbItem } from '../Breadcrumbs';
 import { TrazosLink } from '../Link/TrazosLinkProvider';
 import './PageHeader.css';
@@ -34,28 +35,33 @@ export function PageHeader({
   subtitle,
   level = 1,
   breadcrumbs,
-  breadcrumbsLabel = 'Breadcrumb',
+  breadcrumbsLabel,
   backHref,
-  backLabel = 'Back',
+  backLabel,
   meta,
   actions,
   className,
   children,
   ...rest
 }: PageHeaderProps) {
+  const { localization } = useTrazosLocalization();
   const Heading = `h${Math.min(6, Math.max(1, Math.trunc(level)))}` as HeadingTag;
 
   return (
     <header {...rest} className={cx('trazos-page-header', className)}>
       {breadcrumbs != null && breadcrumbs.length > 0 ? (
-        <Breadcrumbs items={breadcrumbs} label={breadcrumbsLabel} className="trazos-page-header-breadcrumbs" />
+        <Breadcrumbs
+          items={breadcrumbs}
+          label={breadcrumbsLabel ?? localization.breadcrumbsLabel}
+          className="trazos-page-header-breadcrumbs"
+        />
       ) : (
         backHref && (
           <TrazosLink className="trazos-page-header-back" href={backHref}>
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
             </svg>
-            {backLabel}
+            {backLabel ?? localization.backLabel}
           </TrazosLink>
         )
       )}

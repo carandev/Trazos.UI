@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react';
 import { FieldShell, useFieldIds } from '../../internal/field/FieldShell';
+import { useTrazosLocalization } from '../../localization';
 
 export interface DateInputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'prefix'> {
@@ -66,7 +67,7 @@ export function DateInput({
   max,
   helperText,
   error,
-  parseErrorMessage = 'Enter a valid date.',
+  parseErrorMessage,
   required = false,
   disabled = false,
   readOnly = false,
@@ -76,6 +77,7 @@ export function DateInput({
   'aria-describedby': ariaDescribedBy,
   ...rest
 }: DateInputProps) {
+  const { localization } = useTrazosLocalization();
   const [inner, setInner] = useState<string | null>(defaultValue);
   // Text that is not a date yet; shown until it becomes one or is cleared.
   const [draft, setDraft] = useState<string | null>(null);
@@ -108,7 +110,7 @@ export function DateInput({
   };
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
-    if (draft !== null) setParseError(parseErrorMessage);
+    if (draft !== null) setParseError(parseErrorMessage ?? localization.invalidDateMessage);
     onBlur?.(event);
   };
 
