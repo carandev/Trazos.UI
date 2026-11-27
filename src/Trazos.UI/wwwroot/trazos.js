@@ -291,3 +291,20 @@ export function unwatchScrollSpy(handle) {
     scrollSpies.get(handle)?.disconnect();
     scrollSpies.delete(handle);
 }
+
+/**
+ * Moves the focus to the first invalid field of a form, in page order. A field is invalid when it
+ * carries aria-invalid="true" or Blazor's "invalid" class.
+ */
+export function focusFirstInvalid(formId) {
+    const form = document.getElementById(formId);
+    const invalid = form?.querySelector('[aria-invalid="true"], .invalid');
+    if (!invalid) {
+        return;
+    }
+
+    const target = invalid.matches('input, select, textarea, button, [tabindex]')
+        ? invalid
+        : invalid.querySelector('input, select, textarea, button, [tabindex]');
+    target?.focus();
+}

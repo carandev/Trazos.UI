@@ -152,6 +152,10 @@ export interface TrazosLocalization {
   // Forms
   /** Heading of the validation summary of `TrazosForm`. */
   formErrorSummaryLabel: string;
+  /** Validation summary headline when one field needs attention. */
+  formMissingFieldsOne: string;
+  /** Validation summary headline. {0} = number of fields that need attention. */
+  formMissingFieldsFormat: string;
 }
 
 /**
@@ -227,6 +231,8 @@ export const localizationDefault: TrazosLocalization = {
   whatsAppTitle: 'Enviar mensaje por WhatsApp',
 
   formErrorSummaryLabel: 'Please fix the following:',
+  formMissingFieldsOne: '1 field needs attention',
+  formMissingFieldsFormat: '{0} fields need attention',
 };
 
 /** Every text in English. */
@@ -290,4 +296,6 @@ export const localizationEs: TrazosLocalization = {
   contextSwitcherFilterLabel: 'Filtrar contextos',
   contextSwitcherFilterPlaceholder: 'Escribe para filtrar…',
   formErrorSummaryLabel: 'Corrige lo siguiente:',
+  formMissingFieldsOne: 'Falta 1 campo',
+  formMissingFieldsFormat: 'Faltan {0} campos',
 };

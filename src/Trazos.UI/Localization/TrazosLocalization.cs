@@ -71,6 +71,10 @@ public sealed class TrazosLocalization
     public string PhoneCountryLabel { get; set; } = "Country code";
     /// <summary>Heading of the form's validation summary.</summary>
     public string FormErrorSummaryLabel { get; set; } = "Please fix the following:";
+    /// <summary>Validation summary headline when one field needs attention.</summary>
+    public string FormMissingFieldsOne { get; set; } = "1 field needs attention";
+    /// <summary>Validation summary headline. {0} = number of fields that need attention.</summary>
+    public string FormMissingFieldsFormat { get; set; } = "{0} fields need attention";
 
     // FileInput
     public string FileButtonText { get; set; } = "Choose a file";
@@ -178,6 +182,8 @@ public sealed class TrazosLocalization
         SearchClearLabel = "Limpiar búsqueda",
         PhoneCountryLabel = "Código de país",
         FormErrorSummaryLabel = "Corrige lo siguiente:",
+        FormMissingFieldsOne = "Falta 1 campo",
+        FormMissingFieldsFormat = "Faltan {0} campos",
         FileButtonText = "Elegir un archivo",
         FileDropText = "o arrástralo aquí",
         FileRemoveLabelFormat = "Quitar {0}",

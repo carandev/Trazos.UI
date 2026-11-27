@@ -1,11 +1,18 @@
 @namespace Trazos.UI.Components
 @using Microsoft.AspNetCore.Components.Forms
 
-<EditForm Model="Model" EditContext="EditContext" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit" OnSubmit="OnSubmit" class="@($"trazos-form {Class}")">
+<EditForm Model="Model" EditContext="EditContext" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="InvalidSubmitCallback" OnSubmit="SubmitCallback" class="@($"trazos-form {Class}")" id="@_formId">
     <DataAnnotationsValidator />
     @if (ShowValidationSummary)
     {
-        <ValidationSummary />
+        @if (ShowMissingFieldsCount)
+        {
+            <TrazosValidationSummary />
+        }
+        else
+        {
+            <ValidationSummary />
+        }
     }
     @if (ChildContent is not null)
     {
