@@ -39,3 +39,17 @@
     align-items: center;
     gap: 0.5rem;
 }
+
+/* Sizes below the PageHeader title (max 2rem), for sections inside a page or a card. */
+.trazos-section-heading-medium .trazos-section-heading-title {
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+}
+
+.trazos-section-heading-small .trazos-section-heading-title {
+    font-size: 1.125rem;
+}
+
+.trazos-section-heading-medium .trazos-section-heading-eyebrow,
+.trazos-section-heading-small .trazos-section-heading-eyebrow {
+    font-size: 1.125rem;
+}
