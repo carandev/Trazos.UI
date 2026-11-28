@@ -180,6 +180,16 @@ public class ModalTests : BunitContext
     }
 
     [Fact]
+    public async Task Disposing_a_closed_modal_calls_no_JS()
+    {
+        var cut = Render<Modal>(p => p.Add(x => x.IsOpen, false));
+
+        await cut.Instance.DisposeAsync();
+
+        Assert.Empty(_module.Invocations);
+    }
+
+    [Fact]
     public async Task Disposing_an_open_modal_gives_the_focus_back()
     {
         var cut = Render<Modal>(p => p.Add(x => x.IsOpen, true).Add(x => x.Title, "Edit"));

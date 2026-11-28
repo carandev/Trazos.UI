@@ -136,4 +136,12 @@ describe('TrazosForm', () => {
     unmount();
     expect(calls).toEqual(['node', 'null']);
   });
+
+  it('gives an object ref the form and clears it on unmount', () => {
+    const ref = createRef<HTMLFormElement>();
+    const { container, unmount } = render(<TrazosForm ref={ref} />);
+    expect(ref.current).toBe(container.querySelector('form'));
+    unmount();
+    expect(ref.current).toBeNull();
+  });
 });
