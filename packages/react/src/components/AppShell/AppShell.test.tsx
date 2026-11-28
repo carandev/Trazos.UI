@@ -186,4 +186,80 @@ describe('AppShell', () => {
     );
     await expectNoA11yViolations(container);
   });
+
+  it('renders the context and the user menu in the top bar', () => {
+    const { container } = render(
+      <AppShell
+        brand={<span>Trazos</span>}
+        context={<span>Company</span>}
+        userMenu={<button type="button">Sign out</button>}
+        topBar={<span>Tools</span>}
+      >
+        Page
+      </AppShell>,
+    );
+    const topbar = container.querySelector('header.trazos-shell-topbar');
+    if (!(topbar instanceof HTMLElement)) throw new Error('topbar missing');
+    expect(topbar.querySelector('.trazos-shell-topbar-left .trazos-shell-brand')).toHaveTextContent('Trazos');
+    expect(topbar.querySelector('.trazos-shell-topbar-context')).toHaveTextContent('Company');
+    expect(topbar.querySelector('.trazos-shell-topbar-user')).toHaveTextContent('Sign out');
+
+    // Fixed positions: the brand on the left, the context in the middle, the user menu on the right.
+    expect([...topbar.children].map((child) => child.className)).toEqual([
+      'trazos-shell-topbar-left',
+      'trazos-shell-topbar-context',
+      'trazos-shell-topbar-right',
+    ]);
+    const right = topbar.querySelector('.trazos-shell-topbar-right');
+    expect(right?.lastElementChild?.className).toBe('trazos-shell-topbar-user');
+  });
+
+  it('keeps the sidebar without a brand unless asked', () => {
+    const { container } = render(
+      <AppShell brand={<span>Trazos</span>} sidebar={<a href="#a">A</a>}>
+        Page
+      </AppShell>,
+    );
+    expect(container.querySelector('aside.trazos-shell-sidebar .trazos-shell-sidebar-brand')).toBeNull();
+  });
+
+  it('shows the brand at the top of the sidebar when asked', () => {
+    const { container } = render(
+      <AppShell brand={<span>Trazos</span>} showBrandInSidebar sidebar={<a href="#a">A</a>}>
+        Page
+      </AppShell>,
+    );
+    const sidebar = container.querySelector('aside.trazos-shell-sidebar');
+    expect(sidebar?.querySelector('.trazos-shell-sidebar-brand')).toHaveTextContent('Trazos');
+    expect(sidebar?.querySelector('a')).toHaveTextContent('A');
+  });
+
+  it('puts the brand and the user menu in the mobile drawer', () => {
+    const { container } = render(
+      <AppShell brand={<span>Trazos</span>} userMenu={<button type="button">Sign out</button>}>
+        Page
+      </AppShell>,
+    );
+    const drawer = getDrawer(container);
+    expect(drawer.querySelector('.trazos-drawer-header .trazos-shell-brand')).toHaveTextContent('Trazos');
+    expect(drawer.querySelector('.trazos-shell-drawer-user')).toHaveTextContent('Sign out');
+  });
+
+  it('keeps the current layout when the new slots are not set', () => {
+    const { container } = render(
+      <AppShell brand={<span>Trazos</span>} topBar={<span>Tools</span>}>
+        Page
+      </AppShell>,
+    );
+    const topbar = container.querySelector('header.trazos-shell-topbar');
+    if (!(topbar instanceof HTMLElement)) throw new Error('topbar missing');
+    expect(container.querySelector('.trazos-shell-topbar-context')).toBeNull();
+    expect(container.querySelector('.trazos-shell-topbar-user')).toBeNull();
+    expect(container.querySelector('.trazos-shell-drawer-user')).toBeNull();
+    expect([...topbar.children].map((child) => child.className)).toEqual([
+      'trazos-shell-topbar-left',
+      'trazos-shell-topbar-right',
+    ]);
+    expect(topbar.querySelector('.trazos-shell-topbar-right')).toHaveTextContent('Tools');
+  });
 });

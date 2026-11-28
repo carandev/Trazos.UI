@@ -1,4 +1,5 @@
 @page "/components/date-input"
+@using System.Globalization
 
 <DocPage Title="DateInput" Category="@L.T("Forms", "Formularios")"
          Lead="@F.Pick(L.T("A date field for DateOnly, DateTime and their nullable forms, built on the native picker. MonthOnly turns it into a month picker.", "Un campo de fecha para DateOnly, DateTime y sus versiones anulables, construido sobre el selector nativo. MonthOnly lo convierte en un selector de mes."), L.T("A date field built on the native picker. Values are ISO date strings, 'yyyy-MM-dd', or null. monthOnly turns it into a month picker.", "Un campo de fecha construido sobre el selector nativo. Los valores son textos de fecha ISO, 'yyyy-MM-dd', o null. monthOnly lo convierte en un selector de mes."))">
@@ -11,6 +12,16 @@
             <DateInput Label="@L.T("Payroll period", "Periodo de nómina")" MonthOnly="true" @bind-Value="_period" />
         </div>
         <p class="docs-demo-output">@L.T("Values:", "Valores:") <strong>@(_start?.ToString("yyyy-MM-dd") ?? "null")</strong> · <strong>@_period.ToString("yyyy-MM-dd")</strong></p>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Dates in the culture of the app", "Fechas en la cultura de la app")"
+               Description="@F.Pick(L.T("With a culture the field shows a text box that reads and writes the date the way the culture writes it: 27/11/2026 in es-CO. Native keeps the browser's picker.", "Con una cultura el campo muestra una caja de texto que lee y escribe la fecha como la cultura la escribe: 27/11/2026 en es-CO. Native mantiene el selector del navegador."), L.T("With a locale the field shows a text box that reads and writes the date the way the culture writes it: 27/11/2026 in es-CO. native keeps the browser's picker.", "Con un locale el campo muestra una caja de texto que lee y escribe la fecha como la cultura la escribe: 27/11/2026 en es-CO. native mantiene el selector del navegador."))"
+               Code="@CultureCode" React="date-input/culture">
+        <div class="docs-grid-2">
+            <DateInput Label="@L.T("Start date", "Fecha de ingreso")" Culture="_colombia" @bind-Value="_cultureStart" />
+            <DateInput Label="@L.T("Payroll period", "Periodo de nómina")" Culture="_colombia" MonthOnly="true" @bind-Value="_culturePeriod" />
+        </div>
+        <p class="docs-demo-output">@L.T("Values:", "Valores:") <strong>@(_cultureStart?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "null")</strong> · <strong>@_culturePeriod.ToString("MM/yyyy", CultureInfo.InvariantCulture)</strong></p>
     </DemoBlock>
 
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
@@ -34,8 +45,9 @@
 
     <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
     <ul>
-        <li>@L.T("It is a native date input: Tab moves between day, month and year, arrow keys change the focused part, and typing digits fills it. The calendar button opens the browser's picker.", "Es un input de fecha nativo: Tab se mueve entre día, mes y año, las flechas cambian la parte enfocada y al escribir dígitos se completa. El botón de calendario abre el selector del navegador.")</li>
-        <li>@L.T("The order of day, month and year and the month names follow the language of the browser, not the page. The value sent to your code never changes format.", "El orden de día, mes y año y los nombres de los meses siguen el idioma del navegador, no el de la página. El valor que recibe tu código nunca cambia de formato.")</li>
+        <li>@F.Pick(L.T("It is a native date input: Tab moves between day, month and year, arrow keys change the focused part, and typing digits fills it. The calendar button opens the browser's picker.", "Es un input de fecha nativo: Tab se mueve entre día, mes y año, las flechas cambian la parte enfocada y al escribir dígitos se completa. El botón de calendario abre el selector del navegador."), L.T("It is a native date input: Tab moves between day, month and year, arrow keys change the focused part, and typing digits fills it. The calendar button opens the browser's picker.", "Es un input de fecha nativo: Tab se mueve entre día, mes y año, las flechas cambian la parte enfocada y al escribir dígitos se completa. El botón de calendario abre el selector del navegador."))</li>
+        <li>@F.Pick(L.T("The order of day, month and year and the month names follow the language of the browser, not the page. The value sent to your code never changes format.", "El orden de día, mes y año y los nombres de los meses siguen el idioma del navegador, no el de la página. El valor que recibe tu código nunca cambia de formato."), L.T("The order of day, month and year and the month names follow the language of the browser, not the page. The value sent to your code never changes format.", "El orden de día, mes y año y los nombres de los meses siguen el idioma del navegador, no el de la página. El valor que recibe tu código nunca cambia de formato."))</li>
+        <li>@F.Pick(L.T("With a culture the field is a text box: the placeholder shows the pattern of the culture (dd/mm/aaaa) and the value sent to your code is still the ISO date.", "Con una cultura el campo es una caja de texto: el placeholder muestra el patrón de la cultura (dd/mm/aaaa) y el valor que recibe tu código sigue siendo la fecha ISO."), L.T("With a locale the field is a text box: the placeholder shows the pattern of the culture (dd/mm/aaaa) and the value sent to your code is still the ISO date.", "Con un locale el campo es una caja de texto: el placeholder muestra el patrón de la cultura (dd/mm/aaaa) y el valor que recibe tu código sigue siendo la fecha ISO."))</li>
         <li>@L.T("Label, helper text and error are linked with for/id and aria-describedby; an error sets aria-invalid.", "La etiqueta, el texto de ayuda y el error se vinculan con for/id y aria-describedby; un error agrega aria-invalid.")</li>
     </ul>
 
@@ -43,7 +55,8 @@
     <ul>
         <li>@F.Pick(L.T("Converting a DateOnly to DateTime at midnight UTC and back: time zones can move it to the day before. Keep dates as DateOnly.", "Convertir un DateOnly a DateTime a medianoche UTC y de vuelta: las zonas horarias pueden moverlo al día anterior. Guarda las fechas como DateOnly."), L.T("Turning the string into a Date with new Date('2026-03-15'): that is midnight UTC, which is the day before in the Americas. Keep the string, or build the date with new Date(year, month - 1, day).", "Convertir el texto en Date con new Date('2026-03-15'): eso es medianoche UTC, que en América es el día anterior. Guarda el texto, o arma la fecha con new Date(year, month - 1, day)."))</li>
         <li>@L.T("Formatting the value for display with the server's culture: show it with the user's locale instead.", "Formatear el valor para mostrarlo con la cultura del servidor: muéstralo con el locale del usuario.")</li>
-        <li>@L.T("Old browsers without a date picker show a text box. The field then checks the yyyy-mm-dd format and shows the parse error message.", "Los navegadores antiguos sin selector de fecha muestran una caja de texto. El campo revisa entonces el formato aaaa-mm-dd y muestra el mensaje de error de lectura.")</li>
+        <li>@F.Pick(L.T("Old browsers without a date picker show a text box. The field then checks the yyyy-mm-dd format and shows the parse error message.", "Los navegadores antiguos sin selector de fecha muestran una caja de texto. El campo revisa entonces el formato aaaa-mm-dd y muestra el mensaje de error de lectura."), L.T("Old browsers without a date picker show a text box. The field then checks the yyyy-mm-dd format and shows the parse error message.", "Los navegadores antiguos sin selector de fecha muestran una caja de texto. El campo revisa entonces el formato aaaa-mm-dd y muestra el mensaje de error de lectura."))</li>
+        <li>@F.Pick(L.T("A culture and the native picker at the same time: the picker follows the browser, so the app and the browser can show the date in a different order.", "Una cultura y el selector nativo a la vez: el selector sigue al navegador, así que la app y el navegador pueden mostrar la fecha en un orden distinto."), L.T("A locale and the native picker at the same time: the picker follows the browser, so the app and the browser can show the date in a different order.", "Un locale y el selector nativo a la vez: el selector sigue al navegador, así que la app y el navegador pueden mostrar la fecha en un orden distinto."))</li>
     </ul>
 
     <ApiTable Params="Params" ReactParams="ReactParams" />
@@ -52,6 +65,9 @@
 @code {
     private DateOnly? _start;
     private DateOnly _period = new(2026, 11, 1);
+    private DateOnly? _cultureStart = new(2026, 11, 27);
+    private DateOnly _culturePeriod = new(2026, 11, 1);
+    private readonly CultureInfo _colombia = CultureInfo.GetCultureInfo("es-CO");
 
     private const string BindCode = """
         <EditForm Model="_contract" OnValidSubmit="Save">
@@ -91,6 +107,16 @@
         }
         """;
 
+    private const string CultureCode = """
+        <DateInput Label="Start date" Culture="@CultureInfo.GetCultureInfo("es-CO")" @bind-Value="_start" />
+        <DateInput Label="Payroll period" Culture="@CultureInfo.GetCultureInfo("es-CO")" MonthOnly="true" @bind-Value="_period" />
+
+        @code {
+            private DateOnly? _start;
+            private DateOnly _period = new(2026, 11, 1);
+        }
+        """;
+
     private IReadOnlyList<ApiParam> Params =>
     [
         new("TValue", "DateOnly, DateTime (or nullable)", L.T("inferred", "inferido"), L.T("Bound type. Clearing the picker sets a nullable value to null.", "Tipo enlazado. Borrar el selector deja un valor anulable en null.")),
@@ -99,6 +125,8 @@
         new("ValueExpression", "Expression<Func<TValue>>?", null, L.T("Set by @bind-Value. Links the field to the EditContext of an EditForm.", "Lo asigna @bind-Value. Vincula el campo al EditContext de un EditForm.")),
         new("MonthOnly", "bool", "false", L.T("Picks a month. The bound value is the first day of that month.", "Elige un mes. El valor enlazado es el primer día de ese mes.")),
         new("Min / Max", "DateOnly?", null, L.T("Earliest and latest date the picker offers.", "Fecha más temprana y más tardía que ofrece el selector.")),
+        new("Culture", "CultureInfo?", L.T("none", "ninguna"), L.T("Culture that shows and parses the date, such as es-CO. It wins over the culture of the localization. With a culture the field shows a text box with the pattern of the culture.", "Cultura que muestra y lee la fecha, como es-CO. Tiene prioridad sobre la cultura de la localización. Con una cultura el campo muestra una caja de texto con el patrón de la cultura.")),
+        new("Native", "bool", "false", L.T("Keeps the native date picker even with a culture.", "Mantiene el selector nativo de fecha aunque haya una cultura.")),
         new("ParseErrorMessage", "string", "\"Enter a valid date.\"", L.T("Shown when the browser sends a value that is not a date.", "Se muestra cuando el navegador envía un valor que no es una fecha.")),
         new("Label, HelperText, Error, Required, Disabled, ReadOnly", "", null, L.T("Same as TextInput.", "Igual que en TextInput.")),
         new("LeadingIcon / TrailingIcon", "RenderFragment?", null, L.T("Icons inside the field.", "Íconos dentro del campo.")),
@@ -111,6 +139,8 @@
         new("onValueChange", "(value: string | null) => void", null, L.T("Called with 'yyyy-MM-dd' when a full date is picked, or null when the field is cleared.", "Se llama con 'yyyy-MM-dd' cuando se elige una fecha completa, o con null cuando se borra el campo.")),
         new("monthOnly", "boolean", "false", L.T("Picks a month. The value is the first day of that month.", "Elige un mes. El valor es el primer día de ese mes.")),
         new("min / max", "string", null, L.T("Earliest and latest date the picker offers, as 'yyyy-MM-dd'.", "Fecha más temprana y más tardía que ofrece el selector, como 'yyyy-MM-dd'.")),
+        new("locale", "string", L.T("browser locale", "locale del navegador"), L.T("BCP 47 locale used to show and parse the date, such as 'es-CO'. It wins over the locale of the provider. With a locale the field shows a text box with the pattern of the culture.", "Locale BCP 47 usado para mostrar y leer la fecha, como 'es-CO'. Tiene prioridad sobre el locale del provider. Con un locale el campo muestra una caja de texto con el patrón de la cultura.")),
+        new("native", "boolean", "false", L.T("Keeps the native date picker even with a locale.", "Mantiene el selector nativo de fecha aunque haya un locale.")),
         new("parseErrorMessage", "string", "'Enter a valid date.'", L.T("Shown on blur when a browser without a date picker gets text that is not a date.", "Se muestra al perder el foco cuando un navegador sin selector de fecha recibe un texto que no es una fecha.")),
         new("label, helperText, error, required, disabled, readOnly", "", null, L.T("Same as TextInput.", "Igual que en TextInput.")),
         new("leadingIcon / trailingIcon", "ReactNode", null, L.T("Icons inside the field.", "Íconos dentro del campo.")),

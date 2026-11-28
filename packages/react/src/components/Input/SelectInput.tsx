@@ -29,6 +29,8 @@ export interface SelectOption<T extends SelectInputValue = string> {
 export interface SelectInputProps<T extends SelectInputValue = string>
   extends Omit<ComponentPropsWithRef<'select'>, 'value' | 'defaultValue' | 'multiple'> {
   label?: string;
+  /** Keeps the label as written instead of uppercase, for labels that hold data (a name, an amount). */
+  keepCase?: boolean;
   /** Controlled value; `''` or `null` shows the placeholder. */
   value?: T | null;
   /** Initial value for uncontrolled use. */
@@ -80,6 +82,7 @@ const arrow = (
 export function SelectInput<T extends SelectInputValue = string>({
   id,
   label,
+  keepCase = false,
   value,
   defaultValue,
   onValueChange,
@@ -108,7 +111,7 @@ export function SelectInput<T extends SelectInputValue = string>({
   const useListbox = options !== undefined && Children.toArray(children).length === 0;
 
   const header = label && (
-    <label id={labelId} className="trazos-input-label" htmlFor={selectId}>
+    <label id={labelId} className={cx('trazos-input-label', keepCase && 'trazos-input-label-keep-case')} htmlFor={selectId}>
       {label}
       {required && (
         <span className="trazos-input-required" aria-hidden="true">

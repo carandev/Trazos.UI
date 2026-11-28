@@ -1,0 +1,178 @@
+@page "/components/context-switcher"
+
+<DocPage Title="ContextSwitcher" Category="@L.T("Navigation", "Navegación")"
+         Lead="@L.T("A compact selector for the context the app works in, such as the active company or tenant. It fits the context slot of the top bar and, with a StorageKey, it keeps the choice in the session storage, so it survives a reload of the page.", "Un selector compacto para el contexto en el que trabaja la app, como la empresa o el inquilino activo. Cabe en el slot de contexto de la barra superior y, con StorageKey, guarda la elección en el almacenamiento de sesión, así que sobrevive a una recarga de la página.")">
+
+    <DemoBlock Title="@L.T("The active context", "El contexto activo")"
+               Description="@L.T("The trigger shows the chosen context, or a placeholder while there is none. The list is a listbox: the chosen context is marked, and the trigger is named by its label (\"Active context\").", "El disparador muestra el contexto elegido, o un texto de ayuda mientras no hay ninguno. La lista es una lista: el contexto elegido queda marcado y el disparador lo nombra su etiqueta (\"Contexto activo\").")"
+               Code="@BasicCode" React="context-switcher/basic">
+        <div class="docs-stack">
+            <ContextSwitcher Items="_companies" @bind-Value="_company" />
+            <p class="docs-demo-output">@L.T("Company:", "Empresa:") <strong>@(_company ?? L.T("none", "ninguna"))</strong></p>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Kept in the session", "Guardado en la sesión")"
+               Description="@L.T("With a StorageKey the choice is kept in the session storage: it comes back after a reload of the page and disappears when the tab is closed.", "Con un StorageKey la elección se guarda en el almacenamiento de sesión: vuelve después de recargar la página y desaparece al cerrar la pestaña.")"
+               Code="@StorageCode" React="context-switcher/storage">
+        <div class="docs-stack">
+            <ContextSwitcher Items="_companies" StorageKey="trazos-docs-context" @bind-Value="_company" />
+            <p class="docs-demo-output">@L.T("Company:", "Empresa:") <strong>@(_company ?? L.T("none", "ninguna"))</strong></p>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("A long list", "Una lista larga")"
+               Description="@L.T("With more than eight contexts a filter box appears above the list, so the user can narrow it down by name or by description.", "Con más de ocho contextos aparece una caja de filtro sobre la lista, para que el usuario la reduzca por nombre o por descripción.")"
+               Code="@FilterCode" React="context-switcher/filter">
+        <ContextSwitcher Items="_manyCompanies" @bind-Value="_company" />
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
+
+    <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
+    <ul>
+        <li>@L.T("In the top bar of an app that works with several companies, branches or projects, and the whole app shows the data of the chosen one.", "En la barra superior de una app que trabaja con varias empresas, sucursales o proyectos, y toda la app muestra los datos del elegido.")</li>
+        <li>@L.T("When the choice belongs to the visit and not to the account: a second tab may work on another context.", "Cuando la elección pertenece a la visita y no a la cuenta: otra pestaña puede trabajar con otro contexto.")</li>
+        <li>@L.T("Not for a filter of the page: use a SelectInput or an Autocomplete, which filter the data instead of changing the context.", "No para un filtro de la página: usa un SelectInput o un Autocomplete, que filtran los datos en vez de cambiar el contexto.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Step by step", "Paso a paso")</h3>
+    <ol>
+        <li>@L.T("Write the contexts in Items: each one has an Id, a Label and, if it helps, a Description that the filter looks at.", "Escribe los contextos en Items: cada uno tiene un Id, un Label y, si ayuda, una Description que mira el filtro.")</li>
+        <li><Tr><En>Bind the chosen context with <code>@@bind-Value</code> (or <code>value</code> and <code>onChange</code> in React).</En><Es>Enlaza el contexto elegido con <code>@@bind-Value</code> (o <code>value</code> y <code>onChange</code> en React).</Es></Tr></li>
+        <li><Tr><En>Put it in the <code>Context</code> slot of the AppShell, next to the brand.</En><Es>Ponlo en el slot <code>Context</code> del AppShell, junto a la marca.</Es></Tr></li>
+        <li>@L.T("Add a StorageKey when the choice should survive a reload of the page.", "Agrega un StorageKey cuando la elección deba sobrevivir a una recarga de la página.")</li>
+    </ol>
+    <CodeBlock Language="@F.Pick("razor", "tsx")" Code="@F.Pick(ShellCode, ReactShellCode)" />
+
+    <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
+    <ul>
+        <li>@L.T("The trigger is a button with aria-haspopup=\"listbox\", aria-expanded and aria-controls, and it is named by its label and by the context it shows.", "El disparador es un botón con aria-haspopup=\"listbox\", aria-expanded y aria-controls, y lo nombran su etiqueta y el contexto que muestra.")</li>
+        <li>@L.T("The list is a role=\"listbox\" of role=\"option\" entries, and the chosen one carries aria-selected=\"true\".", "La lista es un role=\"listbox\" de entradas role=\"option\", y la elegida lleva aria-selected=\"true\".")</li>
+        <li>@L.T("Enter, Space or the down arrow opens the list; the arrows move between the contexts; Escape closes it and gives the focus back to the trigger.", "Enter, Espacio o la flecha abajo abren la lista; las flechas recorren los contextos; Escape la cierra y devuelve el foco al disparador.")</li>
+        <li>@L.T("With a filter box, the focus goes to it when the list opens, and the down arrow moves into the list.", "Con una caja de filtro, el foco va a ella cuando se abre la lista, y la flecha abajo entra en la lista.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Common pitfalls", "Errores comunes")</h3>
+    <ul>
+        <li>@L.T("Forgetting to reload the data when the context changes: the app keeps showing the old company.", "Olvidar recargar los datos cuando cambia el contexto: la app sigue mostrando la empresa anterior.")</li>
+        <li>@L.T("Using the local storage instead of the session storage: the choice would follow the person to another computer.", "Usar el almacenamiento local en vez del de sesión: la elección seguiría a la persona a otro equipo.")</li>
+        <li>@L.T("A long list without a filter: the box appears by itself when there are more than eight contexts, but you can also turn it on with ShowFilter.", "Una lista larga sin filtro: la caja aparece sola cuando hay más de ocho contextos, pero también puedes activarla con ShowFilter.")</li>
+    </ul>
+
+    <ApiTable Params="Params" ReactParams="ReactParams" />
+    <ApiTable Title="ContextSwitcherItem" Params="ItemParams" ReactParams="ReactItemParams" />
+</DocPage>
+
+@code {
+    private string? _company;
+
+    private IReadOnlyList<ContextSwitcherItem> _companies =>
+    [
+        new() { Id = "acme", Label = "Acme S.A.S.", Description = "900.123.456-7" },
+        new() { Id = "globex", Label = "Globex Ltda.", Description = "900.987.654-3" },
+        new() { Id = "initech", Label = "Initech", Description = "901.555.111-2" },
+    ];
+
+    private IReadOnlyList<ContextSwitcherItem> _manyCompanies =>
+        Enumerable.Range(0, 12)
+            .Select(index => new ContextSwitcherItem
+            {
+                Id = $"c{index}",
+                Label = $"{L.T("Company", "Empresa")} {index + 1}",
+                Description = $"900.{(index + 1):000}.000-0",
+            })
+            .ToList();
+
+    private const string BasicCode = """
+        <ContextSwitcher Items="_companies" @bind-Value="_company" />
+
+        @code {
+            private string? _company;
+
+            private readonly IReadOnlyList<ContextSwitcherItem> _companies =
+            [
+                new() { Id = "acme", Label = "Acme S.A.S.", Description = "900.123.456-7" },
+                new() { Id = "globex", Label = "Globex Ltda.", Description = "900.987.654-3" },
+            ];
+        }
+        """;
+
+    private const string StorageCode = """
+        <ContextSwitcher Items="_companies" StorageKey="trazos-docs-context" @bind-Value="_company" />
+        """;
+
+    private const string FilterCode = """
+        <ContextSwitcher Items="_manyCompanies" @bind-Value="_company" />
+
+        @code {
+            // With more than eight contexts the filter box appears by itself.
+        }
+        """;
+
+    private const string ShellCode = """
+        <AppShell Brand="_brand" Sidebar="_sidebar" Context="_context">
+            <Body>@Body</Body>
+        </AppShell>
+
+        @code {
+            private RenderFragment _context => @<ContextSwitcher Items="_companies" @bind-Value="_company" />;
+        }
+        """;
+
+    private const string ReactShellCode = """
+        <AppShell brand={brand} sidebar={sidebar} context={context}>
+          {children}
+        </AppShell>
+
+        const context = <ContextSwitcher items={companies} value={company} onChange={setCompany} />;
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("Items", "IEnumerable<ContextSwitcherItem>", "required", L.T("The contexts to choose from.", "Los contextos entre los que se elige.")),
+        new("Value", "string?", null, L.T("Id of the chosen context. Supports @bind-Value.", "Id del contexto elegido. Admite @bind-Value.")),
+        new("ValueChanged", "EventCallback<string?>", null, L.T("Raised when the chosen context changes.", "Se dispara cuando cambia el contexto elegido.")),
+        new("Label", "string?", "\"Active context\"", L.T("Accessible name of the selector, for screen readers.", "Nombre accesible del selector, para los lectores de pantalla.")),
+        new("Placeholder", "string?", "\"Select…\"", L.T("Text shown while no context is chosen.", "Texto que se muestra mientras no hay contexto elegido.")),
+        new("StorageKey", "string?", null, L.T("Key of the session storage entry that keeps the choice.", "Clave de la entrada del almacenamiento de sesión que guarda la elección.")),
+        new("FilterLabel", "string?", "\"Filter contexts\"", L.T("Accessible name of the filter box.", "Nombre accesible de la caja de filtro.")),
+        new("FilterPlaceholder", "string?", "\"Type to filter…\"", L.T("Placeholder of the filter box.", "Texto de ayuda de la caja de filtro.")),
+        new("ShowFilter", "bool?", null, L.T("Shows the filter box. By default it appears with more than FilterThreshold contexts.", "Muestra la caja de filtro. Por defecto aparece con más de FilterThreshold contextos.")),
+        new("FilterThreshold", "int", "8", L.T("Number of contexts from which the filter box appears.", "Cantidad de contextos desde la que aparece la caja de filtro.")),
+        new("OnSelect", "EventCallback<ContextSwitcherItem>", null, L.T("Raised when a context is chosen.", "Se dispara cuando se elige un contexto.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes of the wrapper.", "Atributos HTML adicionales del contenedor.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("items", "readonly ContextSwitcherItem[]", "required", L.T("The contexts to choose from.", "Los contextos entre los que se elige.")),
+        new("value", "string | null", null, L.T("Id of the chosen context (controlled). Pair it with onChange.", "Id del contexto elegido (controlado). Úsalo junto con onChange.")),
+        new("defaultValue", "string | null", "null", L.T("Initial context for uncontrolled use.", "Contexto inicial sin control.")),
+        new("onChange", "(id: string | null) => void", null, L.T("Called with the id of the chosen context.", "Se llama con el id del contexto elegido.")),
+        new("label", "string", "'Active context'", L.T("Accessible name of the selector, for screen readers.", "Nombre accesible del selector, para los lectores de pantalla.")),
+        new("placeholder", "string", "'Select…'", L.T("Text shown while no context is chosen.", "Texto que se muestra mientras no hay contexto elegido.")),
+        new("storageKey", "string", null, L.T("Key of the session storage entry that keeps the choice.", "Clave de la entrada del almacenamiento de sesión que guarda la elección.")),
+        new("filterLabel", "string", "'Filter contexts'", L.T("Accessible name of the filter box.", "Nombre accesible de la caja de filtro.")),
+        new("filterPlaceholder", "string", "'Type to filter…'", L.T("Placeholder of the filter box.", "Texto de ayuda de la caja de filtro.")),
+        new("showFilter", "boolean", null, L.T("Shows the filter box. By default it appears with more than filterThreshold contexts.", "Muestra la caja de filtro. Por defecto aparece con más de filterThreshold contextos.")),
+        new("filterThreshold", "number", "8", L.T("Number of contexts from which the filter box appears.", "Cantidad de contextos desde la que aparece la caja de filtro.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other div attribute, including ref.", "Cualquier otro atributo del div, incluido ref.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ItemParams =>
+    [
+        new("Id", "string", "required", L.T("Value reported when the context is chosen.", "Valor que se informa cuando se elige el contexto.")),
+        new("Label", "string", "required", L.T("Text shown in the list and in the trigger.", "Texto que se muestra en la lista y en el disparador.")),
+        new("Description", "string?", null, L.T("Extra text under the label, such as the tax id of the company.", "Texto extra bajo la etiqueta, como el NIT de la empresa.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactItemParams =>
+    [
+        new("id", "string", "required", L.T("Value reported when the context is chosen.", "Valor que se informa cuando se elige el contexto.")),
+        new("label", "string", "required", L.T("Text shown in the list and in the trigger.", "Texto que se muestra en la lista y en el disparador.")),
+        new("description", "string", null, L.T("Extra text under the label, such as the tax id of the company.", "Texto extra bajo la etiqueta, como el NIT de la empresa.")),
+    ];
+}

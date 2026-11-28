@@ -14,11 +14,12 @@
   - `Card`: Default, Lavender, Interactive, Olive, Gold, Wine and Sky variants with media, header and footer slots, and `Fill` for equal-height grids.
   - `Badge`: Success, Warning, Error, Info, Lavender, Cream, Neutral status tags.
   - `TextInput`, `SelectInput<TValue>`, `TextArea`, `Checkbox`, `RadioCardGroup<TValue>`: Accessible fields with labels, error states and helper texts. Bound with `@bind-Value` inside an `EditForm`, they show validation messages from the `EditContext` on their own.
-  - `Modal`: High-contrast, sketch-bordered dialogs with backdrop click handling and customizable sizes.
+  - `Modal`: High-contrast, sketch-bordered dialogs with backdrop click handling and customizable sizes. It is a modal window for assistive technology (`role="dialog"`, `aria-modal`), it closes with Escape and it takes the focus when it opens.
   - `Drawer`: Mobile responsive slide-out drawer with native touch-swipe gestures and body scroll lock.
+  - `DropdownMenu`: A button that opens a themed menu of actions, links or choices (`role="menu"`). It opens under the trigger (or over it when there is no room below), closes with Escape, with Tab, with a click outside and when an entry is chosen, and it gives the focus back to the trigger. `RowActions` is its preset for the secondary actions of a table row: a `⋯` trigger named "More actions", or with a name for the row. The popup is placed by the browser, so the scroll container of a `DataTable` does not cut it.
   - `Toast`: Global notification toast system.
   - `LoadingSpinner`: Artisanal dual-ring spinning halo with overlay and message support.
-  - `AppShell`: Ready-to-use application layout with desktop sidebar, topbar, and mobile drawer.
+  - `AppShell`: Ready-to-use application layout with desktop sidebar, topbar, and mobile drawer. The top bar has fixed slots: `Brand` on the left, `Context` in the middle (the active company switcher, for example) and `UserMenu` on the right (change password, sign out); the mobile drawer repeats the brand and the user menu, so signing out is reachable on a phone. Set `ShowBrandInSidebar` to repeat the brand at the top of the desktop sidebar.
   - `MonthCalendar<TItem>`: Generic month grid with day selection, month navigation and colored item chips (`CalendarItemTone`). On small screens items collapse into colored dots.
   - `RadioCardGroup<TValue>`: Mutually exclusive options rendered as cards with title, description and icon. Uses native radios (keyboard and screen-reader friendly).
   - `Autocomplete<TItem>`: Debounced async search, or a preloaded `Items` list filtered in memory, with keyboard navigation, custom item templates, and either a "selected" chip or clear-on-select mode. `AutocompleteSelect<TItem, TValue>` binds the chosen item's id.
@@ -26,12 +27,20 @@
   - `EmptyState`: Friendly empty view with icon, explanation and next-step actions.
 - **Business apps** (forms, data and page structure):
   - `NumberInput<TValue>`, `DateInput<TValue>`, `SearchInput`, `PhoneInput`, `FileInput`: Typed fields with culture-aware numbers, currency and percent modes, month pickers, debounced search, country codes and a file drop zone. `TextInput` takes text `Prefix` and `Suffix`.
+  - `DateRangeInput<TValue>`: Two dates, a start and an end, with one label and one error: a period of vacations, a billing range, a report between two days.
   - `RadioGroup<TValue>`, `CheckboxGroup<TItem>`: Compact native choice lists built from `SelectOption` items.
   - `FormGrid`, `FormActions`, `FilterBar`, `Repeater<TItem>`: Responsive field grids, a submit bar that can stick on phones, a filter row above lists, and editable rows for tiered tables.
-  - `DataTable<TItem>` with `SortHeader`, toolbar, totals row, row actions and a `Pagination` slot; `Pagination` also works alone.
+  - `DataTable<TItem>` with `SortHeader`, toolbar, totals row, row actions and a `Pagination` slot; `Pagination` also works alone. A numeric column (`SortHeader` and `TableCell` with `Numeric`) right-aligns the header and the cells with tabular figures, and `StickyLastColumn` keeps the actions column in sight while the table scrolls sideways.
+  - `Money`, `NumberDisplay`: amounts and quantities written the way the culture of the app writes them (`$ 1.750.905` in `es-CO`), with the symbol and the digits of the currency. `TrazosFormat.Money` and `TrazosFormat.Number` do the same in code.
+  - Field labels: `KeepCase` keeps a label as written instead of uppercase, for labels that hold data (a name, an amount).
+  - `SectionHeading`: `Size` (`Large`, `Medium`, `Small`); `Medium` and `Small` sit below the `PageHeader` title, for sections inside a page or a card.
+  - `TrazosForm`: `ShowMissingFieldsCount` adds a headline that counts the fields that need attention (`Faltan 7 campos` with the Spanish preset) and `FocusFirstInvalidField` moves the focus to the first invalid field after an invalid submit. `TrazosValidationSummary` is the same summary for a plain `EditForm`.
+  - `WorkflowStatus`: the state of a workflow (the path of states, the current one marked) and only the actions the user can take from there, with `AllowedFrom`, `Danger` and `Disabled`.
+  - `ContextSwitcher`: A compact selector for the active company or tenant, for the `Context` slot of the `AppShell`. It is a listbox, so the chosen context is marked and the trigger is named by its label; with a `StorageKey` the choice is kept in the session storage and comes back after a reload of the page.
   - `DescriptionList`, `Stat`, `ProgressBar`, `Stepper`: Detail grids, dashboard numbers, progress and multi-step indicators.
+  - `Tabs`, `TabItem`: Tab strip with underline, pills and contained variants, icons and badges, controlled by index (`ActiveIndex`) or by key (`ActiveKey`). With `BindToQuery` the active tab lives in the query string of the URL (`?tab=resultado`), so Back and Forward restore it; the URL is replaced, not pushed.
   - `Alert`, `IPromptDialogService.PromptAsync`: Inline persistent messages and a confirmation that requires a typed reason.
-  - `PageHeader`, `Breadcrumbs`, `Divider`, `Ribbon`, `NoPrint`, `PrintOnly`: Page structure, status marks and print helpers. Printed pages always use the light tokens.
+  - `PageHeader`, `Breadcrumbs`, `Divider`, `Ribbon`, `NoPrint`, `PrintOnly`: Page structure, status marks and print helpers. The page header draws the back control above the title: a link with `BackHref` or a button with `OnBack`. Printed pages always use the light tokens.
 - **Decoration**:
   - `SketchUnderline`, `SketchCircle`, `SketchArrow`, `SketchSquiggle`: Hand-drawn inline SVG strokes with an optional draw-in animation.
   - `Tape`: A strip of translucent tape that pins a positioned parent.
@@ -92,6 +101,25 @@ In your `index.html` or `App.razor`:
 ```
 
 `trazos.css` is only the design tokens and shared utilities. Every component's own layout and visuals (the `AppShell` sidebar, the `DataTable` borders, and so on) live in isolated `.razor.css` files, which Blazor bundles into your *host app's* own CSS-isolation file, not into `Trazos.UI`'s. Without that second link, components mount unstyled. Replace `{YOUR_APP_ASSEMBLY_NAME}` with your app's assembly name (e.g. a project called `MyApp` generates `MyApp.styles.css`); the Blazor project template already adds this link for a new app, but it is easy to miss when a library is added to an existing one.
+
+## Localization
+
+Every default text of the library (the pagination summary, the empty table, the close buttons) can be set in one place. Without configuration the components keep the texts they shipped with, so an app that configures nothing sees no change.
+
+```csharp
+using Trazos.UI;
+using Trazos.UI.Extensions;
+
+builder.Services.AddTrazosUI(options =>
+{
+    options.Localization = TrazosLocalization.Spanish();
+    options.Localization.Culture = new CultureInfo("es-CO");
+});
+```
+
+`TrazosLocalization.Default()`, `TrazosLocalization.English()` and `TrazosLocalization.Spanish()` are the three complete presets, and an explicit component parameter always wins over them. The `Culture` is the culture of the app: it is the one that will drive the dates and the numbers of the culture-aware fields. The `Currency` is the ISO 4217 code of the currency the app shows amounts in (`"COP"`); when it is not set, the currency of the culture is used. The confirm and prompt dialogs keep their own texts, the compile-time defaults of their options.
+
+The culture also changes the dates: a `DateInput` with a culture shows a text box that reads and writes the date the way the culture writes it (`27/11/2026` in `es-CO`), with the pattern of the culture as placeholder, instead of the native picker of the browser. `DateInput` takes a `Culture` of its own, which wins over the one of the localization, and `Native` keeps the picker even with a culture. `NumberInput` reads and writes the number with the culture, so `7,5` is seven and a half in `es-CO`. Without a culture every field keeps the behavior it had: the native date picker and the current culture for the numbers.
 
 ## Dark Mode
 

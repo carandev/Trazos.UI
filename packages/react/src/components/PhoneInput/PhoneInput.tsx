@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type ComponentPropsWithRef } from 'react';
 import { FieldShell, useFieldIds } from '../../internal/field/FieldShell';
+import { useTrazosLocalization } from '../../localization';
 import './PhoneInput.css';
 
 /** A country choice of a PhoneInput. */
@@ -27,6 +28,8 @@ export const defaultPhoneCountries: readonly PhoneCountry[] = [
 export interface PhoneInputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'prefix'> {
   label?: string;
+  /** Keeps the label as written instead of uppercase, for labels that hold data (a name, an amount). */
+  keepCase?: boolean;
   /** Controlled value: the dial code, a space and the digits, such as `'+57 3001234567'`. `null` is empty. */
   value?: string | null;
   /** Initial value for uncontrolled use. */
@@ -72,13 +75,14 @@ function split(value: string | null | undefined, fallback: string, currentDial: 
 export function PhoneInput({
   id,
   label,
+  keepCase = false,
   value,
   defaultValue = null,
   onValueChange,
   onChange,
   countries = defaultPhoneCountries,
   defaultDialCode,
-  countryLabel = 'Country code',
+  countryLabel,
   helperText,
   error,
   required = false,
@@ -87,6 +91,7 @@ export function PhoneInput({
   'aria-describedby': ariaDescribedBy,
   ...rest
 }: PhoneInputProps) {
+  const { localization } = useTrazosLocalization();
   const fallback = defaultDialCode ?? countries[0]?.dialCode ?? '+1';
   const [parts, setParts] = useState<PhoneParts>(() => split(value ?? defaultValue, fallback, undefined));
   const [lastValue, setLastValue] = useState(value);
@@ -123,6 +128,7 @@ export function PhoneInput({
     <FieldShell
       ids={ids}
       label={label}
+      keepCase={keepCase}
       required={required}
       disabled={disabled}
       helperText={helperText}
@@ -131,7 +137,7 @@ export function PhoneInput({
     >
       <select
         className="trazos-phone-country"
-        aria-label={countryLabel}
+        aria-label={countryLabel ?? localization.phoneCountryLabel}
         disabled={disabled}
         value={parts.dial}
         onChange={handleCountry}

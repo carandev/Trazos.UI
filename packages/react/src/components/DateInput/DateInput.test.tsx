@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { DateInput, type DateInputProps } from './index';
+import { localizationEs } from '../../localization';
+import { TrazosLocalizationProvider } from '../../localization';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
 function Controlled({ initial = null, ...props }: Omit<DateInputProps, 'value'> & { initial?: string | null }) {
@@ -106,5 +108,85 @@ describe('DateInput', () => {
   it('has no accessibility violations', async () => {
     const { container } = render(<DateInput label="Start" value="2026-01-01" helperText="Help" required />);
     await expectNoA11yViolations(container);
+  });
+
+  it('keeps the native picker without a culture', () => {
+    render(<DateInput label="Start" value="2026-11-27" />);
+    expect(input()).toHaveAttribute('type', 'date');
+    expect(input()).toHaveValue('2026-11-27');
+    expect(input()).not.toHaveAttribute('placeholder');
+    expect(input()).not.toHaveAttribute('inputmode');
+  });
+
+  it('shows the date the way the culture writes it', () => {
+    render(<DateInput label="Start" locale="es-CO" value="2026-11-27" />);
+    expect(input()).toHaveAttribute('type', 'text');
+    expect(input()).toHaveValue('27/11/2026');
+    expect(input()).toHaveAttribute('inputmode', 'numeric');
+    expect(input()).toHaveAttribute('placeholder', 'dd/mm/yyyy');
+  });
+
+  it('localizes the letters of the placeholder', () => {
+    render(
+      <TrazosLocalizationProvider localization={localizationEs}>
+        <DateInput label="Start" locale="es-CO" value="2026-11-27" />
+      </TrazosLocalizationProvider>,
+    );
+    expect(input()).toHaveAttribute('placeholder', 'dd/mm/aaaa');
+  });
+
+  it('uses the locale of the provider when the prop is not given', () => {
+    render(
+      <TrazosLocalizationProvider locale="es-CO">
+        <DateInput label="Start" value="2026-11-27" />
+      </TrazosLocalizationProvider>,
+    );
+    expect(input()).toHaveAttribute('type', 'text');
+    expect(input()).toHaveValue('27/11/2026');
+  });
+
+  it('parses the date the way the culture writes it', () => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Start" locale="es-CO" onValueChange={onValueChange} />);
+    fireEvent.change(input(), { target: { value: '27/11/2026' } });
+    expect(onValueChange).toHaveBeenCalledWith('2026-11-27');
+  });
+
+  it('reads a day or a month with one digit', () => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Start" locale="es-CO" onValueChange={onValueChange} />);
+    fireEvent.change(input(), { target: { value: '1/12/2026' } });
+    expect(onValueChange).toHaveBeenCalledWith('2026-12-01');
+  });
+
+  it('shows the month and the year of the culture in monthOnly mode', () => {
+    render(<DateInput label="Start" locale="es-CO" monthOnly value="2026-11-01" />);
+    expect(input()).toHaveValue('11/2026');
+    expect(input()).toHaveAttribute('placeholder', 'mm/yyyy');
+  });
+
+  it('keeps the native picker when native is set, even with a culture', () => {
+    render(<DateInput label="Start" locale="es-CO" native value="2026-11-27" />);
+    expect(input()).toHaveAttribute('type', 'date');
+    expect(input()).toHaveValue('2026-11-27');
+    expect(input()).not.toHaveAttribute('placeholder');
+  });
+
+  it('shows the parse error for text that is not a date of the culture', () => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Start" locale="es-CO" onValueChange={onValueChange} />);
+    fireEvent.change(input(), { target: { value: '27/11/26' } });
+    fireEvent.blur(input());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid date.');
+  });
+
+  it('keeps the limits when the date is typed', () => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Start" locale="es-CO" min="2026-01-01" max="2026-12-31" onValueChange={onValueChange} />);
+    fireEvent.change(input(), { target: { value: '01/01/2020' } });
+    expect(onValueChange).toHaveBeenCalledWith('2026-01-01');
+    fireEvent.change(input(), { target: { value: '01/01/2030' } });
+    expect(onValueChange).toHaveBeenCalledWith('2026-12-31');
   });
 });

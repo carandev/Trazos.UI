@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,6 +8,13 @@ namespace Trazos.UI.Components;
 
 public partial class Toast : IDisposable
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private TrazosLocalization Texts => _texts ??= TrazosLocalization.Resolve(TrazosServices);
+
+    private TrazosLocalization? _texts;
     private readonly List<ToastItem> _toasts = [];
     private static Toast? _instance;
 

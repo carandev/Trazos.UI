@@ -34,6 +34,23 @@
 </ol>
 
 @code {
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private bool _trazosLocalized;
+
+    /// <summary>Loads the default texts from the registered <see cref="TrazosLocalization"/>; explicit parameters win.</summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            CompletedLabel = TrazosLocalization.Resolve(TrazosServices).StepperCompletedLabel;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
     [Parameter, EditorRequired]
     public IReadOnlyList<StepperStep> Steps { get; set; } = [];
 

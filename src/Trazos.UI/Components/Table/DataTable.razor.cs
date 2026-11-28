@@ -9,6 +9,28 @@ namespace Trazos.UI.Components;
 
 public partial class DataTable<TItem> : IDataTableSortContext
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private bool _trazosLocalized;
+
+    /// <summary>
+    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> before the first
+    /// parameters are applied, so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            var localization = TrazosLocalization.Resolve(TrazosServices);
+                ActionsLabel = localization.TableActionsLabel;
+                EmptyMessage = localization.TableEmptyMessage;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
     [Parameter]
     public IEnumerable<TItem>? Items { get; set; }
 
@@ -26,6 +48,13 @@ public partial class DataTable<TItem> : IDataTableSortContext
     /// <summary>Screen-reader name of the row actions column.</summary>
     [Parameter]
     public string ActionsLabel { get; set; } = "Actions";
+
+    /// <summary>
+    /// Keeps the last column (the row actions) visible while the table scrolls
+    /// sideways. Off by default.
+    /// </summary>
+    [Parameter]
+    public bool StickyLastColumn { get; set; }
 
     /// <summary>Footer cells, such as a totals row.</summary>
     [Parameter]

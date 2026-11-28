@@ -17,6 +17,32 @@ namespace Trazos.UI.Components;
 /// </summary>
 public partial class FileInput : FormFieldBase<IReadOnlyList<IBrowserFile>?>
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private bool _trazosLocalized;
+
+    /// <summary>
+    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> before the first
+    /// parameters are applied, so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            var localization = TrazosLocalization.Resolve(TrazosServices);
+                ButtonText = localization.FileButtonText;
+                DropText = localization.FileDropText;
+                RemoveLabelFormat = localization.FileRemoveLabelFormat;
+                TooLargeMessage = localization.FileTooLargeMessage;
+                NotAcceptedMessage = localization.FileNotAcceptedMessage;
+                TooManyMessage = localization.FileTooManyMessage;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
     private readonly List<string> _rejected = [];
 
     public FileInput() : base("trazos-file")

@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import { TrazosLink } from '../Link/TrazosLinkProvider';
 import './Breadcrumbs.css';
 
@@ -18,9 +19,10 @@ export interface BreadcrumbsProps extends ComponentPropsWithRef<'nav'> {
   label?: string;
 }
 
-export function Breadcrumbs({ items, label = 'Breadcrumb', className, ...rest }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, label, className, ...rest }: BreadcrumbsProps) {
+  const { localization } = useTrazosLocalization();
   return (
-    <nav aria-label={label} {...rest} className={cx('trazos-breadcrumbs', className)}>
+    <nav aria-label={label ?? localization.breadcrumbsLabel} {...rest} className={cx('trazos-breadcrumbs', className)}>
       <ol className="trazos-breadcrumbs-list">
         {items.map((item, i) => {
           const isCurrent = i === items.length - 1;

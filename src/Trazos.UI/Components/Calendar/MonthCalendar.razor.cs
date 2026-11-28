@@ -13,6 +13,30 @@ namespace Trazos.UI.Components;
 /// </summary>
 public partial class MonthCalendar<TItem>
 {
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private bool _trazosLocalized;
+
+    /// <summary>
+    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> before the first
+    /// parameters are applied, so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_trazosLocalized)
+        {
+            _trazosLocalized = true;
+            var localization = TrazosLocalization.Resolve(TrazosServices);
+                TodayText = localization.CalendarTodayText;
+                PreviousMonthText = localization.CalendarPreviousMonthText;
+                NextMonthText = localization.CalendarNextMonthText;
+                MoreTextFormat = localization.CalendarMoreTextFormat;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
     private const int DaysPerWeek = 7;
 
     private static readonly string[] DefaultMonthNames =

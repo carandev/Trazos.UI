@@ -153,7 +153,7 @@ function PromptDialog({ options, onSettle }: PromptDialogProps) {
       onClose={cancel}
       footer={
         <>
-          <Button variant="outline" className="trazos-prompt-cancel" onClick={cancel}>
+          <Button variant="ghost" className="trazos-prompt-cancel" onClick={cancel}>
             {options.cancelText}
           </Button>
           <Button variant={options.confirmVariant} className="trazos-prompt-confirm" onClick={confirm}>
@@ -294,7 +294,7 @@ export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) 
           onClose={cancel}
           footer={
             <>
-              <Button variant="outline" onClick={cancel}>
+              <Button variant="ghost" onClick={cancel}>
                 {pending.options.cancelText}
               </Button>
               <Button

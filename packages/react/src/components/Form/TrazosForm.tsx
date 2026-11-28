@@ -1,5 +1,6 @@
-import type { ComponentPropsWithRef, SubmitEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentPropsWithRef, type SubmitEvent } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import './TrazosForm.css';
 
 export interface TrazosFormProps extends Omit<ComponentPropsWithRef<'form'>, 'onSubmit'> {
@@ -8,6 +9,18 @@ export interface TrazosFormProps extends Omit<ComponentPropsWithRef<'form'>, 'on
   errors?: readonly string[];
   /** Accessible heading for the error summary when `errors` is non-empty. */
   errorSummaryLabel?: string;
+  /**
+   * Replaces the summary heading with the number of fields that need attention ("Faltan 7 campos").
+   * Off by default.
+   */
+  showMissingFieldsCount?: boolean;
+  /** Number of invalid fields for the headline when a field has several messages. Defaults to `errors.length`. */
+  invalidFieldCount?: number;
+  /**
+   * After a submit, moves the focus to the first field marked `aria-invalid="true"`, in page order,
+   * once the app has rendered its errors. Off by default.
+   */
+  focusFirstInvalidField?: boolean;
 }
 
 /**
@@ -24,25 +37,70 @@ export interface TrazosFormProps extends Omit<ComponentPropsWithRef<'form'>, 'on
 export function TrazosForm({
   onSubmit,
   errors,
-  errorSummaryLabel = 'Please fix the following:',
+  errorSummaryLabel,
+  showMissingFieldsCount = false,
+  invalidFieldCount,
+  focusFirstInvalidField = false,
   className,
+  ref,
   children,
   ...rest
 }: TrazosFormProps) {
+  const { localization } = useTrazosLocalization();
   const hasErrors = errors != null && errors.length > 0;
+  const formRef = useRef<HTMLFormElement | null>(null);
+  // One stable callback for the lifetime of `ref`, so the app's ref runs on mount and unmount only,
+  // and a cleanup it returns (React 19) is passed through.
+  const setRef = useCallback(
+    (node: HTMLFormElement | null) => {
+      formRef.current = node;
+      if (typeof ref === 'function') {
+        const cleanup = ref(node);
+        if (typeof cleanup === 'function') {
+          return () => {
+            formRef.current = null;
+            cleanup();
+          };
+        }
+        return;
+      }
+      if (ref != null) ref.current = node;
+    },
+    [ref],
+  );
+  // Counts submits so the effect below runs after the render that shows the app's errors.
+  const [submitCount, setSubmitCount] = useState(0);
+  const handledSubmit = useRef(0);
+
+  useEffect(() => {
+    if (!focusFirstInvalidField || submitCount === handledSubmit.current) return;
+    const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (invalid == null) return;
+    handledSubmit.current = submitCount;
+    invalid.focus();
+  });
+
+  const count = invalidFieldCount ?? errors?.length ?? 0;
+  const title = showMissingFieldsCount
+    ? count === 1
+      ? localization.formMissingFieldsOne
+      : localization.formMissingFieldsFormat.replace('{0}', String(count))
+    : (errorSummaryLabel ?? localization.formErrorSummaryLabel);
 
   return (
     <form
       {...rest}
+      ref={setRef}
       className={cx('trazos-form', className)}
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit?.(event);
+        if (focusFirstInvalidField) setSubmitCount((n) => n + 1);
       }}
     >
       {hasErrors && (
         <div className="trazos-form-summary" role="alert">
-          <p className="trazos-form-summary-title">{errorSummaryLabel}</p>
+          <p className="trazos-form-summary-title">{title}</p>
           <ul>
             {errors.map((message, index) => (
               <li key={index}>{message}</li>

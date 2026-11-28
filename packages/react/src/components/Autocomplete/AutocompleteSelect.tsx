@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTrazosLocalization } from '../../localization';
 import { Autocomplete, type AutocompleteProps } from './Autocomplete';
 
 /**
@@ -45,11 +46,12 @@ export function AutocompleteSelect<T, V>({
   minChars = 0,
   debounceMs = 150,
   maxResults = 50,
-  noResultsText = 'No results',
-  searchingText = 'Searching…',
-  clearText = 'Clear selection',
+  noResultsText,
+  searchingText,
+  clearText,
   ...rest
 }: AutocompleteSelectProps<T, V>) {
+  const { localization } = useTrazosLocalization();
   const [internalValue, setInternalValue] = useState<V | null>(defaultValue);
   const isControlled = value !== undefined;
   const current = isControlled ? value : internalValue;
@@ -107,9 +109,9 @@ export function AutocompleteSelect<T, V>({
       minChars={minChars}
       debounceMs={debounceMs}
       maxResults={maxResults}
-      noResultsText={noResultsText}
-      searchingText={searchingText}
-      clearText={clearText}
+      noResultsText={noResultsText ?? localization.autocompleteSelectNoResultsText}
+      searchingText={searchingText ?? localization.autocompleteSelectSearchingText}
+      clearText={clearText ?? localization.autocompleteSelectClearText}
       selectedItem={selectedItem}
       onSelectedItemChange={handleSelected}
     />

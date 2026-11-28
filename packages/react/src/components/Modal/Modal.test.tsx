@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Modal } from './index';
+import { TrazosLocalizationProvider, localizationEn } from '../../localization';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
 describe('Modal', () => {
@@ -175,5 +176,49 @@ describe('Modal', () => {
       </Modal>,
     );
     await expectNoA11yViolations(container);
+  });
+
+  it('names the dialog with its title element', () => {
+    const { container } = render(
+      <Modal open title="Edit">
+        Body
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog');
+    const labelledBy = dialog.getAttribute('aria-labelledby');
+    expect(labelledBy).toBeTruthy();
+    expect(container.querySelector(`#${labelledBy}`)).toHaveTextContent('Edit');
+  });
+
+  it('leaves the dialog unnamed when it has no title', () => {
+    render(<Modal open>Body</Modal>);
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-labelledby');
+  });
+
+  it('takes the close label from the localization and lets it be overridden', () => {
+    const { rerender } = render(
+      <Modal open title="T">
+        Body
+      </Modal>,
+    );
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toBeInTheDocument();
+    rerender(
+      <Modal open title="T" closeButtonAriaLabel="Close">
+        Body
+      </Modal>,
+    );
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+  });
+
+  it('takes the close label from the localization provider', () => {
+    render(
+      <TrazosLocalizationProvider localization={localizationEn}>
+        <Modal open title="T">
+          Body
+        </Modal>
+      </TrazosLocalizationProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
 });

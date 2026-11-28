@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { DataTable, SortHeader } from './index';
+import { DataTable, SortHeader, TableCell } from './index';
 import type { TableSort } from './index';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
@@ -366,5 +366,61 @@ describe('DataTable sorting and slots', () => {
   it('has no accessibility violations with every slot', async () => {
     const { container } = render(<EmployeeTable onRowClick={() => undefined} />);
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('DataTable numeric columns and sticky last column', () => {
+  it('right-aligns the header and the cells of a numeric column', () => {
+    const { container } = render(
+      <DataTable
+        items={people}
+        tableHeader={
+          <>
+            <SortHeader field="name">Name</SortHeader>
+            <SortHeader field="id" numeric>
+              Id
+            </SortHeader>
+          </>
+        }
+        rowTemplate={(p) => (
+          <>
+            <td>{p.name}</td>
+            <TableCell numeric>{p.id}</TableCell>
+          </>
+        )}
+      />,
+    );
+
+    const headers = container.querySelectorAll('th.trazos-sort-header');
+    expect(headers[1]).toHaveClass('trazos-cell-numeric');
+    expect(headers[0]).not.toHaveClass('trazos-cell-numeric');
+    expect(container.querySelector('tbody td.trazos-cell-numeric')).not.toBeNull();
+  });
+
+  it('aligns a cell with the align prop', () => {
+    const { container } = render(
+      <DataTable items={people} tableHeader={header} rowTemplate={(p) => <TableCell align="center">{p.name}</TableCell>} />,
+    );
+
+    expect(container.querySelector('tbody td')).toHaveClass('trazos-cell-center');
+  });
+
+  it('keeps the last column sticky only when the table asks for it', () => {
+    const plain = render(
+      <DataTable items={people} tableHeader={header} rowTemplate={row} rowActions={() => <button type="button">Go</button>} />,
+    );
+    expect(plain.container.querySelector('.trazos-table-sticky-last')).toBeNull();
+
+    const sticky = render(
+      <DataTable
+        items={people}
+        tableHeader={header}
+        rowTemplate={row}
+        rowActions={() => <button type="button">Go</button>}
+        stickyLastColumn
+      />,
+    );
+    expect(sticky.container.querySelector('th.trazos-table-actions-head')).toHaveClass('trazos-table-sticky-last');
+    expect(sticky.container.querySelector('td.trazos-table-actions')).toHaveClass('trazos-table-sticky-last');
   });
 });

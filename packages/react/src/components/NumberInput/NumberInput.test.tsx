@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { NumberInput, type NumberInputProps } from './index';
+import { TrazosLocalizationProvider } from '../../localization';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
 function Controlled({ initial = null, ...props }: Omit<NumberInputProps, 'value'> & { initial?: number | null }) {
@@ -72,6 +73,28 @@ describe('NumberInput', () => {
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith(2500.75);
     expect(input()).toHaveValue('2.500,75');
+  });
+
+  it('reads the comma decimal with the locale of the provider', async () => {
+    render(
+      <TrazosLocalizationProvider locale="es-CO">
+        <Controlled />
+      </TrazosLocalizationProvider>,
+    );
+    await userEvent.type(input(), '7,5');
+    await userEvent.tab();
+    expect(screen.getByRole('status')).toHaveTextContent('7.5');
+  });
+
+  it('lets the locale prop win over the locale of the provider', async () => {
+    render(
+      <TrazosLocalizationProvider locale="es-CO">
+        <Controlled locale="en-US" />
+      </TrazosLocalizationProvider>,
+    );
+    await userEvent.type(input(), '7.5');
+    await userEvent.tab();
+    expect(screen.getByRole('status')).toHaveTextContent('7.5');
   });
 
   it('commits on Enter', async () => {

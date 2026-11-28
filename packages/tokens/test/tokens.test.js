@@ -91,6 +91,68 @@ test('dark background tints are opaque, like the light ones', () => {
   assert.deepEqual(translucent, []);
 });
 
+const scrollbarTokens = [
+  '--trazos-scrollbar-thumb',
+  '--trazos-scrollbar-thumb-hover',
+  '--trazos-scrollbar-track',
+  '--trazos-scrollbar-width',
+];
+
+test('declares the scrollbar tokens in both themes', () => {
+  for (const token of scrollbarTokens) {
+    assert.ok(light.has(token), `${token} is not declared in :root`);
+    assert.ok(dark.has(token), `${token} is not redefined in [data-theme="dark"]`);
+  }
+});
+
+/** Relative luminance of a #RRGGBB color, as WCAG 2.x defines it. */
+function relativeLuminance(color) {
+  const hex = color.trim().replace('#', '');
+  assert.equal(hex.length, 6, `expected a #RRGGBB color, got "${color}"`);
+  const [r, g, b] = [0, 2, 4].map((offset) => {
+    const channel = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Contrast ratio between two #RRGGBB colors, from 1 to 21. */
+function contrastRatio(a, b) {
+  const [lighter, darker] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+test('the scrollbar thumb keeps 3:1 against the track in both themes', () => {
+  // WCAG 1.4.11 (non-text contrast): without it the thumb is invisible.
+  for (const [name, source] of [
+    ['light', block(':root')],
+    ['dark', block('[data-theme="dark"]')],
+  ]) {
+    const thumb = tokenValue(source, '--trazos-scrollbar-thumb');
+    const track = tokenValue(source, '--trazos-scrollbar-track');
+    const ratio = contrastRatio(thumb, track);
+    assert.ok(
+      ratio >= 3,
+      `${name}: thumb ${thumb} on track ${track} is ${ratio.toFixed(2)}:1, below the 3:1 minimum`,
+    );
+  }
+});
+
+test('the scrollbar thumb keeps 3:1 against the track when hovered', () => {
+  for (const [name, source] of [
+    ['light', block(':root')],
+    ['dark', block('[data-theme="dark"]')],
+  ]) {
+    const hover = tokenValue(source, '--trazos-scrollbar-thumb-hover');
+    const track = tokenValue(source, '--trazos-scrollbar-track');
+    const ratio = contrastRatio(hover, track);
+    assert.ok(
+      ratio >= 3,
+      `${name}: hovered thumb ${hover} on track ${track} is ${ratio.toFixed(2)}:1, below the 3:1 minimum`,
+    );
+  }
+});
+
 test('printing always uses the light tokens', () => {
   // Dark text on white paper: a dark theme must not reach the printer.
   assert.match(css, /@media not print\s*{\s*\[data-theme="dark"\]\s*{/);
@@ -104,4 +166,9 @@ test('utilities ship print helpers', () => {
   for (const rule of ['.trazos-no-print', '.trazos-print-only', '.trazos-print-break-before', '.trazos-print-avoid-break']) {
     assert.ok(print.includes(rule), `${rule} is missing from the print block`);
   }
+});
+
+test('--trazos-font-ui is an opt-in override, never declared by default', () => {
+  assert.ok(!light.has('--trazos-font-ui'), '--trazos-font-ui must not be declared in :root');
+  assert.ok(!dark.has('--trazos-font-ui'), '--trazos-font-ui must not be declared in the dark theme');
 });

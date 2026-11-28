@@ -49,4 +49,17 @@ describe('SectionHeading', () => {
     const { container } = render(<SectionHeading title="Projects" eyebrow="Work" underline actions={<a href="/">All</a>} />);
     await expectNoA11yViolations(container);
   });
+
+  it('keeps the large size by default', () => {
+    const { container } = render(<SectionHeading title="Resumen" />);
+    expect(container.firstElementChild?.className).toBe('trazos-section-heading');
+  });
+
+  it('offers smaller sizes that sit below the page title', () => {
+    const { container } = render(<SectionHeading title="Resumen" size="medium" as="h3" />);
+    expect(container.firstElementChild).toHaveClass('trazos-section-heading-medium');
+    expect(container.querySelector('h3')).toHaveTextContent('Resumen');
+    const small = render(<SectionHeading title="Notas" size="small" />);
+    expect(small.container.firstElementChild).toHaveClass('trazos-section-heading-small');
+  });
 });

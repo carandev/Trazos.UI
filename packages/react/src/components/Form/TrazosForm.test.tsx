@@ -2,6 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { createRef, type SubmitEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TrazosForm } from './index';
+import { TrazosLocalizationProvider, localizationEs } from '../../localization';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
 describe('TrazosForm', () => {
@@ -74,5 +75,73 @@ describe('TrazosForm', () => {
       </TrazosForm>,
     );
     await expectNoA11yViolations(container);
+  });
+
+  it('shows the number of fields that need attention when asked', () => {
+    const { container } = render(
+      <TrazosLocalizationProvider localization={localizationEs}>
+        <TrazosForm showMissingFieldsCount errors={['A', 'B', 'C', 'D', 'E', 'F', 'G']} />
+      </TrazosLocalizationProvider>,
+    );
+    expect(container.querySelector('.trazos-form-summary-title')).toHaveTextContent('Faltan 7 campos');
+  });
+
+  it('uses the singular headline and counts invalid fields, not messages', () => {
+    const { container, rerender } = render(<TrazosForm showMissingFieldsCount errors={['Name is required']} />);
+    expect(container.querySelector('.trazos-form-summary-title')).toHaveTextContent('1 field needs attention');
+
+    rerender(<TrazosForm showMissingFieldsCount invalidFieldCount={1} errors={['Too short', 'Must be unique']} />);
+    expect(container.querySelector('.trazos-form-summary-title')).toHaveTextContent('1 field needs attention');
+  });
+
+  it('keeps the label as the title without showMissingFieldsCount', () => {
+    const { container } = render(<TrazosForm errors={['A', 'B']} />);
+    expect(container.querySelector('.trazos-form-summary-title')).toHaveTextContent('Please fix the following:');
+  });
+
+  it('moves the focus to the first invalid field after a submit when asked', () => {
+    function Form({ invalid }: { invalid: boolean }) {
+      return (
+        <TrazosForm focusFirstInvalidField>
+          <input aria-label="ok" />
+          <input aria-label="first" aria-invalid={invalid} />
+          <input aria-label="second" aria-invalid={invalid} />
+          <button type="submit">Save</button>
+        </TrazosForm>
+      );
+    }
+    const { container, rerender } = render(<Form invalid={false} />);
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    rerender(<Form invalid />);
+    expect(screen.getByLabelText('first')).toHaveFocus();
+  });
+
+  it('does not move the focus by default', () => {
+    const { container } = render(
+      <TrazosForm>
+        <input aria-label="first" aria-invalid />
+      </TrazosForm>,
+    );
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    expect(screen.getByLabelText('first')).not.toHaveFocus();
+  });
+
+  it('calls a stable callback ref only on mount and unmount', () => {
+    const calls: string[] = [];
+    const ref = (node: HTMLFormElement | null) => {
+      calls.push(node ? 'node' : 'null');
+    };
+    const { rerender, unmount } = render(<TrazosForm ref={ref} />);
+    rerender(<TrazosForm ref={ref} className="x" />);
+    unmount();
+    expect(calls).toEqual(['node', 'null']);
+  });
+
+  it('gives an object ref the form and clears it on unmount', () => {
+    const ref = createRef<HTMLFormElement>();
+    const { container, unmount } = render(<TrazosForm ref={ref} />);
+    expect(ref.current).toBe(container.querySelector('form'));
+    unmount();
+    expect(ref.current).toBeNull();
   });
 });

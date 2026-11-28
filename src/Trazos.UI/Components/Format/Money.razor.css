@@ -1,0 +1,13 @@
+/* ========================================
+   MONEY - Trazos UI
+   ======================================== */
+
+.trazos-money {
+    /* Amounts line up in a column when the figures have the same width. */
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.trazos-money.is-negative {
+    color: var(--trazos-danger);
+}

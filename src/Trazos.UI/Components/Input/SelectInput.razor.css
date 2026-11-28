@@ -215,3 +215,9 @@
 .trazos-input-group.invalid {
     outline: none;
 }
+
+/* Labels that hold data (a name, an amount) keep the case they were written in. */
+.trazos-input-label-keep-case {
+    text-transform: none;
+    letter-spacing: normal;
+}

@@ -1,0 +1,30 @@
+/* ========================================
+   CONTEXT SWITCHER - Trazos UI (Calidez y Bordes Vivos)
+   ======================================== */
+
+.trazos-context-switcher {
+    display: inline-flex;
+    align-items: center;
+}
+
+.trazos-context-switcher-value {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.trazos-context-switcher-value-placeholder {
+    color: var(--trazos-text-placeholder);
+}
+
+.trazos-context-switcher-arrow {
+    display: inline-flex;
+    align-items: center;
+    color: var(--trazos-text-muted);
+}
+
+.trazos-context-switcher-arrow svg {
+    width: 0.9rem;
+    height: 0.9rem;
+}

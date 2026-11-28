@@ -1,0 +1,12 @@
+@using Trazos.UI.Components
+@using Trazos.UI.Tests.Forms
+
+<TrazosForm Model="Model">
+    <ChildContent>
+        <DateRangeInput TValue="DateOnly?" Label="Vacations" @bind-Start="Model.Start" @bind-End="Model.End" />
+    </ChildContent>
+</TrazosForm>
+
+@code {
+    [Parameter] public VacationRangeModel Model { get; set; } = new();
+}

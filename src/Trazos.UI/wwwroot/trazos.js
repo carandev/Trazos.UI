@@ -68,6 +68,51 @@ export function focusById(id) {
     element.focus();
 }
 
+const focusTraps = new Map();
+const focusableSelector =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Moves the focus into a dialog and keeps Tab and Shift+Tab inside it, like the React useFocusTrap.
+ * releaseFocus(id) removes the trap and gives the focus back to the element that had it before.
+ */
+export function trapFocus(id) {
+    const dialog = document.getElementById(id);
+    if (dialog === null || focusTraps.has(id)) return;
+
+    const previous = document.activeElement;
+    const onKeyDown = (event) => {
+        if (event.key !== 'Tab') return;
+        const focusable = [...dialog.querySelectorAll(focusableSelector)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+        if (focusable.length === 0) {
+            event.preventDefault();
+            dialog.focus();
+            return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    };
+
+    dialog.addEventListener('keydown', onKeyDown);
+    focusTraps.set(id, { dialog, previous, onKeyDown });
+    focusById(id);
+}
+
+export function releaseFocus(id) {
+    const trap = focusTraps.get(id);
+    if (trap === undefined) return;
+    focusTraps.delete(id);
+    trap.dialog.removeEventListener('keydown', trap.onKeyDown);
+    if (trap.previous instanceof HTMLElement && trap.previous.isConnected) trap.previous.focus();
+}
+
 /* Theme ------------------------------------------------------------------- */
 
 const systemDark = '(prefers-color-scheme: dark)';
@@ -146,6 +191,95 @@ export function setTheme(theme, key, colors) {
     }
 }
 
+/* Session storage -------------------------------------------------------- */
+
+/** Reads a value of the session storage, or null when it is not there or unavailable. */
+export function getSessionItem(key) {
+    try {
+        return sessionStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+/** Keeps a value in the session storage. It lasts until the tab is closed. */
+export function setSessionItem(key, value) {
+    try {
+        sessionStorage.setItem(key, value);
+    } catch {
+        // The storage is unavailable (private mode, blocked cookies): the choice lasts this visit only.
+    }
+}
+
+/* Menus ------------------------------------------------------------------ */
+
+const menus = new Map();
+
+/**
+ * Places an open menu next to its trigger and closes it when the user clicks
+ * anywhere else. The popup is fixed, so a scroll container around the table
+ * does not clip it, and it opens upwards when there is no room below.
+ */
+export function watchMenu(trigger, popup, align, dotnet) {
+    unwatchMenu(trigger);
+
+    const place = () => {
+        const rect = trigger.getBoundingClientRect();
+        const width = popup.offsetWidth;
+        const height = popup.offsetHeight;
+        const gap = 4;
+        const viewportHeight = window.innerHeight;
+        const viewportWidth = window.innerWidth;
+
+        let top = rect.bottom + gap;
+        // The last row of a table has no room below: open upwards instead.
+        if (top + height > viewportHeight && rect.top - gap - height > 0) {
+            top = rect.top - gap - height;
+        }
+
+        let left = rect.left;
+        if (align === 'end') {
+            left = rect.right - width;
+        }
+
+        // The menu never leaves the viewport.
+        left = Math.min(Math.max(0, left), Math.max(0, viewportWidth - width));
+        top = Math.min(Math.max(0, top), Math.max(0, viewportHeight - height));
+
+        popup.style.position = 'fixed';
+        // The stylesheet aligns the end variant to the right; the measured
+        // position wins, so the other side is released.
+        popup.style.right = 'auto';
+        popup.style.top = `${top}px`;
+        popup.style.left = `${left}px`;
+        popup.style.maxHeight = `${Math.max(0, viewportHeight - top - gap)}px`;
+    };
+
+    place();
+
+    const onPointerDown = (event) => {
+        const target = event.target;
+        if (target instanceof Node && (trigger.contains(target) || popup.contains(target))) return;
+        dotnet.invokeMethodAsync('CloseMenu');
+    };
+
+    document.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+
+    menus.set(trigger, { popup, place, onPointerDown });
+}
+
+/** Removes the listeners of a menu. */
+export function unwatchMenu(trigger) {
+    const menu = menus.get(trigger);
+    if (!menu) return;
+    menus.delete(trigger);
+    document.removeEventListener('pointerdown', menu.onPointerDown, true);
+    window.removeEventListener('scroll', menu.place, true);
+    window.removeEventListener('resize', menu.place);
+}
+
 /* Site header ------------------------------------------------------------- */
 
 const scrolledAfterPx = 12;
@@ -201,4 +335,21 @@ export function watchScrollSpy(dotnet, ids) {
 export function unwatchScrollSpy(handle) {
     scrollSpies.get(handle)?.disconnect();
     scrollSpies.delete(handle);
+}
+
+/**
+ * Moves the focus to the first invalid field of a form, in page order. A field is invalid when it
+ * carries aria-invalid="true" or Blazor's "invalid" class.
+ */
+export function focusFirstInvalid(formId) {
+    const form = document.getElementById(formId);
+    const invalid = form?.querySelector('[aria-invalid="true"], .invalid');
+    if (!invalid) {
+        return;
+    }
+
+    const target = invalid.matches('input, select, textarea, button, [tabindex]')
+        ? invalid
+        : invalid.querySelector('input, select, textarea, button, [tabindex]');
+    target?.focus();
 }

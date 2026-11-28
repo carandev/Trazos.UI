@@ -3,6 +3,7 @@ import type { ComponentPropsWithRef, ReactNode, TouchEvent } from 'react';
 import { cx } from '../../internal/cx';
 import { useBodyScrollLock } from '../../internal/useBodyScrollLock';
 import { useFocusTrap } from '../../internal/useFocusTrap';
+import { useTrazosLocalization } from '../../localization';
 import './Drawer.css';
 
 /** Body class toggled while the drawer is open (same as the Razor `Drawer`). */
@@ -35,12 +36,13 @@ export function Drawer({
   title,
   header,
   showCloseButton = true,
-  closeButtonAriaLabel = 'Cerrar menú',
+  closeButtonAriaLabel,
   className,
   children,
   ref,
   ...rest
 }: DrawerProps) {
+  const { localization } = useTrazosLocalization();
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
   const isOpen = open ?? innerOpen;
   const titleId = useId();
@@ -108,7 +110,12 @@ export function Drawer({
             ))}
 
           {showCloseButton && (
-            <button type="button" className="trazos-drawer-close" onClick={close} aria-label={closeButtonAriaLabel}>
+            <button
+              type="button"
+              className="trazos-drawer-close"
+              onClick={close}
+              aria-label={closeButtonAriaLabel ?? localization.drawerCloseLabel}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"

@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Components;
@@ -25,6 +26,25 @@ public partial class SectionHeading
     /// <summary>Draws a sketch underline below the title.</summary>
     [Parameter]
     public bool Underline { get; set; }
+
+    /// <summary>
+    /// <see cref="SectionHeadingSize.Large"/> (default) is a page-level section; Medium and Small sit below
+    /// the PageHeader title, for sections inside a page or a card.
+    /// </summary>
+    [Parameter]
+    public SectionHeadingSize Size { get; set; } = SectionHeadingSize.Large;
+
+    private string RootClass => string.Join(' ', new[]
+    {
+        "trazos-section-heading",
+        Size switch
+        {
+            SectionHeadingSize.Medium => "trazos-section-heading-medium",
+            SectionHeadingSize.Small => "trazos-section-heading-small",
+            _ => null,
+        },
+        Class,
+    }.Where(c => !string.IsNullOrWhiteSpace(c)));
 
     /// <summary>Rendered beside the title, such as a "see all" link.</summary>
     [Parameter]

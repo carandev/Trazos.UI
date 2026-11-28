@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ChangeEvent, ComponentPropsWithRef, KeyboardEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import './Autocomplete.css';
 
 /**
@@ -78,12 +79,13 @@ export function Autocomplete<T>({
   clearOnSelect = false,
   minChars = 2,
   debounceMs = 300,
-  noResultsText = 'Sin resultados',
-  searchingText = 'Buscando…',
-  clearText = 'Quitar selección',
+  noResultsText,
+  searchingText,
+  clearText,
   className,
   ...rest
 }: AutocompleteProps<T>) {
+  const { localization } = useTrazosLocalization();
   const generatedId = useId();
   const inputId = id ?? `trazos-autocomplete-${generatedId}`;
   const listId = `${inputId}-list`;
@@ -254,8 +256,8 @@ export function Autocomplete<T>({
             className="trazos-autocomplete-clear"
             disabled={disabled}
             onClick={clearSelection}
-            aria-label={clearText}
-            title={clearText}
+            aria-label={clearText ?? localization.autocompleteClearText}
+            title={clearText ?? localization.autocompleteClearText}
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
@@ -311,7 +313,7 @@ export function Autocomplete<T>({
             <ul id={listId} className="trazos-autocomplete-list" role="listbox">
               {results.length === 0 ? (
                 <li className="trazos-autocomplete-empty" role="presentation">
-                  {isSearching ? searchingText : noResultsText}
+                  {isSearching ? (searchingText ?? localization.autocompleteSearchingText) : (noResultsText ?? localization.autocompleteNoResultsText)}
                 </li>
               ) : (
                 results.map((item, index) => (

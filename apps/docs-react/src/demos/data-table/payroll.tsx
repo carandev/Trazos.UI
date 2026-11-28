@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button, DataTable, Pagination, SortHeader, TextInput } from '@carandev/trazos-ui';
-import type { TableSort } from '@carandev/trazos-ui';
+import { DataTable, Pagination, RowActions, SortHeader, TableCell, TextInput } from '@carandev/trazos-ui';
+import type { DropdownMenuItem, TableSort } from '@carandev/trazos-ui';
 import { t } from '../../i18n';
 
 interface Payslip {
@@ -20,6 +20,18 @@ const payslips: Payslip[] = [
 ];
 
 const money = (value: number) => value.toLocaleString();
+
+// The secondary actions of a row live in one menu, so the row shows one button
+// instead of three to six of them.
+const payslipActions: DropdownMenuItem[] = [
+  { id: 'view', text: t('View detail', 'Ver detalle') },
+  { id: 'duplicate', text: t('Duplicate', 'Duplicar') },
+  { id: 'sep', text: '', isSeparator: true },
+  { id: 'delete', text: t('Delete', 'Eliminar'), danger: true },
+  { id: 'renew', text: t('Renew', 'Renovar'), disabled: true },
+];
+
+const actionsOf = (name: string) => t('Actions of', 'Acciones de') + ' ' + name;
 
 export default function Demo() {
   const [sort, setSort] = useState<TableSort | null>({ field: 'name', descending: false });
@@ -62,7 +74,7 @@ export default function Demo() {
         tableHeader={
           <>
             <SortHeader field="name">{t('Employee', 'Empleado')}</SortHeader>
-            <SortHeader field="net" align="end">
+            <SortHeader field="net" numeric>
               {t('Net pay', 'Neto a pagar')}
             </SortHeader>
           </>
@@ -70,18 +82,20 @@ export default function Demo() {
         rowTemplate={(slip) => (
           <>
             <td>{slip.name}</td>
-            <td className="trazos-cell-numeric">{money(slip.net)}</td>
+            <TableCell numeric>{money(slip.net)}</TableCell>
           </>
         )}
         rowActions={(slip) => (
-          <Button size="small" variant="ghost" onClick={() => setOpened(slip.name)}>
-            {t('View', 'Ver')}
-          </Button>
+          <RowActions
+            items={payslipActions}
+            label={actionsOf(slip.name)}
+            onSelect={(item) => setOpened(item.text)}
+          />
         )}
         tableFooter={
           <>
             <td>{t('Total', 'Total')}</td>
-            <td className="trazos-cell-numeric">{money(total)}</td>
+            <TableCell numeric>{money(total)}</TableCell>
           </>
         }
         pagination={

@@ -55,7 +55,7 @@ describe('ConfirmDialog', () => {
     expect(dialog.querySelector('.trazos-modal-body p.trazos-confirm-message')).toHaveTextContent('¿Eliminar el registro?');
     const cancel = screen.getByRole('button', { name: 'Cancelar' });
     const confirm = screen.getByRole('button', { name: 'Confirmar' });
-    expect(cancel).toHaveClass('trazos-btn-outline');
+    expect(cancel).toHaveClass('trazos-btn-ghost');
     expect(confirm).toHaveClass('trazos-btn-primary');
     expect(dialog.querySelector('.trazos-modal-footer')?.children[0]).toBe(cancel);
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeInTheDocument();
@@ -239,7 +239,7 @@ describe('prompt dialog', () => {
     expect(screen.getByRole('textbox', { name: /Reason/ })).toBeInTheDocument();
     const cancel = screen.getByRole('button', { name: 'Cancel' });
     const confirm = screen.getByRole('button', { name: 'Confirm' });
-    expect(cancel).toHaveClass('trazos-btn-outline', 'trazos-prompt-cancel');
+    expect(cancel).toHaveClass('trazos-btn-ghost', 'trazos-prompt-cancel');
     expect(confirm).toHaveClass('trazos-btn-primary', 'trazos-prompt-confirm');
     await user.click(confirm);
     expect(screen.getByRole('alert')).toHaveTextContent('This field is required.');

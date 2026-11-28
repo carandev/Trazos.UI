@@ -1,0 +1,234 @@
+@page "/components/dropdown-menu"
+
+<DocPage Title="DropdownMenu" Category="@L.T("Navigation", "Navegación")"
+         Lead="@L.T("A button that opens a themed menu of actions, links or choices. The menu follows the theme, opens under the trigger (or over it when there is no room below) and closes when the user clicks anywhere else, presses Escape or chooses an entry.", "Un botón que abre un menú con el tema de acciones, enlaces o decisiones. El menú sigue el tema, se abre bajo el disparador (o encima, cuando no hay espacio debajo) y se cierra cuando el usuario hace clic en otro lugar, presiona Escape o elige una entrada.")">
+
+    <DemoBlock Title="@L.T("A menu of actions", "Un menú de acciones")"
+               Description="@L.T("The trigger shows a text and an arrow. The menu takes the theme colors, so it looks right in light and dark mode, and the chosen entry is reported.", "El disparador muestra un texto y una flecha. El menú toma los colores del tema, así que se ve bien en modo claro y oscuro, y la entrada elegida se informa.")"
+               Code="@BasicCode" React="dropdown-menu/basic">
+        <div class="docs-stack">
+            <DropdownMenu Text="@L.T("Actions", "Acciones")" Items="_items" OnSelect="OnSelect" />
+            <p class="docs-demo-output">@L.T("Chosen:", "Elegido:") <strong>@(_chosen ?? L.T("none", "ninguno"))</strong></p>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Row actions", "Acciones por fila")"
+               Description="@L.T("RowActions is a DropdownMenu with a ⋯ trigger, so a table row shows one button instead of three to six of them. Its name comes from the localization (\"More actions\"), or from a name for the row.", "RowActions es un DropdownMenu con un disparador ⋯, así que una fila de la tabla muestra un botón en lugar de tres a seis. Su nombre viene de la localización (\"Más acciones\"), o de un nombre para la fila.")"
+               Code="@RowActionsCode" React="dropdown-menu/row-actions">
+        <div class="docs-stack">
+            <RowActions Items="_items" OnSelect="OnSelect" />
+            <p class="docs-demo-output">@L.T("Chosen:", "Elegido:") <strong>@(_chosen ?? L.T("none", "ninguno"))</strong></p>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Links, danger and disabled entries", "Enlaces, peligro y entradas deshabilitadas")"
+               Description="@L.T("An entry with a Href is a link, so it can go to another page. Danger draws the entry in red, for the actions that cannot be undone, and a disabled entry is shown but cannot be chosen.", "Una entrada con Href es un enlace, así que puede llevar a otra página. Danger dibuja la entrada en rojo, para las acciones que no se pueden deshacer, y una entrada deshabilitada se muestra pero no se puede elegir.")"
+               Code="@KindsCode" React="dropdown-menu/kinds">
+        <div class="docs-stack">
+            <DropdownMenu Text="@L.T("Payslip", "Desprendible")" Items="_kinds" OnSelect="OnSelect" />
+            <p class="docs-demo-output">@L.T("Chosen:", "Elegido:") <strong>@(_chosen ?? L.T("none", "ninguno"))</strong></p>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Aligned to the end", "Alineado al final")"
+               Description="@L.T("Align=\"End\" opens the menu toward the left, so a menu at the end of a row does not leave the table. The popup is placed with the browser, so a scroll container around the table does not cut it.", "Align=\"End\" abre el menú hacia la izquierda, así que un menú al final de una fila no se sale de la tabla. El desplegable se coloca con el navegador, así que un contenedor con desplazamiento alrededor de la tabla no lo recorta.")"
+               Code="@AlignCode" React="dropdown-menu/align-end">
+        <DropdownMenu Text="@L.T("Actions", "Acciones")" Items="_items" Align="MenuAlign.End" OnSelect="OnSelect" />
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
+
+    <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
+    <ul>
+        <li>@L.T("For the secondary actions of a row or of a card: the ones that do not fit in the row itself. RowActions is the ready-made version.", "Para las acciones secundarias de una fila o de una tarjeta: las que no caben en la fila. RowActions es la versión lista para usar.")</li>
+        <li>@L.T("For a group of actions that belong together, such as \"Export\", \"Print\" and \"Share\".", "Para un grupo de acciones que van juntas, como \"Exportar\", \"Imprimir\" y \"Compartir\".")</li>
+        <li>@L.T("Not for the main action of a row: a button next to the content is easier to find. Use a plain button for that.", "No para la acción principal de una fila: un botón junto al contenido se encuentra mejor. Para eso usa un botón normal.")</li>
+        <li>@L.T("For choosing one value out of a known list, use ContextSwitcher or SelectInput: they carry the value, not an action.", "Para elegir un valor de una lista conocida, usa ContextSwitcher o SelectInput: ellos llevan el valor, no una acción.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Step by step", "Paso a paso")</h3>
+    <ol>
+        <li>@L.T("Write the entries in Items: each one has a Text, and optionally an Id, an Href, Danger, Disabled or a separator.", "Escribe las entradas en Items: cada una tiene un Text y, si hace falta, un Id, un Href, Danger, Disabled o un separador.")</li>
+        <li><Tr><En>Give the trigger a <code>Text</code>, or a <code>Trigger</code> with your own content when it is an icon. An icon-only trigger needs a <code>Label</code>, which names it for screen readers.</En><Es>Dale al disparador un <code>Text</code>, o un <code>Trigger</code> con tu propio contenido cuando es un ícono. Un disparador solo con ícono necesita un <code>Label</code>, que lo nombra para los lectores de pantalla.</Es></Tr></li>
+        <li><Tr><En>Listen to <code>OnSelect</code> (or to the <code>OnClick</code> of an entry) to know what the user chose.</En><Es>Escucha <code>OnSelect</code> (o el <code>OnClick</code> de una entrada) para saber qué eligió el usuario.</Es></Tr></li>
+        <li>@L.T("Use Align=\"End\" when the menu is at the end of a row, so it opens toward the left.", "Usa Align=\"End\" cuando el menú está al final de una fila, para que se abra hacia la izquierda.")</li>
+    </ol>
+
+    <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
+    <ul>
+        <li>@L.T("The trigger is a button with aria-haspopup=\"menu\", aria-expanded and aria-controls, and the popup is a role=\"menu\" of role=\"menuitem\" entries. Enter, Space or the down arrow opens the menu on its first entry; the up arrow opens it on the last one.", "El disparador es un botón con aria-haspopup=\"menu\", aria-expanded y aria-controls, y el desplegable es un role=\"menu\" de entradas role=\"menuitem\". Enter, Espacio o la flecha abajo abren el menú en su primera entrada; la flecha arriba lo abre en la última.")</li>
+        <li>@L.T("The arrows, Home and End move between the entries and skip the disabled ones. Choosing an entry runs it and closes the menu, and Escape closes it and gives the focus back to the trigger. Tab closes it too and moves the focus on.", "Las flechas, Inicio y Fin recorren las entradas y saltan las deshabilitadas. Elegir una entrada la ejecuta y cierra el menú, y Escape lo cierra y devuelve el foco al disparador. Tab también lo cierra y mueve el foco.")</li>
+        <li>@L.T("A click outside the menu closes it, and the popup is placed with the browser, so a scroll container around a table does not cut it. When there is no room below the trigger, the menu opens upwards.", "Un clic fuera del menú lo cierra, y el desplegable se coloca con el navegador, así que un contenedor con desplazamiento alrededor de una tabla no lo recorta. Cuando no hay espacio debajo del disparador, el menú se abre hacia arriba.")</li>
+        <li>@L.T("The entries of a menu are not in the tab order: Tab leaves the menu, as the menu pattern of the ARIA guide asks.", "Las entradas del menú no están en el orden de tabulación: Tab sale del menú, como pide el patrón de menú de la guía ARIA.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Common pitfalls", "Errores comunes")</h3>
+    <ul>
+        <li>@L.T("An icon-only trigger without a Label: the button has no name and screen readers announce nothing.", "Un disparador solo con ícono sin Label: el botón no tiene nombre y los lectores de pantalla no anuncian nada.")</li>
+        <li>@L.T("Putting the same action in the menu and in the row: people stop finding it. Keep the menu for the secondary actions.", "Poner la misma acción en el menú y en la fila: la gente deja de encontrarla. Deja el menú para las acciones secundarias.")</li>
+        <li>@L.T("A menu with many entries and no search: use ContextSwitcher, which filters the list when it is long.", "Un menú con muchas entradas y sin búsqueda: usa ContextSwitcher, que filtra la lista cuando es larga.")</li>
+    </ul>
+
+    <ApiTable Params="Params" ReactParams="ReactParams" />
+    <ApiTable Title="DropdownMenuItem" Params="ItemParams" ReactParams="ReactItemParams" />
+    <ApiTable Title="RowActions" Params="RowActionsParams" ReactParams="ReactRowActionsParams" />
+</DocPage>
+
+@code {
+    private string? _chosen;
+
+    private IReadOnlyList<DropdownMenuItem> _items =>
+    [
+        new() { Id = "view", Text = L.T("View detail", "Ver detalle") },
+        new() { Id = "duplicate", Text = L.T("Duplicate", "Duplicar") },
+        new() { IsSeparator = true },
+        new() { Id = "delete", Text = L.T("Delete", "Eliminar"), Danger = true },
+        new() { Id = "renew", Text = L.T("Renew", "Renovar"), Disabled = true },
+    ];
+
+    private IReadOnlyList<DropdownMenuItem> _kinds =>
+    [
+        new() { Id = "view", Text = L.T("Open in the browser", "Abrir en el navegador"), Href = "components/dropdown-menu" },
+        new() { Id = "duplicate", Text = L.T("Duplicate", "Duplicar") },
+        new() { IsSeparator = true },
+        new() { Id = "delete", Text = L.T("Delete", "Eliminar"), Danger = true },
+        new() { Id = "renew", Text = L.T("Renew", "Renovar"), Disabled = true },
+    ];
+
+    private void OnSelect(DropdownMenuItem item) => _chosen = item.Text;
+
+    private const string BasicCode = """
+        <DropdownMenu Text="Actions" Items="_items" OnSelect="OnSelect" />
+
+        @code {
+            private string? _chosen;
+
+            private readonly IReadOnlyList<DropdownMenuItem> _items =
+            [
+                new() { Id = "view", Text = "View detail" },
+                new() { Id = "duplicate", Text = "Duplicate" },
+                new() { IsSeparator = true },
+                new() { Id = "delete", Text = "Delete", Danger = true },
+                new() { Id = "renew", Text = "Renew", Disabled = true },
+            ];
+
+            private void OnSelect(DropdownMenuItem item) => _chosen = item.Text;
+        }
+        """;
+
+    private const string RowActionsCode = """
+        <RowActions Items="_items" OnSelect="OnSelect" />
+
+        @code {
+            private readonly IReadOnlyList<DropdownMenuItem> _items =
+            [
+                new() { Id = "view", Text = "View detail" },
+                new() { Id = "duplicate", Text = "Duplicate" },
+                new() { Id = "delete", Text = "Delete", Danger = true },
+            ];
+        }
+        """;
+
+    private const string KindsCode = """
+        <DropdownMenu Text="Payslip" Items="_kinds" />
+
+        @code {
+            private readonly IReadOnlyList<DropdownMenuItem> _kinds =
+            [
+                new() { Id = "open", Text = "Open in the browser", Href = "components/dropdown-menu" },
+                new() { Id = "duplicate", Text = "Duplicate" },
+                new() { IsSeparator = true },
+                new() { Id = "delete", Text = "Delete", Danger = true },
+                new() { Id = "renew", Text = "Renew", Disabled = true },
+            ];
+        }
+        """;
+
+    private const string AlignCode = """
+        <DropdownMenu Text="Actions" Items="_items" Align="MenuAlign.End" />
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("Items", "IEnumerable<DropdownMenuItem>", "required", L.T("The entries of the menu.", "Las entradas del menú.")),
+        new("Text", "string", "\"\"", L.T("Text of the trigger, when it has no custom content.", "Texto del disparador, cuando no tiene contenido propio.")),
+        new("Trigger", "RenderFragment?", null, L.T("Custom content of the trigger, such as an icon.", "Contenido propio del disparador, como un ícono.")),
+        new("Label", "string?", null, L.T("Accessible name of the trigger, for an icon-only trigger.", "Nombre accesible del disparador, para un disparador solo con ícono.")),
+        new("LabelledBy", "string?", null, L.T("Ids of the elements that name the trigger.", "Ids de los elementos que nombran el disparador.")),
+        new("Role", "MenuRole", "Menu", L.T("Menu for actions or Listbox for choices.", "Menu para acciones o Listbox para decisiones.")),
+        new("Align", "MenuAlign", "Start", L.T("Start opens the menu to the right of the trigger; End opens it toward the left.", "Start abre el menú a la derecha del disparador; End lo abre hacia la izquierda.")),
+        new("SelectedId", "string?", null, L.T("Id of the chosen entry, marked with aria-selected in a listbox.", "Id de la entrada elegida, marcada con aria-selected en una lista.")),
+        new("Disabled", "bool", "false", L.T("Disables the trigger, so the menu cannot be opened.", "Deshabilita el disparador, así el menú no se puede abrir.")),
+        new("ShowFilter", "bool", "false", L.T("Shows a filter box above the entries, for a long list.", "Muestra una caja de filtro sobre las entradas, para una lista larga.")),
+        new("FilterLabel", "string?", null, L.T("Accessible name of the filter box.", "Nombre accesible de la caja de filtro.")),
+        new("FilterPlaceholder", "string?", null, L.T("Placeholder of the filter box.", "Texto de ayuda de la caja de filtro.")),
+        new("OnSelect", "EventCallback<DropdownMenuItem>", null, L.T("Raised when an entry is chosen.", "Se dispara cuando se elige una entrada.")),
+        new("OpenChanged", "EventCallback<bool>", null, L.T("Raised when the menu opens or closes.", "Se dispara cuando el menú se abre o se cierra.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes of the wrapper.", "Atributos HTML adicionales del contenedor.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("items", "readonly DropdownMenuItem[]", "required", L.T("The entries of the menu.", "Las entradas del menú.")),
+        new("text", "string", "''", L.T("Text of the trigger, when it has no custom content.", "Texto del disparador, cuando no tiene contenido propio.")),
+        new("trigger", "ReactNode", null, L.T("Custom content of the trigger, such as an icon.", "Contenido propio del disparador, como un ícono.")),
+        new("label", "string", null, L.T("Accessible name of the trigger, for an icon-only trigger.", "Nombre accesible del disparador, para un disparador solo con ícono.")),
+        new("labelledBy", "string", null, L.T("Ids of the elements that name the trigger.", "Ids de los elementos que nombran el disparador.")),
+        new("role", "'menu' | 'listbox'", "'menu'", L.T("'menu' for actions or 'listbox' for choices.", "'menu' para acciones o 'listbox' para decisiones.")),
+        new("align", "'start' | 'end'", "'start'", L.T("'start' opens the menu to the right of the trigger; 'end' opens it toward the left.", "'start' abre el menú a la derecha del disparador; 'end' lo abre hacia la izquierda.")),
+        new("selectedId", "string", null, L.T("Id of the chosen entry, marked with aria-selected in a listbox.", "Id de la entrada elegida, marcada con aria-selected en una lista.")),
+        new("disabled", "boolean", "false", L.T("Disables the trigger, so the menu cannot be opened.", "Deshabilita el disparador, así el menú no se puede abrir.")),
+        new("showFilter", "boolean", "false", L.T("Shows a filter box above the entries, for a long list.", "Muestra una caja de filtro sobre las entradas, para una lista larga.")),
+        new("filterLabel", "string", null, L.T("Accessible name of the filter box.", "Nombre accesible de la caja de filtro.")),
+        new("filterPlaceholder", "string", null, L.T("Placeholder of the filter box.", "Texto de ayuda de la caja de filtro.")),
+        new("onSelect", "(item: DropdownMenuItem) => void", null, L.T("Called with the entry that was chosen.", "Se llama con la entrada que se eligió.")),
+        new("onOpenChange", "(open: boolean) => void", null, L.T("Called when the menu opens or closes.", "Se llama cuando el menú se abre o se cierra.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other div attribute, including ref.", "Cualquier otro atributo del div, incluido ref.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ItemParams =>
+    [
+        new("Text", "string", "\"\"", L.T("Text shown in the entry.", "Texto que se muestra en la entrada.")),
+        new("Id", "string?", null, L.T("Identifies the entry, so a list can mark the chosen one.", "Identifica la entrada, para que una lista pueda marcar la elegida.")),
+        new("Href", "string?", null, L.T("When set, the entry is a link to this address.", "Si se define, la entrada es un enlace a esta dirección.")),
+        new("Danger", "bool", "false", L.T("Draws the entry in the danger style.", "Dibuja la entrada en el estilo de peligro.")),
+        new("Disabled", "bool", "false", L.T("Shows the entry but does not let the user choose it.", "Muestra la entrada pero no deja elegirla.")),
+        new("IsSeparator", "bool", "false", L.T("Makes the entry a separator line.", "Convierte la entrada en una línea separadora.")),
+        new("Keywords", "string?", null, L.T("Extra text the filter of a long list looks at.", "Texto extra que mira el filtro de una lista larga.")),
+        new("OnClick", "EventCallback", null, L.T("Runs when the entry is chosen.", "Se ejecuta cuando se elige la entrada.")),
+        new("ChildContent", "RenderFragment?", null, L.T("Replaces the text of the entry.", "Reemplaza el texto de la entrada.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactItemParams =>
+    [
+        new("text", "string", "''", L.T("Text shown in the entry.", "Texto que se muestra en la entrada.")),
+        new("id", "string", null, L.T("Identifies the entry, so a list can mark the chosen one.", "Identifica la entrada, para que una lista pueda marcar la elegida.")),
+        new("href", "string", null, L.T("When set, the entry is a link to this address.", "Si se define, la entrada es un enlace a esta dirección.")),
+        new("danger", "boolean", "false", L.T("Draws the entry in the danger style.", "Dibuja la entrada en el estilo de peligro.")),
+        new("disabled", "boolean", "false", L.T("Shows the entry but does not let the user choose it.", "Muestra la entrada pero no deja elegirla.")),
+        new("isSeparator", "boolean", "false", L.T("Makes the entry a separator line.", "Convierte la entrada en una línea separadora.")),
+        new("keywords", "string", null, L.T("Extra text the filter of a long list looks at.", "Texto extra que mira el filtro de una lista larga.")),
+        new("onSelect", "() => void", null, L.T("Runs when the entry is chosen.", "Se ejecuta cuando se elige la entrada.")),
+        new("children", "ReactNode", null, L.T("Replaces the text of the entry.", "Reemplaza el texto de la entrada.")),
+    ];
+
+    private IReadOnlyList<ApiParam> RowActionsParams =>
+    [
+        new("Items", "IEnumerable<DropdownMenuItem>", "required", L.T("The actions of the row.", "Las acciones de la fila.")),
+        new("Label", "string?", "\"More actions\"", L.T("Accessible name of the trigger, such as \"Actions of Juan\".", "Nombre accesible del disparador, como \"Acciones de Juan\".")),
+        new("Align", "MenuAlign", "End", L.T("Where the menu opens relative to the trigger.", "Dónde se abre el menú respecto al disparador.")),
+        new("OnSelect", "EventCallback<DropdownMenuItem>", null, L.T("Raised when an action is chosen.", "Se dispara cuando se elige una acción.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactRowActionsParams =>
+    [
+        new("items", "readonly DropdownMenuItem[]", "required", L.T("The actions of the row.", "Las acciones de la fila.")),
+        new("label", "string", "'More actions'", L.T("Accessible name of the trigger, such as \"Actions of Juan\".", "Nombre accesible del disparador, como \"Acciones de Juan\".")),
+        new("align", "'start' | 'end'", "'end'", L.T("Where the menu opens relative to the trigger.", "Dónde se abre el menú respecto al disparador.")),
+        new("onSelect", "(item: DropdownMenuItem) => void", null, L.T("Called with the action that was chosen.", "Se llama con la acción que se eligió.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+    ];
+}

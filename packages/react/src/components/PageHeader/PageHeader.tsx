@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import { Breadcrumbs, type BreadcrumbItem } from '../Breadcrumbs';
 import { TrazosLink } from '../Link/TrazosLinkProvider';
 import './PageHeader.css';
@@ -16,6 +17,12 @@ export interface PageHeaderProps extends Omit<ComponentPropsWithRef<'header'>, '
   /** Target of a back link shown above the title. */
   backHref?: string;
   backLabel?: string;
+  /**
+   * Called when the back control is pressed. Without a `backHref` the header
+   * renders the back control as a button in the same spot, so apps never
+   * draw their own back button elsewhere.
+   */
+  onBack?: () => void;
   /** Small content under the subtitle, such as badges or dates. */
   meta?: ReactNode;
   /** Buttons aligned to the right of the title. They take the full width on phones. */
@@ -34,31 +41,42 @@ export function PageHeader({
   subtitle,
   level = 1,
   breadcrumbs,
-  breadcrumbsLabel = 'Breadcrumb',
+  breadcrumbsLabel,
   backHref,
-  backLabel = 'Back',
+  backLabel,
+  onBack,
   meta,
   actions,
   className,
   children,
   ...rest
 }: PageHeaderProps) {
+  const { localization } = useTrazosLocalization();
   const Heading = `h${Math.min(6, Math.max(1, Math.trunc(level)))}` as HeadingTag;
 
   return (
     <header {...rest} className={cx('trazos-page-header', className)}>
       {breadcrumbs != null && breadcrumbs.length > 0 ? (
-        <Breadcrumbs items={breadcrumbs} label={breadcrumbsLabel} className="trazos-page-header-breadcrumbs" />
-      ) : (
-        backHref && (
-          <TrazosLink className="trazos-page-header-back" href={backHref}>
-            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-            </svg>
-            {backLabel}
-          </TrazosLink>
-        )
-      )}
+        <Breadcrumbs
+          items={breadcrumbs}
+          label={breadcrumbsLabel ?? localization.breadcrumbsLabel}
+          className="trazos-page-header-breadcrumbs"
+        />
+      ) : backHref ? (
+        <TrazosLink className="trazos-page-header-back" href={backHref}>
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+          {backLabel ?? localization.backLabel}
+        </TrazosLink>
+      ) : onBack ? (
+        <button type="button" className="trazos-page-header-back" onClick={onBack}>
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+          {backLabel ?? localization.backLabel}
+        </button>
+      ) : null}
 
       <div className="trazos-page-header-row">
         <div className="trazos-page-header-text">

@@ -1,0 +1,86 @@
+@namespace Trazos.UI.Components
+@using Microsoft.AspNetCore.Components.Forms
+@implements IDisposable
+
+@if (_messages.Count > 0)
+{
+    <div class="trazos-validation-summary" role="alert">
+        <p class="trazos-validation-summary-title">@Headline</p>
+        <ul class="validation-errors">
+            @foreach (var message in _messages)
+            {
+                <li class="validation-message">@message</li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
+
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private EditContext? _subscribed;
+    private List<string> _messages = [];
+
+    /// <summary>
+    /// Headline when one field needs attention. Defaults to <see cref="TrazosLocalization.FormMissingFieldsOne"/>.
+    /// </summary>
+    [Parameter]
+    public string? OneText { get; set; }
+
+    /// <summary>
+    /// Headline format; {0} is the count. Defaults to <see cref="TrazosLocalization.FormMissingFieldsFormat"/>.
+    /// </summary>
+    [Parameter]
+    public string? CountFormat { get; set; }
+
+    // Blazor's EditContext does not expose which field owns each message, so the count is the number
+    // of distinct messages: one per field with the usual one-rule-per-field models.
+    private string Headline
+    {
+        get
+        {
+            var localization = TrazosLocalization.Resolve(TrazosServices);
+            return _messages.Count == 1
+                ? OneText ?? localization.FormMissingFieldsOne
+                : string.Format(CountFormat ?? localization.FormMissingFieldsFormat, _messages.Count);
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (CurrentEditContext is null)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(TrazosValidationSummary)} requires a cascading EditContext. Use it inside an EditForm or TrazosForm.");
+        }
+
+        if (!ReferenceEquals(CurrentEditContext, _subscribed))
+        {
+            DetachValidationStateChangedListener();
+            _subscribed = CurrentEditContext;
+            _subscribed.OnValidationStateChanged += OnValidationStateChanged;
+        }
+
+        _messages = CurrentEditContext.GetValidationMessages().Distinct().ToList();
+    }
+
+    private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs e)
+    {
+        _messages = _subscribed?.GetValidationMessages().Distinct().ToList() ?? [];
+        StateHasChanged();
+    }
+
+    private void DetachValidationStateChangedListener()
+    {
+        if (_subscribed is not null)
+        {
+            _subscribed.OnValidationStateChanged -= OnValidationStateChanged;
+        }
+    }
+
+    public void Dispose() => DetachValidationStateChangedListener();
+}

@@ -1,0 +1,189 @@
+@page "/components/workflow-status"
+
+<DocPage Title="WorkflowStatus" Category="@L.T("Display", "Visualización")"
+         Lead="@L.T("The state of a workflow: the path of states with the current one marked, and only the actions the user can take from there. Instead of every action drawn with most of them disabled, it shows the next step.", "El estado de un flujo: el camino de estados con el actual marcado, y solo las acciones que el usuario puede hacer desde ahí. En vez de dibujar todas las acciones con casi todas deshabilitadas, muestra el siguiente paso.")">
+
+    <DemoBlock Title="@L.T("The path and the next action", "El camino y la siguiente acción")"
+               Description="@L.T("The path shows every state, the current one is marked and the ones before it are complete. Only the actions allowed from the current state show as buttons.", "El camino muestra todos los estados, el actual queda marcado y los anteriores están completos. Solo las acciones permitidas desde el estado actual aparecen como botones.")"
+               Code="@BasicCode" React="workflow-status/basic">
+        <div class="docs-stack">
+            <WorkflowStatus States="_states" Current="_current" Actions="_actions" Label="@L.T("Payroll", "Nómina")"
+                            CompletedText="@L.T("The payroll was paid.", "La nómina quedó pagada.")"
+                            OnAction="OnAction" />
+            <p class="docs-demo-output">@L.T("Chosen:", "Elegida:") <strong>@(_chosen ?? L.T("none", "ninguna"))</strong></p>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("A finished workflow", "Un flujo terminado")"
+               Description="@L.T("When no action is left the path stays and the note says the work is over. The workflow status never changes the state by itself: the app does.", "Cuando no queda ninguna acción, el camino sigue ahí y la nota dice que el trabajo terminó. El estado del flujo nunca cambia el estado por sí solo: lo hace la app.")"
+               Code="@DoneCode" React="workflow-status/done">
+        <WorkflowStatus States="_states" Current="pagado" Label="@L.T("Payroll", "Nómina")"
+                        CompletedText="@L.T("The payroll was paid.", "La nómina quedó pagada.")" />
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
+
+    <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
+    <ul>
+        <li>@L.T("For a document that moves through states: a payslip, an invoice, a leave request. The path tells where it is and the buttons are the moves the user can make.", "Para un documento que recorre estados: un desprendible, una factura, una solicitud de vacaciones. El camino dice dónde está y los botones son los movimientos que puede hacer el usuario.")</li>
+        <li>@L.T("When the old screen drew every action and disabled most of them: the user had to guess which one was next.", "Cuando la pantalla anterior dibujaba todas las acciones y deshabilitaba casi todas: el usuario tenía que adivinar cuál era la siguiente.")</li>
+        <li>@L.T("Not for a wizard the user walks through: use Stepper, which shows the position in a process with fixed steps.", "No para un asistente que el usuario recorre: usa Stepper, que muestra la posición en un proceso de pasos fijos.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Step by step", "Paso a paso")</h3>
+    <ol>
+        <li><Tr><En>Write the states in <code>States</code>: each one has a <code>Key</code> the app uses and a <code>Label</code> it shows.</En><Es>Escribe los estados en <code>States</code>: cada uno tiene una <code>Key</code> que usa la app y un <code>Label</code> que muestra.</Es></Tr></li>
+        <li><Tr><En>Set <code>Current</code> to the key of the state the document is in now.</En><Es>Pon en <code>Current</code> la clave del estado en el que está el documento.</Es></Tr></li>
+        <li><Tr><En>Write the actions in <code>Actions</code>: each one has a <code>Label</code>, the <code>Target</code> state it leads to and, when it only applies to some states, the <code>AllowedFrom</code> keys.</En><Es>Escribe las acciones en <code>Actions</code>: cada una tiene un <code>Label</code>, el estado <code>Target</code> al que lleva y, cuando solo aplica a algunos estados, las claves <code>AllowedFrom</code>.</Es></Tr></li>
+        <li><Tr><En>Handle <code>OnAction</code> (or the <code>onAction</code> of the action in React) to move the document to the state of the action.</En><Es>Atiende <code>OnAction</code> (o el <code>onAction</code> de la acción en React) para mover el documento al estado de la acción.</Es></Tr></li>
+        <li><Tr><En>Give it a <code>CompletedText</code> for the note that says the work is over.</En><Es>Dale un <code>CompletedText</code> para la nota que dice que el trabajo terminó.</Es></Tr></li>
+    </ol>
+    <CodeBlock Language="@F.Pick("razor", "tsx")" Code="@F.Pick(Code, ReactCode)" />
+
+    <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
+    <ul>
+        <li>@L.T("The path is an ordered list: the current state has aria-current=\"step\" and the completed ones include the hidden completed text, so screen readers say how far the work got.", "El camino es una lista ordenada: el estado actual tiene aria-current=\"step\" y los completados incluyen el texto oculto de completado, así que los lectores de pantalla dicen hasta dónde llegó el trabajo.")</li>
+        <li>@L.T("The actions are ordinary buttons: Tab reaches them and Enter or Space chooses them.", "Las acciones son botones comunes: Tab llega a ellas y Enter o Espacio las elige.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Common pitfalls", "Errores comunes")</h3>
+    <ul>
+        <li>@L.T("Forgetting AllowedFrom: the action shows in every state, so the user can jump to a state the workflow does not allow.", "Olvidar AllowedFrom: la acción aparece en todos los estados, así que el usuario puede saltar a un estado que el flujo no permite.")</li>
+        <li>@L.T("Hiding the actions the user cannot take instead of leaving them out: a disabled button is a promise the app cannot keep.", "Ocultar las acciones que el usuario no puede hacer en vez de dejarlas fuera: un botón deshabilitado es una promesa que la app no puede cumplir.")</li>
+        <li>@L.T("Changing the state from the component: it shows the state and the actions; the app owns the document and moves it.", "Cambiar el estado desde el componente: él muestra el estado y las acciones; la app es dueña del documento y lo mueve.")</li>
+    </ul>
+
+    <ApiTable Params="Params" ReactParams="ReactParams" />
+    <ApiTable Title="WorkflowState" Params="StateParams" ReactParams="ReactStateParams" />
+    <ApiTable Title="WorkflowAction" Params="ActionParams" ReactParams="ReactActionParams" />
+</DocPage>
+
+@code {
+    private string _current = "calculado";
+    private string? _chosen;
+
+    private IReadOnlyList<WorkflowState> _states =>
+    [
+        new() { Key = "borrador", Label = L.T("Draft", "Borrador") },
+        new() { Key = "calculado", Label = L.T("Calculated", "Calculado") },
+        new() { Key = "aprobado", Label = L.T("Approved", "Aprobado") },
+        new() { Key = "pagado", Label = L.T("Paid", "Pagado") },
+    ];
+
+    private IReadOnlyList<WorkflowAction> _actions =>
+    [
+        new() { Label = L.T("Approve", "Aprobar"), Target = "aprobado", AllowedFrom = new[] { "calculado" } },
+        new() { Label = L.T("Pay", "Pagar"), Target = "pagado", AllowedFrom = new[] { "aprobado" } },
+        new() { Label = L.T("Reject", "Rechazar"), Target = "borrador", AllowedFrom = new[] { "calculado" }, Danger = true },
+    ];
+
+    private void OnAction(WorkflowAction action)
+    {
+        _chosen = action.Label;
+        _current = action.Target;
+    }
+
+    private const string BasicCode = """
+        <WorkflowStatus States="_states" Current="_current" Actions="_actions"
+                        Label="Payroll" CompletedText="The payroll was paid."
+                        OnAction="OnAction" />
+
+        @code {
+            private string _current = "calculado";
+
+            private readonly IReadOnlyList<WorkflowState> _states =
+            [
+                new() { Key = "borrador", Label = "Draft" },
+                new() { Key = "calculado", Label = "Calculated" },
+                new() { Key = "aprobado", Label = "Approved" },
+                new() { Key = "pagado", Label = "Paid" },
+            ];
+
+            private readonly IReadOnlyList<WorkflowAction> _actions =
+            [
+                new() { Label = "Approve", Target = "aprobado", AllowedFrom = new[] { "calculado" } },
+                new() { Label = "Pay", Target = "pagado", AllowedFrom = new[] { "aprobado" } },
+            ];
+
+            private void OnAction(WorkflowAction action) => _current = action.Target;
+        }
+        """;
+
+    private const string DoneCode = """
+        <WorkflowStatus States="_states" Current="pagado" Label="Payroll"
+                        CompletedText="The payroll was paid." />
+        """;
+
+    private const string Code = """
+        <WorkflowStatus States="_states" Current="_current" Actions="_actions"
+                        Label="Payroll" CompletedText="The payroll was paid."
+                        OnAction="OnAction" />
+        """;
+
+    private const string ReactCode = """
+        <WorkflowStatus
+          states={states}
+          current={current}
+          actions={actions}
+          label="Payroll"
+          completedText="The payroll was paid."
+          onAction={(action) => setCurrent(action.target)}
+        />
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("States", "IReadOnlyList<WorkflowState>", "required", L.T("The states of the path, in order.", "Los estados del camino, en orden.")),
+        new("Current", "string", "required", L.T("Key of the current state.", "Clave del estado actual.")),
+        new("Actions", "IReadOnlyList<WorkflowAction>?", null, L.T("The actions of the workflow. Only the ones allowed from the current state show.", "Las acciones del flujo. Solo las permitidas desde el estado actual aparecen.")),
+        new("Label", "string?", null, L.T("Accessible name of the path, such as the name of the workflow.", "Nombre accesible del camino, como el nombre del flujo.")),
+        new("CompletedText", "string?", null, L.T("Note shown when the workflow is over and no action is left.", "Nota que se muestra cuando el flujo terminó y no queda ninguna acción.")),
+        new("OnAction", "EventCallback<WorkflowAction>", null, L.T("Raised when an action is chosen, with the action that was chosen.", "Se dispara cuando se elige una acción, con la acción elegida.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes of the wrapper.", "Atributos HTML adicionales del contenedor.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("states", "readonly WorkflowState[]", "required", L.T("The states of the path, in order.", "Los estados del camino, en orden.")),
+        new("current", "string", "required", L.T("Key of the current state.", "Clave del estado actual.")),
+        new("actions", "readonly WorkflowAction[]", null, L.T("The actions of the workflow. Only the ones allowed from the current state show.", "Las acciones del flujo. Solo las permitidas desde el estado actual aparecen.")),
+        new("label", "string", null, L.T("Accessible name of the path, such as the name of the workflow.", "Nombre accesible del camino, como el nombre del flujo.")),
+        new("completedText", "string", null, L.T("Note shown when the workflow is over and no action is left.", "Nota que se muestra cuando el flujo terminó y no queda ninguna acción.")),
+        new("onAction", "(action: WorkflowAction) => void", null, L.T("Called with the action that was chosen.", "Se llama con la acción que se eligió.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other div attribute, including ref.", "Cualquier otro atributo del div, incluido ref.")),
+    ];
+
+    private IReadOnlyList<ApiParam> StateParams =>
+    [
+        new("Key", "string", "required", L.T("Key of the state, the one the app and the actions use.", "Clave del estado, la que usan la app y las acciones.")),
+        new("Label", "string", "required", L.T("Text shown in the path.", "Texto que se muestra en el camino.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactStateParams =>
+    [
+        new("key", "string", "required", L.T("Key of the state, the one the app and the actions use.", "Clave del estado, la que usan la app y las acciones.")),
+        new("label", "string", "required", L.T("Text shown in the path.", "Texto que se muestra en el camino.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ActionParams =>
+    [
+        new("Label", "string", "required", L.T("Text of the button.", "Texto del botón.")),
+        new("Target", "string", "required", L.T("Key of the state the action leads to.", "Clave del estado al que lleva la acción.")),
+        new("Danger", "bool", "false", L.T("Draws the button in the danger style.", "Dibuja el botón en el estilo de peligro.")),
+        new("Disabled", "bool", "false", L.T("Shows the button but does not let the user choose it.", "Muestra el botón pero no deja elegirlo.")),
+        new("AllowedFrom", "IReadOnlyList<string>?", null, L.T("Keys of the states the action is allowed from. When it is empty the action is allowed from every state.", "Claves de los estados desde los que se permite la acción. Cuando está vacía se permite desde cualquier estado.")),
+        new("OnClick", "EventCallback", null, L.T("Runs when the action is chosen.", "Se ejecuta cuando se elige la acción.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactActionParams =>
+    [
+        new("label", "string", "required", L.T("Text of the button.", "Texto del botón.")),
+        new("target", "string", "required", L.T("Key of the state the action leads to.", "Clave del estado al que lleva la acción.")),
+        new("danger", "boolean", "false", L.T("Draws the button in the danger style.", "Dibuja el botón en el estilo de peligro.")),
+        new("disabled", "boolean", "false", L.T("Shows the button but does not let the user choose it.", "Muestra el botón pero no deja elegirlo.")),
+        new("allowedFrom", "readonly string[]", null, L.T("Keys of the states the action is allowed from. When it is empty the action is allowed from every state.", "Claves de los estados desde los que se permite la acción. Cuando está vacía se permite desde cualquier estado.")),
+        new("onAction", "() => void", null, L.T("Runs when the action is chosen.", "Se ejecuta cuando se elige la acción.")),
+    ];
+}

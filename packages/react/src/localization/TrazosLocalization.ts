@@ -1,0 +1,301 @@
+/**
+ * Every default text the React components show when the app does not pass its
+ * own. Mirrors the Blazor `TrazosLocalization` class key by key (the keys are
+ * the camelCase of its properties), so the same wording can be used in both
+ * stacks.
+ *
+ * Register the texts once, at the root of the app:
+ *
+ * ```tsx
+ * <TrazosLocalizationProvider localization={localizationEs} locale="es-CO">
+ *   <App />
+ * </TrazosLocalizationProvider>
+ * ```
+ *
+ * Without a provider every component keeps the text it shipped with.
+ */
+export interface TrazosLocalization {
+  // Pagination
+  /** Accessible name of the navigation landmark. */
+  paginationLabel: string;
+  /** Accessible name of the previous-page button. */
+  paginationPreviousLabel: string;
+  /** Accessible name of the next-page button. */
+  paginationNextLabel: string;
+  /** Accessible name of a page button. `{0}` is the page number. */
+  paginationPageLabelFormat: string;
+  /** Label of the page-size selector. */
+  paginationPageSizeLabel: string;
+  /** Summary text. `{0}` is the first item, `{1}` the last and `{2}` the total. */
+  paginationSummaryFormat: string;
+
+  // Autocomplete (free search)
+  /** Shown when the search returns nothing. */
+  autocompleteNoResultsText: string;
+  /** Shown while the search runs. */
+  autocompleteSearchingText: string;
+  /** Accessible name of the button that clears the selection. */
+  autocompleteClearText: string;
+
+  // AutocompleteSelect
+  /** Shown when the search returns nothing. */
+  autocompleteSelectNoResultsText: string;
+  /** Shown while the search runs. */
+  autocompleteSelectSearchingText: string;
+  /** Accessible name of the button that clears the selection. */
+  autocompleteSelectClearText: string;
+
+  // Date fields
+  /** Letters of the day in the date pattern, used in the placeholder of a culture-aware date field. */
+  datePlaceholderDay: string;
+  /** Letters of the month in the date pattern, used in the placeholder of a culture-aware date field. */
+  datePlaceholderMonth: string;
+  /** Letters of the year in the date pattern, used in the placeholder of a culture-aware date field. */
+  datePlaceholderYear: string;
+  /** Shown when the end date of a range falls before its start date. */
+  dateRangeInvalidMessage: string;
+  /** Accessible name of the first field of a date range. */
+  dateRangeStartLabel: string;
+  /** Accessible name of the second field of a date range. */
+  dateRangeEndLabel: string;
+
+  // Form fields
+  /** Shown when the typed text is not a valid value. */
+  invalidValueMessage: string;
+  /** Shown when the typed text is not a valid date. */
+  invalidDateMessage: string;
+  /** Shown when the typed text is not a valid number. */
+  invalidNumberMessage: string;
+  /** Accessible name of the search field when it has no visible label. */
+  searchLabel: string;
+  /** Accessible name of the button that clears the search. */
+  searchClearLabel: string;
+  /** Accessible name of the country-code selector. */
+  phoneCountryLabel: string;
+
+  // FileInput
+  /** Bold call to action in the drop zone. */
+  fileButtonText: string;
+  /** Text after the call to action. */
+  fileDropText: string;
+  /** Accessible name of each remove button. `{0}` is the file name. */
+  fileRemoveLabelFormat: string;
+  /** `{0}` is the file name and `{1}` the size limit. */
+  fileTooLargeMessage: string;
+  /** `{0}` is the file name. */
+  fileNotAcceptedMessage: string;
+  /** `{0}` is the file name and `{1}` the file limit. */
+  fileTooManyMessage: string;
+
+  // Repeater
+  /** Text of the button that adds a row. */
+  repeaterAddText: string;
+  /** Accessible name of each remove button. `{0}` is the row number. */
+  repeaterRemoveLabelFormat: string;
+
+  // DataTable
+  /** Screen-reader name of the row-actions column. */
+  tableActionsLabel: string;
+  /** Shown when the table has no rows. */
+  tableEmptyMessage: string;
+
+  // MonthCalendar
+  /** Text of the button that jumps to today. */
+  calendarTodayText: string;
+  /** Accessible name of the previous-month button. */
+  calendarPreviousMonthText: string;
+  /** Accessible name of the next-month button. */
+  calendarNextMonthText: string;
+  /** Shown when a day has more items than fit. `{0}` is the number of hidden items. */
+  calendarMoreTextFormat: string;
+
+  // Navigation and structure
+  /** Accessible name of the breadcrumb landmark. */
+  breadcrumbsLabel: string;
+  /** Text of the back link. */
+  backLabel: string;
+  /** Screen-reader text added to completed steps. */
+  stepperCompletedLabel: string;
+  /** Accessible name of the sidebar landmark. */
+  shellNavigationLabel: string;
+  /** Accessible name of the button that opens the mobile drawer. */
+  shellOpenMenuLabel: string;
+  /** Title of the environment badge. `{0}` is the environment name. */
+  shellEnvironmentBadgeFormat: string;
+
+  // Menus
+  /** Accessible name of the trigger of a row-actions menu. */
+  rowActionsLabel: string;
+
+  // Context switcher
+  /** Accessible name of the context selector. */
+  contextSwitcherLabel: string;
+  /** Text shown while no context is selected. */
+  contextSwitcherPlaceholder: string;
+  /** Accessible name of the filter box of a long list of contexts. */
+  contextSwitcherFilterLabel: string;
+  /** Placeholder of the filter box of a long list of contexts. */
+  contextSwitcherFilterPlaceholder: string;
+
+  // Feedback and overlays
+  /** Accessible name of the alert's dismiss button. */
+  alertDismissLabel: string;
+  /** Accessible name of the toast's dismiss button. */
+  toastCloseLabel: string;
+  /** Accessible name of the drawer's close button. */
+  drawerCloseLabel: string;
+  /** Accessible name of the modal's close button. */
+  modalCloseLabel: string;
+  /** Title of the WhatsApp link. */
+  whatsAppTitle: string;
+
+  // Forms
+  /** Heading of the validation summary of `TrazosForm`. */
+  formErrorSummaryLabel: string;
+  /** Validation summary headline when one field needs attention. */
+  formMissingFieldsOne: string;
+  /** Validation summary headline. {0} = number of fields that need attention. */
+  formMissingFieldsFormat: string;
+}
+
+/**
+ * The texts the library shipped with (mostly English, a few Spanish). Used when
+ * the app does not configure a localization, so existing apps see no change.
+ */
+export const localizationDefault: TrazosLocalization = {
+  paginationLabel: 'Pagination',
+  paginationPreviousLabel: 'Previous page',
+  paginationNextLabel: 'Next page',
+  paginationPageLabelFormat: 'Page {0}',
+  paginationPageSizeLabel: 'Rows per page',
+  paginationSummaryFormat: '{0}–{1} of {2}',
+
+  autocompleteNoResultsText: 'Sin resultados',
+  autocompleteSearchingText: 'Buscando…',
+  autocompleteClearText: 'Quitar selección',
+
+  autocompleteSelectNoResultsText: 'No results',
+  autocompleteSelectSearchingText: 'Searching…',
+  autocompleteSelectClearText: 'Clear selection',
+
+  datePlaceholderDay: 'dd',
+  datePlaceholderMonth: 'mm',
+  datePlaceholderYear: 'yyyy',
+  dateRangeInvalidMessage: 'The end date must be on or after the start date.',
+  dateRangeStartLabel: 'Start date',
+  dateRangeEndLabel: 'End date',
+
+  invalidValueMessage: 'Enter a valid value.',
+  invalidDateMessage: 'Enter a valid date.',
+  invalidNumberMessage: 'Enter a valid number.',
+  searchLabel: 'Search',
+  searchClearLabel: 'Clear search',
+  phoneCountryLabel: 'Country code',
+
+  fileButtonText: 'Choose a file',
+  fileDropText: 'or drag it here',
+  fileRemoveLabelFormat: 'Remove {0}',
+  fileTooLargeMessage: '{0} is larger than {1}.',
+  fileNotAcceptedMessage: '{0} is not an accepted file type.',
+  fileTooManyMessage: '{0} was not added: the limit is {1} files.',
+
+  repeaterAddText: 'Add row',
+  repeaterRemoveLabelFormat: 'Remove row {0}',
+
+  tableActionsLabel: 'Actions',
+  tableEmptyMessage: 'No hay registros disponibles.',
+
+  calendarTodayText: 'Hoy',
+  calendarPreviousMonthText: 'Mes anterior',
+  calendarNextMonthText: 'Mes siguiente',
+  calendarMoreTextFormat: '+{0} más',
+
+  breadcrumbsLabel: 'Breadcrumb',
+  backLabel: 'Back',
+  stepperCompletedLabel: 'Completed',
+  shellNavigationLabel: 'Navegación principal',
+  shellOpenMenuLabel: 'Abrir menú de navegación',
+  shellEnvironmentBadgeFormat: 'Running in {0} mode',
+
+  rowActionsLabel: 'More actions',
+
+  contextSwitcherLabel: 'Active context',
+  contextSwitcherPlaceholder: 'Select…',
+  contextSwitcherFilterLabel: 'Filter contexts',
+  contextSwitcherFilterPlaceholder: 'Type to filter…',
+
+  alertDismissLabel: 'Dismiss',
+  toastCloseLabel: 'Cerrar notificación',
+  drawerCloseLabel: 'Cerrar menú',
+  modalCloseLabel: 'Cerrar',
+  whatsAppTitle: 'Enviar mensaje por WhatsApp',
+
+  formErrorSummaryLabel: 'Please fix the following:',
+  formMissingFieldsOne: '1 field needs attention',
+  formMissingFieldsFormat: '{0} fields need attention',
+};
+
+/** Every text in English. */
+export const localizationEn: TrazosLocalization = {
+  ...localizationDefault,
+  autocompleteNoResultsText: 'No results',
+  autocompleteSearchingText: 'Searching…',
+  autocompleteClearText: 'Clear selection',
+  tableEmptyMessage: 'No records available.',
+  calendarTodayText: 'Today',
+  calendarPreviousMonthText: 'Previous month',
+  calendarNextMonthText: 'Next month',
+  calendarMoreTextFormat: '+{0} more',
+  shellNavigationLabel: 'Main navigation',
+  shellOpenMenuLabel: 'Open navigation menu',
+  toastCloseLabel: 'Close notification',
+  drawerCloseLabel: 'Close menu',
+  modalCloseLabel: 'Close',
+  whatsAppTitle: 'Send a WhatsApp message',
+};
+
+/** Every text in neutral Spanish. */
+export const localizationEs: TrazosLocalization = {
+  ...localizationDefault,
+  paginationLabel: 'Paginación',
+  paginationPreviousLabel: 'Página anterior',
+  paginationNextLabel: 'Página siguiente',
+  paginationPageLabelFormat: 'Página {0}',
+  paginationPageSizeLabel: 'Filas por página',
+  paginationSummaryFormat: '{0}–{1} de {2}',
+  autocompleteSelectNoResultsText: 'Sin resultados',
+  autocompleteSelectSearchingText: 'Buscando…',
+  autocompleteSelectClearText: 'Quitar selección',
+  datePlaceholderYear: 'aaaa',
+  dateRangeInvalidMessage: 'La fecha final debe ser igual o posterior a la inicial.',
+  dateRangeStartLabel: 'Fecha de inicio',
+  dateRangeEndLabel: 'Fecha final',
+  invalidValueMessage: 'Ingresa un valor válido.',
+  invalidDateMessage: 'Ingresa una fecha válida.',
+  invalidNumberMessage: 'Ingresa un número válido.',
+  searchLabel: 'Buscar',
+  searchClearLabel: 'Limpiar búsqueda',
+  phoneCountryLabel: 'Código de país',
+  fileButtonText: 'Elegir un archivo',
+  fileDropText: 'o arrástralo aquí',
+  fileRemoveLabelFormat: 'Quitar {0}',
+  fileTooLargeMessage: '{0} supera {1}.',
+  fileNotAcceptedMessage: '{0} no es un tipo de archivo permitido.',
+  fileTooManyMessage: '{0} no se agregó: el límite es de {1} archivos.',
+  repeaterAddText: 'Agregar fila',
+  repeaterRemoveLabelFormat: 'Quitar fila {0}',
+  tableActionsLabel: 'Acciones',
+  breadcrumbsLabel: 'Ruta de navegación',
+  backLabel: 'Volver',
+  stepperCompletedLabel: 'Completado',
+  shellEnvironmentBadgeFormat: 'Ejecutando en modo {0}',
+  alertDismissLabel: 'Descartar',
+  rowActionsLabel: 'Más acciones',
+  contextSwitcherLabel: 'Contexto activo',
+  contextSwitcherPlaceholder: 'Selecciona…',
+  contextSwitcherFilterLabel: 'Filtrar contextos',
+  contextSwitcherFilterPlaceholder: 'Escribe para filtrar…',
+  formErrorSummaryLabel: 'Corrige lo siguiente:',
+  formMissingFieldsOne: 'Falta 1 campo',
+  formMissingFieldsFormat: 'Faltan {0} campos',
+};

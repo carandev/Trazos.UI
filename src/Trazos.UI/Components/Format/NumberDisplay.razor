@@ -1,0 +1,59 @@
+@namespace Trazos.UI.Components
+@using System.Globalization
+
+<span class="trazos-number @Class" @attributes="AdditionalAttributes">@Text</span>
+
+@code {
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private TrazosLocalization _localization = TrazosLocalization.Default();
+    private bool _localizationResolved;
+
+    /// <summary>The number to show.</summary>
+    [Parameter]
+    public decimal Value { get; set; }
+
+    /// <summary>
+    /// Culture that writes the number. Defaults to the culture of the
+    /// localization and then to the current culture.
+    /// </summary>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
+
+    /// <summary>Fixed number of decimals. Without it the number keeps the ones it needs.</summary>
+    [Parameter]
+    public int? Decimals { get; set; }
+
+    /// <summary>Most decimals to show. Without it a number keeps up to three.</summary>
+    [Parameter]
+    public int? MaximumDecimals { get; set; }
+
+    /// <summary>Extra CSS classes.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>Extra HTML attributes of the element.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <summary>
+    /// Loads the default texts and the culture from the registered
+    /// <see cref="TrazosLocalization"/> before the first parameters are applied,
+    /// so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_localizationResolved)
+        {
+            _localizationResolved = true;
+            _localization = TrazosLocalization.Resolve(TrazosServices);
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    private CultureInfo FormatCulture => Culture ?? _localization.Culture ?? CultureInfo.CurrentCulture;
+
+    private string Text => TrazosFormat.Number(Value, FormatCulture, Decimals, MaximumDecimals);
+}

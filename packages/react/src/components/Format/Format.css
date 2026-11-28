@@ -1,0 +1,19 @@
+/* ========================================
+   MONEY AND NUMBER - Trazos UI (ported from Components/Format/Money.razor.css)
+   ======================================== */
+
+.trazos-money {
+    /* Amounts line up in a column when the figures have the same width. */
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.trazos-money.trazos-money-negative {
+    color: var(--trazos-danger);
+}
+
+.trazos-number {
+    /* Quantities line up in a column when the figures have the same width. */
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}

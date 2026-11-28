@@ -7,6 +7,8 @@ import './TextArea.css';
 export interface TextAreaProps
   extends Omit<ComponentPropsWithRef<'textarea'>, 'value' | 'defaultValue'> {
   label?: string;
+  /** Keeps the label as written instead of uppercase, for labels that hold data (a name, an amount). */
+  keepCase?: boolean;
   /** Controlled value. */
   value?: string;
   /** Initial value for uncontrolled use. */
@@ -23,6 +25,7 @@ export interface TextAreaProps
 export function TextArea({
   id,
   label,
+  keepCase = false,
   value,
   defaultValue,
   onValueChange,
@@ -54,7 +57,7 @@ export function TextArea({
   return (
     <div className={cx('trazos-input-group', className)}>
       {label && (
-        <label className="trazos-input-label" htmlFor={textareaId}>
+        <label className={cx('trazos-input-label', keepCase && 'trazos-input-label-keep-case')} htmlFor={textareaId}>
           {label}
           {required && (
             <span className="trazos-input-required" aria-hidden="true">

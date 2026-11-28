@@ -1,3 +1,9 @@
+using Microsoft.Extensions.DependencyInjection;
+using Trazos.UI.Internal;
+using Microsoft.JSInterop;
+using System.Threading.Tasks;
+using System.Linq;
+using System;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 
@@ -45,4 +51,73 @@ public partial class TrazosForm
 
     [Parameter]
     public string? Class { get; set; }
+
+    /// <summary>
+    /// Adds a headline with the number of fields that need attention ("Faltan 7 campos") above the
+    /// validation summary. Off by default, so the built-in summary stays as it was.
+    /// </summary>
+    [Parameter]
+    public bool ShowMissingFieldsCount { get; set; }
+
+    /// <summary>Moves the focus to the first invalid field, in page order, after an invalid submit. Off by default.</summary>
+    [Parameter]
+    public bool FocusFirstInvalidField { get; set; }
+
+    // Resolved only when the focus has to move, so apps that render the form without a JS runtime
+    // (static HtmlRenderer, emails) keep working.
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private readonly string _formId = $"trazos-form-{Guid.NewGuid():N}";
+
+    private bool _focusPending;
+
+    // EditForm rejects OnSubmit together with OnValidSubmit/OnInvalidSubmit, so the focus hook wraps
+    // whichever one the app uses, and passes no delegate when the app passes none.
+    private EventCallback<EditContext> InvalidSubmitCallback =>
+        FocusFirstInvalidField && !OnSubmit.HasDelegate
+            ? EventCallback.Factory.Create<EditContext>(this, HandleInvalidSubmitAsync)
+            : OnInvalidSubmit;
+
+    private EventCallback<EditContext> SubmitCallback =>
+        FocusFirstInvalidField && OnSubmit.HasDelegate
+            ? EventCallback.Factory.Create<EditContext>(this, HandleSubmitAsync)
+            : OnSubmit;
+
+    private async Task HandleInvalidSubmitAsync(EditContext context)
+    {
+        _focusPending = true;
+        await OnInvalidSubmit.InvokeAsync(context);
+    }
+
+    private async Task HandleSubmitAsync(EditContext context)
+    {
+        await OnSubmit.InvokeAsync(context);
+        _focusPending = context.GetValidationMessages().Any();
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusPending)
+        {
+            return;
+        }
+
+        _focusPending = false;
+        try
+        {
+            if (TrazosServices.GetService<IJSRuntime>() is not { } js)
+            {
+                return;
+            }
+
+            await using var module = await TrazosModule.ImportAsync(js);
+            await module.InvokeVoidAsync("focusFirstInvalid", _formId);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+            // Focus is best effort: ignore prerendering, a gone circuit or a script error.
+        }
+    }
 }

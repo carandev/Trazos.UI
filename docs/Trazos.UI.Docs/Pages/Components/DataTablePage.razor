@@ -14,18 +14,20 @@
             </Toolbar>
             <TableHeader>
                 <SortHeader Field="name">@L.T("Employee", "Empleado")</SortHeader>
-                <SortHeader Field="net" Align="TableAlign.End">@L.T("Net pay", "Neto a pagar")</SortHeader>
+                <SortHeader Field="net" Numeric="true">@L.T("Net pay", "Neto a pagar")</SortHeader>
             </TableHeader>
             <RowTemplate Context="slip">
                 <td>@slip.Name</td>
-                <td class="trazos-cell-numeric">@slip.Net.ToString("N0")</td>
+                <TableCell Numeric="true">@slip.Net.ToString("N0")</TableCell>
             </RowTemplate>
             <RowActions Context="slip">
-                <Button Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => _opened = slip.Name">@L.T("View", "Ver")</Button>
+                <RowActions Items="@PayslipActions(slip)"
+                            Label="@L.T($"Actions of {slip.Name}", $"Acciones de {slip.Name}")"
+                            OnSelect="@(item => _opened = item.Text)" />
             </RowActions>
             <TableFooter>
                 <td>@L.T("Total", "Total")</td>
-                <td class="trazos-cell-numeric">@Filtered.Sum(x => x.Net).ToString("N0")</td>
+                <TableCell Numeric="true">@Filtered.Sum(x => x.Net).ToString("N0")</TableCell>
             </TableFooter>
             <Pagination>
                 <Pagination @bind-Page="_page" @bind-PageSize="_pageSize" TotalCount="Filtered.Count" PageSizeOptions="[3, 5, 10]"
@@ -120,6 +122,30 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("A wide table with a fixed last column", "Una tabla ancha con la última columna fija")"
+               Description="@L.T("With StickyLastColumn the actions column stays in sight while the table scrolls sideways, so the user never has to scroll back to reach the buttons.", "Con StickyLastColumn la columna de acciones sigue a la vista mientras la tabla se desplaza en horizontal, así el usuario nunca tiene que volver a desplazamiento para llegar a los botones.")"
+               Code="@StickyCode" React="data-table/sticky">
+        <div class="docs-stack">
+            <DataTable TItem="Payslip" Items="PageItems" StickyLastColumn="true"
+                       ActionsLabel="@L.T("Actions", "Acciones")" AriaLabel="@L.T("Payslips", "Desprendibles")">
+                <TableHeader>
+                    <SortHeader Field="name">@L.T("Employee", "Empleado")</SortHeader>
+                    <SortHeader Field="net" Numeric="true">@L.T("Net pay", "Neto a pagar")</SortHeader>
+                </TableHeader>
+                <RowTemplate Context="slip">
+                    <td>@slip.Name</td>
+                    <TableCell Numeric="true">@slip.Net.ToString("N0")</TableCell>
+                </RowTemplate>
+                <RowActions Context="slip">
+                    <RowActions Items="@PayslipActions(slip)"
+                                Label="@L.T($"Actions of {slip.Name}", $"Acciones de {slip.Name}")"
+                                OnSelect="@(item => _opened = item.Text)" />
+                </RowActions>
+            </DataTable>
+            <p class="docs-demo-output">@L.T("Opened:", "Abierto:") <strong>@(_opened ?? L.T("none", "ninguno"))</strong></p>
+        </div>
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
 
     <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
@@ -149,13 +175,14 @@
     <ul>
         <li>@F.Pick(L.T("OnRowClick suits one obvious action per row, usually opening the detail. Rows get a pointer cursor, become focusable and open with Enter.", "OnRowClick sirve para una acción evidente por fila, normalmente abrir el detalle. Las filas muestran el cursor de mano, reciben foco y se abren con Enter."), L.T("onRowClick suits one obvious action per row, usually opening the detail. Rows get a pointer cursor, become focusable and open with Enter or Space.", "onRowClick sirve para una acción evidente por fila, normalmente abrir el detalle. Las filas muestran el cursor de mano, reciben foco y se abren con Enter o Espacio."))</li>
         <li>@F.Pick(L.T("RowActions suits several or destructive actions (edit, approve, delete). They go in a last column whose header has a screen-reader name (ActionsLabel); clicks and keys there never raise OnRowClick.", "RowActions sirve para varias acciones o acciones destructivas (editar, aprobar, eliminar). Van en una última columna cuyo encabezado tiene un nombre para lectores de pantalla (ActionsLabel); los clics y teclas allí nunca disparan OnRowClick."), L.T("rowActions suits several or destructive actions (edit, approve, delete). They go in a last column whose header has a screen-reader name (actionsLabel); clicks and keys there never call onRowClick.", "rowActions sirve para varias acciones o acciones destructivas (editar, aprobar, eliminar). Van en una última columna cuyo encabezado tiene un nombre para lectores de pantalla (actionsLabel); los clics y teclas allí nunca llaman a onRowClick."))</li>
+        <li>@L.T("When the row shows three to six text buttons, put them in a RowActions menu: the row shows one ⋯ button and the actions stay in one place. Give it a name for the row (\"Actions of Ana\") when the table has more than one.", "Cuando la fila muestra de tres a seis botones de texto, ponlos en un menú RowActions: la fila muestra un botón ⋯ y las acciones quedan en un solo lugar. Dale un nombre para la fila (\"Acciones de Ana\") cuando la tabla tenga más de una.")</li>
         <li>@L.T("Both can be combined. Do not put links or buttons inside regular cells of a clickable row: use the actions column for them.", "Ambos se pueden combinar. No pongas enlaces ni botones en las celdas normales de una fila clicable: usa la columna de acciones.")</li>
     </ul>
 
     <h3 class="docs-h3">@L.T("Totals rows and alignment", "Filas de totales y alineación")</h3>
     <p>
         @F.Pick(L.T("TableFooter renders a <tfoot> row in bold over a muted background. Write one <td> per column; the table adds the empty cell under the actions column. Compute totals from the filtered rows, not only the visible page, when the total is about the whole result.", "TableFooter renderiza una fila <tfoot> en negrita sobre un fondo suave. Escribe una <td> por columna; la tabla agrega la celda vacía bajo la columna de acciones. Calcula los totales con las filas filtradas, no solo con la página visible, cuando el total se refiere a todo el resultado."), L.T("tableFooter renders a <tfoot> row in bold over a muted background. Write one <td> per column; the table adds the empty cell under the actions column. Compute totals from the filtered rows, not only the visible page, when the total is about the whole result.", "tableFooter renderiza una fila <tfoot> en negrita sobre un fondo suave. Escribe una <td> por columna; la tabla agrega la celda vacía bajo la columna de acciones. Calcula los totales con las filas filtradas, no solo con la página visible, cuando el total se refiere a todo el resultado."))
-        @L.T("Add trazos-cell-numeric to amounts (right-aligned, tabular figures, no wrapping), trazos-cell-end to right-align anything else and trazos-cell-center to center badges or icons. Use the same class on the header, body and footer cells of a column.", "Agrega trazos-cell-numeric a los montos (alineados a la derecha, cifras tabulares, sin salto de línea), trazos-cell-end para alinear a la derecha cualquier otra cosa y trazos-cell-center para centrar insignias o íconos. Usa la misma clase en las celdas de encabezado, cuerpo y pie de una columna.")
+        @L.T("For an amount, mark the column as numeric: SortHeader with Numeric and TableCell with Numeric right-align the header and the cells and use tabular figures, so the column lines up. Use Align for anything else that needs to be centered or right-aligned.", "Para un monto, marca la columna como numérica: SortHeader con Numeric y TableCell con Numeric alinean a la derecha el encabezado y las celdas y usan cifras tabulares, para que la columna quede alineada. Usa Align para cualquier otra cosa que necesite ir al centro o a la derecha.")
     </p>
 
     <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
@@ -164,6 +191,7 @@
         <li>@L.T("Clickable rows join the tab order and show a focus bar on the left. Buttons in the actions column keep their own keyboard behavior.", "Las filas clicables entran en el orden de tabulación y muestran una barra de foco a la izquierda. Los botones de la columna de acciones conservan su propio comportamiento de teclado.")</li>
         <li>@L.T("Give every table an accessible name, especially when a page has more than one, and make action button text specific (\"Edit Ana\") or add an aria-label.", "Dale a cada tabla un nombre accesible, sobre todo si la página tiene más de una, y haz específico el texto de los botones de acción (\"Editar Ana\") o agrega un aria-label.")</li>
         <li>@L.T("Wide tables scroll horizontally inside their frame instead of breaking the page.", "Las tablas anchas se desplazan en horizontal dentro de su marco en lugar de romper la página.")</li>
+        <li>@L.T("With StickyLastColumn the actions column stays in sight while the table scrolls, so the buttons are always reachable.", "Con StickyLastColumn la columna de acciones sigue a la vista mientras la tabla se desplaza, así los botones siempre están al alcance.")</li>
     </ul>
 
     <h3 class="docs-h3">@L.T("Common pitfalls", "Errores comunes")</h3>
@@ -177,6 +205,7 @@
 
     <ApiTable Params="Params" ReactParams="ReactParams" />
     <ApiTable Title="SortHeader" Params="SortHeaderParams" ReactParams="ReactSortHeaderParams" />
+    <ApiTable Title="TableCell" Params="TableCellParams" ReactParams="ReactTableCellParams" />
 </DocPage>
 
 @code {
@@ -195,6 +224,16 @@
     private int _pageSize = 3;
     private string? _filter;
     private string? _opened;
+
+    /// <summary>The actions of a row, in the menu of the row.</summary>
+    private IReadOnlyList<DropdownMenuItem> PayslipActions(Payslip slip) =>
+    [
+        new() { Id = "view", Text = L.T("View detail", "Ver detalle") },
+        new() { Id = "duplicate", Text = L.T("Duplicate", "Duplicar") },
+        new() { IsSeparator = true },
+        new() { Id = "delete", Text = L.T("Delete", "Eliminar"), Danger = true },
+        new() { Id = "renew", Text = L.T("Renew", "Renovar"), Disabled = true },
+    ];
 
     private string? Filter
     {
@@ -234,7 +273,9 @@
                 <td class="trazos-cell-numeric">@slip.Net.ToString("N0")</td>
             </RowTemplate>
             <RowActions Context="slip">
-                <Button Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => Open(slip)">View</Button>
+                <RowActions Items="@PayslipActions(slip)"
+                            Label="@L.T($"Actions of {slip.Name}", $"Acciones de {slip.Name}")"
+                            OnSelect="@(item => _opened = item.Text)" />
             </RowActions>
             <TableFooter>
                 <td>Total</td>
@@ -250,6 +291,17 @@
             private TableSort? _sort = new("name");
             private int _page = 1;
             private int _pageSize = 10;
+
+            // The secondary actions of a row live in one menu, so the row shows one
+            // button instead of three to six of them.
+            private IReadOnlyList<DropdownMenuItem> PayslipActions(Payslip slip) =>
+            [
+                new() { Id = "view", Text = "View detail" },
+                new() { Id = "duplicate", Text = "Duplicate" },
+                new() { IsSeparator = true },
+                new() { Id = "delete", Text = "Delete", Danger = true },
+                new() { Id = "renew", Text = "Renew", Disabled = true },
+            ];
 
             // Sort with _sort.Field / _sort.Descending, then Skip/Take for the page,
             // in memory or in your API query.
@@ -359,6 +411,22 @@
         }
         """;
 
+    private const string StickyCode = """
+        <DataTable TItem="Payslip" Items="_payslips" StickyLastColumn="true">
+            <TableHeader>
+                <SortHeader Field="name">Employee</SortHeader>
+                <SortHeader Field="net" Numeric="true">Net pay</SortHeader>
+            </TableHeader>
+            <RowTemplate Context="slip">
+                <td>@slip.Name</td>
+                <TableCell Numeric="true">@slip.Net.ToString("N0")</TableCell>
+            </RowTemplate>
+            <RowActions Context="slip">
+                <RowActions Items="_actions" Label="Actions" OnSelect="OnSelect" />
+            </RowActions>
+        </DataTable>
+        """;
+
     private const string QueryCode = """
         // In memory: sort, then take the page.
         IEnumerable<Payslip> rows = (_sort?.Field, _sort?.Descending) switch
@@ -396,6 +464,7 @@
     [
         new("Field", "string", "required", L.T("Name reported in TableSort.Field.", "Nombre informado en TableSort.Field.")),
         new("Align", "TableAlign", "Start", L.T("Start, Center or End; End also flips the icon to the left of the text.", "Start, Center o End; End además pasa el ícono a la izquierda del texto.")),
+        new("Numeric", "bool", "false", L.T("Right-aligns the column and uses tabular figures, for amounts.", "Alinea la columna a la derecha y usa cifras tabulares, para montos.")),
         new("ChildContent", "RenderFragment?", null, L.T("Header text.", "Texto del encabezado.")),
         new("Class", "string?", null, L.T("Extra CSS classes on the <th>.", "Clases CSS adicionales en el <th>.")),
     ];
@@ -404,9 +473,28 @@
     [
         new("field", "string", "required", L.T("Name reported in TableSort.field.", "Nombre informado en TableSort.field.")),
         new("align", "'start' | 'center' | 'end'", "'start'", L.T("Column alignment; 'end' also flips the icon to the left of the text.", "Alineación de la columna; 'end' además pasa el ícono a la izquierda del texto.")),
+        new("numeric", "boolean", "false", L.T("Right-aligns the column and uses tabular figures, for amounts.", "Alinea la columna a la derecha y usa cifras tabulares, para montos.")),
         new("children", "ReactNode", null, L.T("Header text.", "Texto del encabezado.")),
         new("className", "string", null, L.T("Extra CSS classes on the <th>.", "Clases CSS adicionales en el <th>.")),
         new("...rest", "ComponentPropsWithRef<'th'>", null, L.T("Any other attribute of the <th>.", "Cualquier otro atributo del <th>.")),
+    ];
+
+    private IReadOnlyList<ApiParam> TableCellParams =>
+    [
+        new("Align", "TableAlign", "Start", L.T("Alignment of the cell.", "Alineación de la celda.")),
+        new("Numeric", "bool", "false", L.T("Right-aligns the cell and uses tabular figures, for amounts.", "Alinea la celda a la derecha y usa cifras tabulares, para montos.")),
+        new("ChildContent", "RenderFragment?", null, L.T("Content of the cell.", "Contenido de la celda.")),
+        new("Class", "string?", null, L.T("Extra CSS classes on the cell.", "Clases CSS adicionales en la celda.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes of the cell.", "Atributos HTML adicionales de la celda.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactTableCellParams =>
+    [
+        new("align", "'start' | 'center' | 'end'", "'start'", L.T("Alignment of the cell.", "Alineación de la celda.")),
+        new("numeric", "boolean", "false", L.T("Right-aligns the cell and uses tabular figures, for amounts.", "Alinea la celda a la derecha y usa cifras tabulares, para montos.")),
+        new("children", "ReactNode", null, L.T("Content of the cell.", "Contenido de la celda.")),
+        new("className", "string", null, L.T("Extra CSS classes on the cell.", "Clases CSS adicionales en la celda.")),
+        new("...rest", "ComponentPropsWithRef<'td'>", null, L.T("Any other attribute of the cell, including ref.", "Cualquier otro atributo de la celda, incluido ref.")),
     ];
 
     private List<Person> Seed =>
@@ -476,9 +564,11 @@
         new("TableFooter", "RenderFragment?", null, L.T("Footer cells, such as totals. The <tr> is provided.", "Celdas del pie, como totales. El <tr> ya se incluye.")),
         new("RowActions", "RenderFragment<TItem>?", null, L.T("Buttons in a last column. Their clicks do not raise OnRowClick.", "Botones en una última columna. Sus clics no disparan OnRowClick.")),
         new("ActionsLabel", "string", "\"Actions\"", L.T("Screen-reader name of the actions column.", "Nombre para lectores de pantalla de la columna de acciones.")),
+        new("StickyLastColumn", "bool", "false", L.T("Keeps the last column (the row actions) visible while the table scrolls sideways.", "Mantiene visible la última columna (las acciones de la fila) mientras la tabla se desplaza en horizontal.")),
         new("Pagination", "RenderFragment?", null, L.T("Content below the table, normally a Pagination.", "Contenido debajo de la tabla, normalmente un Pagination.")),
         new("AriaLabel", "string?", null, L.T("Accessible name of the table.", "Nombre accesible de la tabla.")),
-        new("SortHeader", "Field, Align", null, L.T("Sortable <th> with aria-sort. Align: Start, Center or End.", "<th> ordenable con aria-sort. Align: Start, Center o End.")),
+        new("SortHeader", "Field, Align, Numeric", null, L.T("Sortable <th> with aria-sort. Align: Start, Center or End. Numeric right-aligns the column and uses tabular figures.", "<th> ordenable con aria-sort. Align: Start, Center o End. Numeric alinea la columna a la derecha y usa cifras tabulares.")),
+        new("TableCell", "Align, Numeric", null, L.T("Cell of a row with the alignment of its column. Numeric right-aligns it and uses tabular figures.", "Celda de una fila con la alineación de su columna. Numeric la alinea a la derecha y usa cifras tabulares.")),
         new("trazos-cell-numeric / -end / -center", "CSS class", null, L.T("Alignment for th and td. numeric also uses tabular figures.", "Alineación para th y td. numeric además usa cifras tabulares.")),
         new("Class", "string?", null, L.T("Extra CSS classes on the wrapper.", "Clases CSS adicionales en el contenedor.")),
     ];
@@ -501,6 +591,7 @@
         new("tableFooter", "ReactNode", null, L.T("Footer cells (<td>), such as totals. The <tr> is provided.", "Celdas del pie (<td>), como totales. El <tr> ya se incluye.")),
         new("rowActions", "(item: T) => ReactNode", null, L.T("Buttons in a last column. Their clicks and keys do not call onRowClick.", "Botones en una última columna. Sus clics y teclas no llaman a onRowClick.")),
         new("actionsLabel", "string", "'Actions'", L.T("Screen-reader name of the actions column.", "Nombre para lectores de pantalla de la columna de acciones.")),
+        new("stickyLastColumn", "boolean", "false", L.T("Keeps the last column (the row actions) visible while the table scrolls sideways.", "Mantiene visible la última columna (las acciones de la fila) mientras la tabla se desplaza en horizontal.")),
         new("pagination", "ReactNode", null, L.T("Content below the table, normally a Pagination.", "Contenido debajo de la tabla, normalmente un Pagination.")),
         new("ariaLabel", "string", null, L.T("Accessible name of the <table>.", "Nombre accesible de la <table>.")),
         new("trazos-cell-numeric / -end / -center", "CSS class", null, L.T("Alignment for th and td. numeric also uses tabular figures.", "Alineación para th y td. numeric además usa cifras tabulares.")),

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ComponentPropsWithRef, Key, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import { Skeleton } from '../Skeleton';
 import { VisuallyHidden } from '../VisuallyHidden';
 import { DataTableSortContext } from './sortContext';
@@ -17,6 +18,11 @@ export interface DataTableProps<T> extends ComponentPropsWithRef<'div'> {
   rowActions?: (item: T) => ReactNode;
   /** Screen-reader name of the row actions column. */
   actionsLabel?: string;
+  /**
+   * Keeps the last column (the row actions) visible while the table scrolls
+   * sideways. Off by default.
+   */
+  stickyLastColumn?: boolean;
   /** Footer cells (`<td>` elements), such as a totals row, rendered inside the `<tfoot>` row. */
   tableFooter?: ReactNode;
   /** Content above the table, such as a search box or filters. */
@@ -57,7 +63,8 @@ export function DataTable<T>({
   tableHeader,
   rowTemplate,
   rowActions,
-  actionsLabel = 'Actions',
+  actionsLabel,
+  stickyLastColumn = false,
   tableFooter,
   toolbar,
   pagination,
@@ -66,7 +73,7 @@ export function DataTable<T>({
   onSortChange,
   ariaLabel,
   emptyContent,
-  emptyMessage = 'No hay registros disponibles.',
+  emptyMessage,
   loading = false,
   loadingRows = 3,
   onRowClick,
@@ -75,6 +82,7 @@ export function DataTable<T>({
   className,
   ...rest
 }: DataTableProps<T>) {
+  const { localization } = useTrazosLocalization();
   const interactive = onRowClick !== undefined;
   const hasActions = rowActions !== undefined;
   const [innerSort, setInnerSort] = useState<TableSort | null>(defaultSort);
@@ -116,7 +124,9 @@ export function DataTable<T>({
     body = (
       <tr>
         <td colSpan={100} className="trazos-table-empty">
-          {emptyContent ?? <p className="trazos-table-empty-text">{emptyMessage}</p>}
+          {emptyContent ?? (
+            <p className="trazos-table-empty-text">{emptyMessage ?? localization.tableEmptyMessage}</p>
+          )}
         </td>
       </tr>
     );
@@ -144,7 +154,7 @@ export function DataTable<T>({
       >
         {rowTemplate(item)}
         {hasActions && (
-          <td className="trazos-table-actions">
+          <td className={cx('trazos-table-actions', stickyLastColumn && 'trazos-table-sticky-last')}>
             <div className="trazos-table-actions-inner">{rowActions(item)}</div>
           </td>
         )}
@@ -163,8 +173,11 @@ export function DataTable<T>({
                 <tr>
                   {tableHeader}
                   {hasActions && (
-                    <th className="trazos-table-actions-head" scope="col">
-                      <VisuallyHidden>{actionsLabel}</VisuallyHidden>
+                    <th
+                      className={cx('trazos-table-actions-head', stickyLastColumn && 'trazos-table-sticky-last')}
+                      scope="col"
+                    >
+                      <VisuallyHidden>{actionsLabel ?? localization.tableActionsLabel}</VisuallyHidden>
                     </th>
                   )}
                 </tr>

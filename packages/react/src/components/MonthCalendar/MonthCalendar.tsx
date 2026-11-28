@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import './MonthCalendar.css';
 
 /** Mirrors `Trazos.UI.Components.CalendarItemTone`. */
@@ -196,14 +197,15 @@ export function MonthCalendar<T>({
   toolbarContent,
   monthNames = defaultMonthNames,
   dayNames = defaultDayNames,
-  todayText = 'Hoy',
-  previousMonthText = 'Mes anterior',
-  nextMonthText = 'Mes siguiente',
-  moreTextFormat = '+{0} más',
+  todayText,
+  previousMonthText,
+  nextMonthText,
+  moreTextFormat,
   today: todayProp,
   className,
   ...rest
 }: MonthCalendarProps<T>) {
+  const { localization } = useTrazosLocalization();
   const today = startOfDay(todayProp ?? new Date());
 
   const [internalMonth, setInternalMonth] = useState(() => firstOfMonth(defaultMonth ?? today));
@@ -271,15 +273,15 @@ export function MonthCalendar<T>({
             onClick={goToToday}
             disabled={isCurrentMonthAndTodaySelected}
           >
-            {todayText}
+            {todayText ?? localization.calendarTodayText}
           </button>
           <div className="trazos-calendar-arrows">
             <button
               type="button"
               className="trazos-calendar-arrow"
               onClick={() => { changeMonth(addMonths(visibleMonth, -1)); }}
-              aria-label={previousMonthText}
-              title={previousMonthText}
+              aria-label={previousMonthText ?? localization.calendarPreviousMonthText}
+              title={previousMonthText ?? localization.calendarPreviousMonthText}
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
@@ -289,8 +291,8 @@ export function MonthCalendar<T>({
               type="button"
               className="trazos-calendar-arrow"
               onClick={() => { changeMonth(addMonths(visibleMonth, 1)); }}
-              aria-label={nextMonthText}
-              title={nextMonthText}
+              aria-label={nextMonthText ?? localization.calendarNextMonthText}
+              title={nextMonthText ?? localization.calendarNextMonthText}
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
@@ -370,7 +372,7 @@ export function MonthCalendar<T>({
                       {dayItems.length > maxItemsPerDay && (
                         <li>
                           <button type="button" className="trazos-calendar-more" onClick={() => { selectDay(day); }}>
-                            {moreTextFormat.replace('{0}', String(dayItems.length - maxItemsPerDay))}
+                            {(moreTextFormat ?? localization.calendarMoreTextFormat).replace('{0}', String(dayItems.length - maxItemsPerDay))}
                           </button>
                         </li>
                       )}

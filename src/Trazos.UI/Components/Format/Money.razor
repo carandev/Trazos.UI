@@ -1,0 +1,67 @@
+@namespace Trazos.UI.Components
+@using System.Globalization
+
+<data class="trazos-money @(Value < 0 ? "is-negative" : "") @Class" value="@RawValue" @attributes="AdditionalAttributes">@Text</data>
+
+@code {
+    [Inject]
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private TrazosLocalization _localization = TrazosLocalization.Default();
+    private bool _localizationResolved;
+
+    /// <summary>The amount to show.</summary>
+    [Parameter]
+    public decimal Value { get; set; }
+
+    /// <summary>
+    /// ISO 4217 code of the currency, such as <c>COP</c>. Defaults to the currency
+    /// of the localization and then to the one of the culture.
+    /// </summary>
+    [Parameter]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Culture that writes the number. Defaults to the culture of the
+    /// localization and then to the current culture.
+    /// </summary>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
+
+    /// <summary>Fixed number of decimals. Defaults to the digits of the currency.</summary>
+    [Parameter]
+    public int? Decimals { get; set; }
+
+    /// <summary>Extra CSS classes.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>Extra HTML attributes of the element.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <summary>
+    /// Loads the default texts and the culture from the registered
+    /// <see cref="TrazosLocalization"/> before the first parameters are applied,
+    /// so an explicit parameter always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_localizationResolved)
+        {
+            _localizationResolved = true;
+            _localization = TrazosLocalization.Resolve(TrazosServices);
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    private CultureInfo FormatCulture => Culture ?? _localization.Culture ?? CultureInfo.CurrentCulture;
+
+    private string EffectiveCurrency => Currency ?? _localization.Currency ?? TrazosFormat.CurrencyOf(FormatCulture);
+
+    private string Text => TrazosFormat.Money(Value, EffectiveCurrency, FormatCulture, Decimals);
+
+    /// <summary>The amount without the format of the culture, for the machines that read it.</summary>
+    private string RawValue => Value.ToString(CultureInfo.InvariantCulture);
+}

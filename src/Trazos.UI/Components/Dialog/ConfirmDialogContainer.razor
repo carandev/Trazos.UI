@@ -15,7 +15,7 @@
             <p class="trazos-confirm-message">@_currentOptions.Message</p>
         </ChildContent>
         <Footer>
-            <Button Variant="ButtonVariant.Outline" OnClick="Cancel">
+            <Button Variant="ButtonVariant.Ghost" OnClick="Cancel">
                 @_currentOptions.CancelText
             </Button>
             <Button Variant="@_currentOptions.ConfirmVariant" OnClick="Confirm">
@@ -42,7 +42,7 @@
             </div>
         </ChildContent>
         <Footer>
-            <Button Variant="ButtonVariant.Outline" Class="trazos-prompt-cancel" OnClick="CancelPrompt">
+            <Button Variant="ButtonVariant.Ghost" Class="trazos-prompt-cancel" OnClick="CancelPrompt">
                 @_prompt.CancelText
             </Button>
             <Button Variant="@_prompt.ConfirmVariant" Class="trazos-prompt-confirm" OnClick="ConfirmPrompt">

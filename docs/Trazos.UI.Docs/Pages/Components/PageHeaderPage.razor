@@ -26,6 +26,16 @@
                     Level="2" BackHref="components/page-header" BackLabel="@L.T("Employees", "Empleados")" />
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("Back button", "Botón para volver")"
+               Description="@F.Pick(L.T("For pages that go back in the browser history. Without a BackHref the header draws the back control as a button in the same spot, so the app never renders its own back button somewhere else.", "Para páginas que vuelven en el historial del navegador. Sin BackHref el encabezado dibuja el control de volver como un botón en el mismo lugar, así la app nunca renderiza su propio botón de volver en otro lado."), L.T("For pages that go back in the browser history. Without a backHref the header draws the back control as a button in the same spot, so the app never renders its own back button somewhere else.", "Para páginas que vuelven en el historial del navegador. Sin backHref el encabezado dibuja el control de volver como un botón en el mismo lugar, así la app nunca renderiza su propio botón de volver en otro lado."))"
+               Code="@BackButtonCode" React="page-header/back-button">
+        <PageHeader Title="@L.T("Payroll run", "Nómina")" Level="2" OnBack="GoBack" />
+        @if (_wentBack)
+        {
+            <p class="docs-demo-output">@L.T("The app would go back here.", "La app volvería aquí.")</p>
+        }
+    </DemoBlock>
+
     <DemoBlock Title="@L.T("With tabs", "Con pestañas")"
                Description="@F.Pick(L.T("ChildContent renders below the header row, the place for page tabs.", "ChildContent se renderiza debajo de la fila del encabezado, el lugar para las pestañas de la página."), L.T("children render below the header row, the place for page tabs.", "children se renderiza debajo de la fila del encabezado, el lugar para las pestañas de la página."))"
                Code="@TabsCode" React="page-header/with-tabs">
@@ -55,7 +65,8 @@
     <ol>
         <li><Tr><En>Give it a <code>@N("Title")</code>. It renders as an <code>h1</code>; change <code>@N("Level")</code> only when the page already has an <code>h1</code>, such as inside a layout with its own title.</En><Es>Dale un <code>@N("Title")</code>. Se renderiza como <code>h1</code>; cambia <code>@N("Level")</code> solo cuando la página ya tiene un <code>h1</code>, por ejemplo dentro de un layout con su propio título.</Es></Tr></li>
         <li><Tr><En>Add a <code>@N("Subtitle")</code> for context (role, period, record count) and badges or dates in <code>@N("Meta")</code>.</En><Es>Agrega un <code>@N("Subtitle")</code> para dar contexto (cargo, periodo, número de registros) e insignias o fechas en <code>@N("Meta")</code>.</Es></Tr></li>
-        <li><Tr><En>Show where the page lives: pass <code>@N("Breadcrumbs")</code> for deep hierarchies, or <code>@N("BackHref")</code> and <code>@N("BackLabel")</code> when there is a single parent. If both are set, the breadcrumbs win.</En><Es>Muestra dónde está la página: pasa <code>@N("Breadcrumbs")</code> para jerarquías profundas, o <code>@N("BackHref")</code> y <code>@N("BackLabel")</code> cuando hay un solo padre. Si se usan ambos, ganan las migas de pan.</Es></Tr></li>
+        <li><Tr><En>Show where the page lives: pass <code>@N("Breadcrumbs")</code> for deep hierarchies, or <code>@N("BackHref")</code> and <code>@N("BackLabel")</code> when there is a single parent. If both are set, the breadcrumbs win. <code>@N("BackLabel")</code> is the text of the back control (the issue called it <code>BackText</code>).</En><Es>Muestra dónde está la página: pasa <code>@N("Breadcrumbs")</code> para jerarquías profundas, o <code>@N("BackHref")</code> y <code>@N("BackLabel")</code> cuando hay un solo padre. Si se usan ambos, ganan las migas de pan. <code>@N("BackLabel")</code> es el texto del control de volver (en el issue se llamaba <code>BackText</code>).</Es></Tr></li>
+        <li><Tr><En>When the page goes back in the history, pass <code>@N("OnBack")</code> instead of a link: without <code>@N("BackHref")</code> the header draws the same back control as a button, in the same spot above the title.</En><Es>Cuando la página vuelve en el historial, pasa <code>@N("OnBack")</code> en vez de un enlace: sin <code>@N("BackHref")</code> el encabezado dibuja el mismo control de volver como botón, en el mismo lugar encima del título.</Es></Tr></li>
         <li><Tr><En>Put the page actions in <code>@N("Actions")</code>, the primary one last. On phones they move below the title and stretch to the full width.</En><Es>Pon las acciones de la página en <code>@N("Actions")</code>, la principal al final. En teléfonos pasan debajo del título y se estiran a todo el ancho.</Es></Tr></li>
         <li><Tr><En>Use <code>@N("ChildContent")</code> for tabs or filters that belong to the whole page.</En><Es>Usa <code>@N("ChildContent")</code> para pestañas o filtros que pertenecen a toda la página.</Es></Tr></li>
     </ol>
@@ -64,6 +75,7 @@
     <ul>
         <li><Tr><En>It renders a <code>header</code> element with a real heading, so screen-reader users can jump to the page title with the heading shortcut.</En><Es>Renderiza un elemento <code>header</code> con un encabezado real, así que quienes usan lector de pantalla pueden saltar al título de la página con el atajo de encabezados.</Es></Tr></li>
         <li><Tr><En>The breadcrumbs are a <code>nav</code> landmark named by <code>@N("BreadcrumbsLabel")</code>; translate it. The back link is a normal link and its arrow icon is hidden from screen readers.</En><Es>Las migas de pan son un landmark <code>nav</code> con el nombre de <code>@N("BreadcrumbsLabel")</code>; tradúcelo. El enlace para volver es un enlace normal y su ícono de flecha está oculto para los lectores de pantalla.</Es></Tr></li>
+        <li><Tr><En>Without a <code>@N("BackHref")</code> the back control is a button, so it is reachable with Tab and announced as a button. The arrow icon is hidden from screen readers in both cases.</En><Es>Sin <code>@N("BackHref")</code> el control de volver es un botón, así que se alcanza con Tab y se anuncia como botón. El ícono de flecha está oculto para los lectores de pantalla en ambos casos.</Es></Tr></li>
         <li>@L.T("The Tab order follows the visual order: breadcrumbs or back link, then the actions.", "El orden de Tab sigue el orden visual: migas de pan o enlace para volver y luego las acciones.")</li>
     </ul>
 
@@ -79,6 +91,10 @@
 
 @code {
     private string N(string name) => !F.IsReact ? name : name == "ChildContent" ? "children" : char.ToLowerInvariant(name[0]) + name[1..];
+
+    private bool _wentBack;
+
+    private void GoBack() => _wentBack = true;
 
     private IReadOnlyList<BreadcrumbItem> _trail => [
         new(L.T("Home", "Inicio"), ""),
@@ -113,6 +129,14 @@
                     BackHref="/employees" BackLabel="Employees" />
         """;
 
+    private const string BackButtonCode = """
+        <PageHeader Title="Payroll run" OnBack="GoBack" />
+
+        @code {
+            private void GoBack() => Navigation.NavigateTo("/employees");
+        }
+        """;
+
     private const string TabsCode = """
         <PageHeader Title="Payroll · November 2026">
             <Actions>
@@ -135,7 +159,8 @@
         new("Breadcrumbs", "IReadOnlyList<BreadcrumbItem>?", null, L.T("Trail above the title. Takes precedence over BackHref.", "Ruta encima del título. Tiene prioridad sobre BackHref.")),
         new("BreadcrumbsLabel", "string", "\"Breadcrumb\"", L.T("Accessible name of the breadcrumb navigation.", "Nombre accesible de la navegación de migas.")),
         new("BackHref", "string?", null, L.T("Target of a back link above the title.", "Destino de un enlace para volver encima del título.")),
-        new("BackLabel", "string", "\"Back\"", L.T("Text of the back link.", "Texto del enlace para volver.")),
+        new("BackLabel", "string", "\"Back\"", L.T("Text of the back link or button.", "Texto del enlace o del botón para volver.")),
+        new("OnBack", "EventCallback", null, L.T("Called when the back button is pressed. Without a BackHref the header draws the back control as a button in the same spot.", "Se dispara cuando se pulsa el botón de volver. Sin BackHref el encabezado dibuja el control de volver como botón en el mismo lugar.")),
         new("Meta", "RenderFragment?", null, L.T("Badges, dates or other details under the subtitle.", "Insignias, fechas u otros detalles debajo del subtítulo.")),
         new("Actions", "RenderFragment?", null, L.T("Buttons aligned to the right. Full width on phones.", "Botones alineados a la derecha. Ancho completo en teléfonos.")),
         new("ChildContent", "RenderFragment?", null, L.T("Content below the header row, such as Tabs.", "Contenido debajo de la fila del encabezado, como Tabs.")),
@@ -151,7 +176,8 @@
         new("breadcrumbs", "readonly BreadcrumbItem[]", null, L.T("Trail above the title, { text, href? }. Takes precedence over backHref.", "Ruta encima del título, { text, href? }. Tiene prioridad sobre backHref.")),
         new("breadcrumbsLabel", "string", "'Breadcrumb'", L.T("Accessible name of the breadcrumb navigation.", "Nombre accesible de la navegación de migas.")),
         new("backHref", "string", null, L.T("Target of a back link above the title.", "Destino de un enlace para volver encima del título.")),
-        new("backLabel", "string", "'Back'", L.T("Text of the back link.", "Texto del enlace para volver.")),
+        new("backLabel", "string", "'Back'", L.T("Text of the back link or button.", "Texto del enlace o del botón para volver.")),
+        new("onBack", "() => void", null, L.T("Called when the back button is pressed. Without a backHref the header draws the back control as a button in the same spot.", "Se dispara cuando se pulsa el botón de volver. Sin backHref el encabezado dibuja el control de volver como botón en el mismo lugar.")),
         new("meta", "ReactNode", null, L.T("Badges, dates or other details under the subtitle.", "Insignias, fechas u otros detalles debajo del subtítulo.")),
         new("actions", "ReactNode", null, L.T("Buttons aligned to the right. Full width on phones.", "Botones alineados a la derecha. Ancho completo en teléfonos.")),
         new("children", "ReactNode", null, L.T("Content below the header row, such as Tabs.", "Contenido debajo de la fila del encabezado, como Tabs.")),

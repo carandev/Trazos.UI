@@ -1,6 +1,9 @@
 // Foundation first so component styles follow the tokens and utilities in the bundled CSS.
 import './styles/foundation.css';
 
+// Localization
+export * from './localization';
+
 // Primitives
 export * from './components/Badge';
 export * from './components/Button';
@@ -21,6 +24,7 @@ export * from './components/RadioCardGroup';
 export * from './components/Autocomplete';
 export * from './components/NumberInput';
 export * from './components/DateInput';
+export * from './components/DateRangeInput';
 export * from './components/SearchInput';
 export * from './components/PhoneInput';
 export * from './components/FileInput';
@@ -31,6 +35,10 @@ export * from './components/Form';
 
 // Data and navigation
 export * from './components/DataTable';
+export * from './components/Format';
+export * from './components/WorkflowStatus';
+export * from './components/DropdownMenu';
+export * from './components/ContextSwitcher';
 export * from './components/Tabs';
 export * from './components/MonthCalendar';
 export * from './components/Pagination';

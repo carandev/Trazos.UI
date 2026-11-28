@@ -1,0 +1,263 @@
+@page "/localization"
+
+<DocPage Title="@L.T("Localization", "Localización")" Category="@L.T("Getting started", "Primeros pasos")"
+         Lead="@L.T("One language for the whole app. Every default text of the library (the pagination summary, the empty table, the close buttons) comes from one place, so an app in Spanish never shows the English summary.", "Un solo idioma para toda la app. Todos los textos por defecto de la librería (el resumen de la paginación, la tabla vacía, los botones de cerrar) salen de un mismo lugar, así que una app en español nunca muestra el resumen en inglés.")">
+
+    <h2 class="docs-h2">@L.T("Register the texts once", "Registra los textos una sola vez")</h2>
+    @if (F.IsReact)
+    {
+        <p>
+            <Tr>
+                <En>Wrap the app in <code>TrazosLocalizationProvider</code>. Every component below it reads its default texts from the provider.
+                    Without a provider each component keeps the text it shipped with, so an app that configures nothing sees no change.</En>
+                <Es>Envuelve la app en <code>TrazosLocalizationProvider</code>. Cada componente que está debajo lee sus textos por defecto del proveedor.
+                    Sin proveedor, cada componente conserva el texto con el que salió, así que una app que no configura nada no cambia.</Es>
+            </Tr>
+        </p>
+        <CodeBlock Language="tsx" Code="@ReactSetupCode" />
+        <p>
+            <Tr>
+                <En>The provider takes the texts key by key: what it receives replaces the default, and the rest stays as it was.
+                    The <code>locale</code> is the culture of the app, as a BCP 47 tag such as <code>es-CO</code>.</En>
+                <Es>El proveedor recibe los textos clave por clave: lo que recibe reemplaza el valor por defecto y lo demás se queda como estaba.
+                    El <code>locale</code> es la cultura de la app, con una etiqueta BCP 47 como <code>es-CO</code>.</Es>
+            </Tr>
+        </p>
+    }
+    else
+    {
+        <p>
+            <Tr>
+                <En>Give a <code>TrazosLocalization</code> to <code>AddTrazosUI</code>. Every component resolves it from the container, and the components
+                    also work without <code>AddTrazosUI</code>: they then keep the texts they shipped with, so an app that configures nothing sees no change.</En>
+                <Es>Entrégale un <code>TrazosLocalization</code> a <code>AddTrazosUI</code>. Cada componente lo resuelve del contenedor, y los componentes
+                    también funcionan sin <code>AddTrazosUI</code>: entonces conservan los textos con los que salieron, así que una app que no configura nada no cambia.</Es>
+            </Tr>
+        </p>
+        <CodeBlock Language="csharp" Code="@BlazorSetupCode" />
+        <p>
+            <Tr>
+                <En>The <code>Culture</code> property is the culture of the app, as a <code>CultureInfo</code> such as <code>es-CO</code>.</En>
+                <Es>La propiedad <code>Culture</code> es la cultura de la app, como un <code>CultureInfo</code> como <code>es-CO</code>.</Es>
+            </Tr>
+        </p>
+    }
+
+    <h2 class="docs-h2">@L.T("The presets", "Los preajustes")</h2>
+    <p>
+        <Tr>
+            <En>Three complete sets of texts ship with the library, and both stacks share the same keys, so the same wording travels from one to the other.</En>
+            <Es>La librería trae tres juegos completos de textos, y ambas pilas comparten las mismas claves, así que la misma redacción viaja de una a otra.</Es>
+        </Tr>
+    </p>
+    <div class="docs-api-scroll">
+        <table class="docs-api-table">
+            <thead>
+                <tr>
+                    <th>@L.T("Preset", "Preajuste")</th>
+                    <th>@L.T("Blazor", "Blazor")</th>
+                    <th>@L.T("React", "React")</th>
+                    <th>@L.T("What it is", "Qué es")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Presets)
+                {
+                    <tr>
+                        <td><code>@row.Name</code></td>
+                        <td><code>@row.Blazor</code></td>
+                        <td><code>@row.React</code></td>
+                        <td>@row.Use</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <DemoBlock Title="@L.T("The same component in both presets", "El mismo componente en los dos preajustes")"
+               Description="@L.T("Pagination with the texts of the Spanish and the English presets. In an app the preset is registered once and every component reads it.", "Paginación con los textos de los preajustes en español e inglés. En una app el preajuste se registra una vez y todos los componentes lo leen.")"
+               Code="@DemoCode" React="localization/presets">
+        <div class="docs-stack">
+            <div class="docs-row">
+                <Button Variant="@(_spanish ? ButtonVariant.Primary : ButtonVariant.Outline)" OnClick="() => _spanish = true">@L.T("Spanish preset", "Preajuste en español")</Button>
+                <Button Variant="@(_spanish ? ButtonVariant.Outline : ButtonVariant.Primary)" OnClick="() => _spanish = false">@L.T("English preset", "Preajuste en inglés")</Button>
+            </div>
+            @{ var texts = _spanish ? _es : _en; }
+            <Pagination @bind-Page="_page" PageSize="6" TotalCount="20"
+                        Label="@texts.PaginationLabel" PreviousLabel="@texts.PaginationPreviousLabel" NextLabel="@texts.PaginationNextLabel"
+                        PageLabelFormat="@texts.PaginationPageLabelFormat" SummaryFormat="@texts.PaginationSummaryFormat" />
+        </div>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("Which text wins", "Qué texto gana")</h2>
+    <p>
+        <Tr>
+            <En>Three places can hold a text, and they are read in this order:</En>
+            <Es>Tres lugares pueden guardar un texto, y se leen en este orden:</Es>
+        </Tr>
+    </p>
+    <ol>
+        <li>
+            <Tr>
+                <En>The text given straight to the component: the <code>SummaryFormat</code> parameter, the <code>summaryFormat</code> prop.
+                    It always wins, so a single component can speak a different language from the rest of the app.</En>
+                <Es>El texto dado directamente al componente: el parámetro <code>SummaryFormat</code>, la prop <code>summaryFormat</code>.
+                    Siempre gana, así que un solo componente puede hablar un idioma distinto al del resto de la app.</Es>
+            </Tr>
+        </li>
+        <li>
+            <Tr>
+                <En>The provider (React) or the registered localization (Blazor).</En>
+                <Es>El proveedor (React) o la localización registrada (Blazor).</Es>
+            </Tr>
+        </li>
+        <li>
+            <Tr>
+                <En>The default of the library, the text the component shipped with.</En>
+                <Es>El valor por defecto de la librería, el texto con el que salió el componente.</Es>
+            </Tr>
+        </li>
+    </ol>
+
+    <h2 class="docs-h2">@L.T("Change one text", "Cambia un texto")</h2>
+    @if (F.IsReact)
+    {
+        <p>
+            <Tr>
+                <En>Spread a preset and change what you need. The keys you do not touch keep the values of the preset.</En>
+                <Es>Extiende un preajuste y cambia lo que necesites. Las claves que no toques conservan los valores del preajuste.</Es>
+            </Tr>
+        </p>
+        <CodeBlock Language="tsx" Code="@ReactOverrideCode" />
+    }
+    else
+    {
+        <p>
+            <Tr>
+                <En>Create a <code>TrazosLocalization</code> and set the properties you need. The ones you leave alone keep the shipped text.</En>
+                <Es>Crea un <code>TrazosLocalization</code> y pon las propiedades que necesites. Las que dejes sin tocar conservan el texto original.</Es>
+            </Tr>
+        </p>
+        <CodeBlock Language="csharp" Code="@BlazorOverrideCode" />
+    }
+
+    <h2 class="docs-h2">@L.T("Dates and numbers", "Fechas y números")</h2>
+    <p>
+        <Tr>
+            <En>The culture travels with the texts: <code>Culture</code> in Blazor and <code>locale</code> in React are the culture of the app,
+                and they are the ones that will drive the dates and the numbers of the culture-aware fields (<code>DateInput</code> and <code>NumberInput</code>),
+                so those fields show and parse what the people of that culture write. Without a culture they keep their current behavior: the native date picker of the browser
+                and the parsing of the browser's own locale.</En>
+                <Es>La cultura viaja con los textos: <code>Culture</code> en Blazor y <code>locale</code> en React son la cultura de la app,
+                y son las que dirigirán las fechas y los números de los campos que dependen de la cultura (<code>DateInput</code> y <code>NumberInput</code>),
+                así que esos campos mostrarán y leerán lo que escribe la gente de esa cultura. Sin cultura conservan su comportamiento actual: el selector de fechas nativo del navegador
+                y la lectura con la configuración regional del propio navegador.</Es>
+            </Tr>
+    </p>
+
+    <h2 class="docs-h2">@L.T("The dialogs keep their own texts", "Los diálogos conservan sus textos")</h2>
+    <p>
+        <Tr>
+            <En>The confirm and prompt dialogs are the one place that is not localized: their titles and buttons are compile-time defaults of the dialog options
+                (<code>Confirmar</code>, <code>Cancelar</code>, <code>Confirm action</code>, <code>Reason</code>), and changing them would break the public signature of the service.
+                Pass the text in the call when you need another wording.</En>
+                <Es>Los diálogos de confirmación y de pregunta son el único lugar que no se localiza: sus títulos y botones son valores por defecto de las opciones
+                del diálogo fijados en compilación (<code>Confirmar</code>, <code>Cancelar</code>, <code>Confirm action</code>, <code>Reason</code>), y cambiarlos rompería la firma pública del servicio.
+                Pasa el texto en la llamada cuando necesites otra redacción.</Es>
+        </Tr>
+    </p>
+    <CodeBlock Language="@DialogLanguage" Code="@DialogCode" />
+
+    <div class="docs-note">
+        <Tr>
+            <En>The full list of keys lives in the <code>TrazosLocalization</code> class (Blazor) and in the <code>TrazosLocalization</code> type (React).
+                Both stacks use the same keys, so a wording travels from one to the other without renaming anything.</En>
+            <Es>La lista completa de claves vive en la clase <code>TrazosLocalization</code> (Blazor) y en el tipo <code>TrazosLocalization</code> (React).
+                Ambas pilas usan las mismas claves, así que una redacción viaja de una a otra sin renombrar nada.</Es>
+        </Tr>
+    </div>
+</DocPage>
+
+@code {
+    // The docs site registers no global preset, so the demo passes the preset's texts explicitly.
+    private static readonly TrazosLocalization _es = TrazosLocalization.Spanish();
+    private static readonly TrazosLocalization _en = TrazosLocalization.English();
+    private bool _spanish = true;
+    private int _page = 1;
+
+    private const string DemoCode = """
+        // Program.cs: one registration for the whole app
+        builder.Services.AddTrazosUI(o => o.Localization = TrazosLocalization.Spanish());
+
+        // Any page: no text parameters needed
+        <Pagination @bind-Page="page" PageSize="6" TotalCount="20" />
+        """;
+
+    private sealed record PresetRow(string Name, string Blazor, string React, string Use);
+
+    private IReadOnlyList<PresetRow> Presets =>
+    [
+        new("Default", "TrazosLocalization.Default()", "localizationDefault",
+            L.T("The texts the library shipped with. Used when the app configures nothing.", "Los textos con los que salió la librería. Se usa cuando la app no configura nada.")),
+        new("English", "TrazosLocalization.English()", "localizationEn",
+            L.T("Every text in English.", "Todos los textos en inglés.")),
+        new("Spanish", "TrazosLocalization.Spanish()", "localizationEs",
+            L.T("Every text in neutral Spanish.", "Todos los textos en español neutro.")),
+    ];
+
+    private string DialogLanguage => F.IsReact ? "tsx" : "csharp";
+
+    private string DialogCode => F.IsReact ? ReactDialogCode : BlazorDialogCode;
+
+    private const string ReactSetupCode = """
+        import { TrazosLocalizationProvider, localizationEs } from '@carandev/trazos-ui';
+
+        <TrazosLocalizationProvider localization={localizationEs} locale="es-CO">
+          <App />
+        </TrazosLocalizationProvider>
+        """;
+
+    private const string BlazorSetupCode = """
+        using Trazos.UI;
+        using Trazos.UI.Extensions;
+
+        builder.Services.AddTrazosUI(options =>
+        {
+            options.Localization = TrazosLocalization.Spanish();
+            options.Localization.Culture = new CultureInfo("es-CO");
+        });
+        """;
+
+    private const string ReactOverrideCode = """
+        import { TrazosLocalizationProvider, localizationEs } from '@carandev/trazos-ui';
+
+        <TrazosLocalizationProvider
+          localization={{ ...localizationEs, paginationSummaryFormat: '{0}–{1} de {2} ({3} páginas)' }}
+        >
+          <App />
+        </TrazosLocalizationProvider>
+        """;
+
+    private const string BlazorOverrideCode = """
+        options.Localization = new TrazosLocalization
+        {
+            PaginationSummaryFormat = "{0}–{1} de {2} ({3} páginas)",
+        };
+        """;
+
+    private const string ReactDialogCode = """
+        const ok = await confirm('¿Eliminar el proyecto?', {
+          title: 'Eliminar proyecto',
+          confirmText: 'Eliminar',
+          cancelText: 'Cancelar',
+        });
+        """;
+
+    private const string BlazorDialogCode = """
+        var ok = await DialogService.ConfirmAsync(
+            "¿Eliminar el proyecto?",
+            "Eliminar proyecto",
+            "Eliminar",
+            "Cancelar");
+        """;
+}

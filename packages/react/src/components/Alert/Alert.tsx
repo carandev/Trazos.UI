@@ -1,5 +1,6 @@
 import { useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosLocalization } from '../../localization';
 import './Alert.css';
 
 /** Mirrors `Trazos.UI.Components.AlertTone`. */
@@ -39,12 +40,13 @@ export function Alert({
   actions,
   icon,
   dismissible = false,
-  dismissLabel = 'Dismiss',
+  dismissLabel,
   onDismiss,
   className,
   children,
   ...rest
 }: AlertProps) {
+  const { localization } = useTrazosLocalization();
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
 
@@ -70,7 +72,7 @@ export function Alert({
         <button
           type="button"
           className="trazos-alert-dismiss"
-          aria-label={dismissLabel}
+          aria-label={dismissLabel ?? localization.alertDismissLabel}
           onClick={() => {
             setDismissed(true);
             onDismiss?.();
