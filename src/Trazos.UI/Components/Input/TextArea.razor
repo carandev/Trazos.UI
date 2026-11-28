@@ -4,7 +4,7 @@
 <div class="trazos-input-group @FieldStateClass @Class">
     @if (!string.IsNullOrEmpty(Label))
     {
-        <label class="trazos-input-label" for="@Id">
+        <label class="@LabelClass" for="@Id">
             @Label
             @if (Required)
             {

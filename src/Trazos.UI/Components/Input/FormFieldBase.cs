@@ -85,6 +85,15 @@ public abstract class FormFieldBase<TValue> : ComponentBase, IDisposable
     [Parameter]
     public string? Label { get; set; }
 
+    /// <summary>
+    /// Keeps the label as written instead of uppercase, for labels that hold data (a name, an amount).
+    /// </summary>
+    [Parameter]
+    public bool KeepCase { get; set; }
+
+    /// <summary>Classes of the field label.</summary>
+    protected string LabelClass => KeepCase ? "trazos-input-label trazos-input-label-keep-case" : "trazos-input-label";
+
     [Parameter]
     public string? HelperText { get; set; }
 

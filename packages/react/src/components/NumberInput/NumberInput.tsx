@@ -19,6 +19,8 @@ export interface NumberInputProps
     'value' | 'defaultValue' | 'prefix' | 'type' | 'min' | 'max' | 'step' | 'inputMode'
   > {
   label?: string;
+  /** Keeps the label as written instead of uppercase, for labels that hold data (a name, an amount). */
+  keepCase?: boolean;
   /** Controlled value; `null` is an empty field. */
   value?: number | null;
   /** Initial value for uncontrolled use. */
@@ -76,6 +78,7 @@ function round(value: number, places: number): number {
 export function NumberInput({
   id,
   label,
+  keepCase = false,
   value,
   defaultValue = null,
   onValueChange,
@@ -216,6 +219,7 @@ export function NumberInput({
     <FieldShell
       ids={ids}
       label={label}
+      keepCase={keepCase}
       required={required}
       disabled={disabled}
       helperText={helperText}

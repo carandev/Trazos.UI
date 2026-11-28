@@ -28,6 +28,8 @@ export const defaultPhoneCountries: readonly PhoneCountry[] = [
 export interface PhoneInputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'prefix'> {
   label?: string;
+  /** Keeps the label as written instead of uppercase, for labels that hold data (a name, an amount). */
+  keepCase?: boolean;
   /** Controlled value: the dial code, a space and the digits, such as `'+57 3001234567'`. `null` is empty. */
   value?: string | null;
   /** Initial value for uncontrolled use. */
@@ -73,6 +75,7 @@ function split(value: string | null | undefined, fallback: string, currentDial: 
 export function PhoneInput({
   id,
   label,
+  keepCase = false,
   value,
   defaultValue = null,
   onValueChange,
@@ -125,6 +128,7 @@ export function PhoneInput({
     <FieldShell
       ids={ids}
       label={label}
+      keepCase={keepCase}
       required={required}
       disabled={disabled}
       helperText={helperText}

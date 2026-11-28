@@ -39,6 +39,8 @@ export function useFieldIds(
 export interface FieldShellProps {
   ids: FieldIds;
   label?: string | undefined;
+  /** Keeps the label as written instead of uppercase, for labels that hold data (a name, an amount). */
+  keepCase?: boolean;
   required?: boolean | undefined;
   disabled?: boolean | undefined;
   helperText?: string | undefined;
@@ -62,6 +64,7 @@ export interface FieldShellProps {
 export function FieldShell({
   ids,
   label,
+  keepCase = false,
   required = false,
   disabled = false,
   helperText,
@@ -76,7 +79,7 @@ export function FieldShell({
   return (
     <div className={cx('trazos-input-group', className)}>
       {label && (
-        <label className="trazos-input-label" htmlFor={ids.inputId}>
+        <label className={cx('trazos-input-label', keepCase && 'trazos-input-label-keep-case')} htmlFor={ids.inputId}>
           {label}
           {required && (
             <span className="trazos-input-required" aria-hidden="true">

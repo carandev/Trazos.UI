@@ -15,6 +15,8 @@ import './SearchInput.css';
 export interface SearchInputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'prefix'> {
   label?: string;
+  /** Keeps the label as written instead of uppercase, for labels that hold data (a name, an amount). */
+  keepCase?: boolean;
   /** Controlled value. A new value from the parent replaces the text in the box. */
   value?: string;
   /** Initial value for uncontrolled use. */
@@ -40,6 +42,7 @@ export interface SearchInputProps
 export function SearchInput({
   id,
   label,
+  keepCase = false,
   value,
   defaultValue = '',
   onValueChange,
@@ -136,6 +139,7 @@ export function SearchInput({
     <FieldShell
       ids={ids}
       label={label}
+      keepCase={keepCase}
       disabled={disabled}
       helperText={helperText}
       error={error}

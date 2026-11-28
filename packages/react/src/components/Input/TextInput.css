@@ -125,3 +125,9 @@
     font-weight: 600;
     color: var(--trazos-danger);
 }
+
+/* Labels that hold data (a name, an amount) keep the case they were written in. */
+.trazos-input-label-keep-case {
+    text-transform: none;
+    letter-spacing: normal;
+}

@@ -5,6 +5,8 @@ import './TextInput.css';
 export interface TextInputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'prefix'> {
   label?: string;
+  /** Keeps the label as written instead of uppercase, for labels that hold data (a name, an amount). */
+  keepCase?: boolean;
   /** Controlled value. */
   value?: string;
   /** Initial value for uncontrolled use. */
@@ -27,6 +29,7 @@ export interface TextInputProps
 export function TextInput({
   id,
   label,
+  keepCase = false,
   value,
   defaultValue,
   onValueChange,
@@ -56,6 +59,7 @@ export function TextInput({
     <FieldShell
       ids={ids}
       label={label}
+      keepCase={keepCase}
       required={required}
       disabled={disabled}
       helperText={helperText}

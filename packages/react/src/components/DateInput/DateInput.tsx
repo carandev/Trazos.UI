@@ -13,6 +13,8 @@ import { datePlaceholder, formatDate, parseDateWithPattern, shortDateFormatter, 
 export interface DateInputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'prefix'> {
   label?: string;
+  /** Keeps the label as written instead of uppercase, for labels that hold data (a name, an amount). */
+  keepCase?: boolean;
   /** Controlled value as an ISO date string, `'yyyy-MM-dd'`; `null` is an empty field. */
   value?: string | null;
   /** Initial value for uncontrolled use, as `'yyyy-MM-dd'`. */
@@ -71,6 +73,7 @@ function parseDate(text: string, monthOnly: boolean): string | undefined {
 export function DateInput({
   id,
   label,
+  keepCase = false,
   value,
   defaultValue = null,
   onValueChange,
@@ -187,6 +190,7 @@ export function DateInput({
     <FieldShell
       ids={ids}
       label={label}
+      keepCase={keepCase}
       required={required}
       disabled={disabled}
       helperText={helperText}
