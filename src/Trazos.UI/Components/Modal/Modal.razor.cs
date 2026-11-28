@@ -130,7 +130,12 @@ public partial class Modal : IAsyncDisposable
     {
         if (!IsOpen)
         {
-            _focused = false;
+            if (_focused)
+            {
+                _focused = false;
+                await InvokeFocusAsync("releaseFocus");
+            }
+
             return;
         }
 
@@ -140,19 +145,26 @@ public partial class Modal : IAsyncDisposable
         }
 
         _focused = true;
-        await FocusDialogAsync();
+        await InvokeFocusAsync("trapFocus");
     }
 
     /// <summary>
     /// Moves the focus into the dialog with the library's own JS module, the same one the
     /// skip link uses. Without JavaScript (prerendering) the focus stays where it was.
     /// </summary>
-    private async Task FocusDialogAsync()
+    private Task FocusDialogAsync() => InvokeFocusAsync("focusById");
+
+    /// <summary>
+    /// Calls one of the focus helpers of the library's JS module with the dialog id: trapFocus when the
+    /// modal opens (keeps Tab inside it), releaseFocus when it closes (gives the focus back), focusById
+    /// to bring the focus back into an open dialog.
+    /// </summary>
+    private async Task InvokeFocusAsync(string identifier)
     {
         try
         {
             _module ??= await TrazosModule.ImportAsync(JS);
-            await _module.InvokeVoidAsync("focusById", DialogId);
+            await _module.InvokeVoidAsync(identifier, DialogId);
         }
         catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
         {

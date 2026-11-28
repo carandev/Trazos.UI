@@ -68,6 +68,51 @@ export function focusById(id) {
     element.focus();
 }
 
+const focusTraps = new Map();
+const focusableSelector =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Moves the focus into a dialog and keeps Tab and Shift+Tab inside it, like the React useFocusTrap.
+ * releaseFocus(id) removes the trap and gives the focus back to the element that had it before.
+ */
+export function trapFocus(id) {
+    const dialog = document.getElementById(id);
+    if (dialog === null || focusTraps.has(id)) return;
+
+    const previous = document.activeElement;
+    const onKeyDown = (event) => {
+        if (event.key !== 'Tab') return;
+        const focusable = [...dialog.querySelectorAll(focusableSelector)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+        if (focusable.length === 0) {
+            event.preventDefault();
+            dialog.focus();
+            return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    };
+
+    dialog.addEventListener('keydown', onKeyDown);
+    focusTraps.set(id, { dialog, previous, onKeyDown });
+    focusById(id);
+}
+
+export function releaseFocus(id) {
+    const trap = focusTraps.get(id);
+    if (trap === undefined) return;
+    focusTraps.delete(id);
+    trap.dialog.removeEventListener('keydown', trap.onKeyDown);
+    if (trap.previous instanceof HTMLElement && trap.previous.isConnected) trap.previous.focus();
+}
+
 /* Theme ------------------------------------------------------------------- */
 
 const systemDark = '(prefers-color-scheme: dark)';

@@ -16,12 +16,34 @@ public class ModalTests : BunitContext
         // The modal asks the browser to move the focus into the dialog through the
         // library's own JS module, the same one the skip link uses.
         var module = JSInterop.SetupModule("./_content/Trazos.UI/trazos.js");
-        module.SetupVoid("focusById", invocation =>
+        _module = module;
+        foreach (var focusing in new[] { "focusById", "trapFocus" })
         {
-            _focusCalls++;
-            _focusedId = invocation.Arguments.Count > 0 ? invocation.Arguments[0] as string : null;
-            return true;
-        });
+            module.SetupVoid(focusing, invocation =>
+            {
+                _focusCalls++;
+                _focusedId = invocation.Arguments.Count > 0 ? invocation.Arguments[0] as string : null;
+                return true;
+            });
+        }
+        module.SetupVoid("releaseFocus", _ => true);
+    }
+
+    private readonly BunitJSModuleInterop _module;
+
+    [Fact]
+    public void Opening_traps_the_focus_in_the_dialog_and_closing_gives_it_back()
+    {
+        var cut = Render<Modal>(p => p.Add(x => x.IsOpen, true).Add(x => x.Title, "Edit"));
+        var dialogId = cut.Find("div[role='dialog']").Id;
+
+        cut.WaitForAssertion(() =>
+            Assert.Equal(dialogId, Assert.Single(_module.Invocations, i => i.Identifier == "trapFocus").Arguments[0]));
+
+        cut.Render(p => p.Add(x => x.IsOpen, false));
+
+        cut.WaitForAssertion(() =>
+            Assert.Equal(dialogId, Assert.Single(_module.Invocations, i => i.Identifier == "releaseFocus").Arguments[0]));
     }
 
     [Fact]
