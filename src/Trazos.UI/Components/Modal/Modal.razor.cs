@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
@@ -19,8 +20,6 @@ public partial class Modal : IAsyncDisposable
     [Inject]
     private IServiceProvider TrazosServices { get; set; } = default!;
 
-    [Inject]
-    private IJSRuntime JS { get; set; } = null!;
 
     private bool _trazosLocalized;
     private bool _focused;
@@ -163,7 +162,17 @@ public partial class Modal : IAsyncDisposable
     {
         try
         {
-            _module ??= await TrazosModule.ImportAsync(JS);
+            if (_module is null)
+            {
+                // Resolved lazily: a static HtmlRenderer (emails, reports) has no JS runtime.
+                if (TrazosServices.GetService<IJSRuntime>() is not { } js)
+                {
+                    return;
+                }
+
+                _module = await TrazosModule.ImportAsync(js);
+            }
+
             await _module.InvokeVoidAsync(identifier, DialogId);
         }
         catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
@@ -175,6 +184,14 @@ public partial class Modal : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        if (_focused)
+        {
+            // Disposed while open (for example, the page navigated away): release the focus trap
+            // and give the focus back.
+            _focused = false;
+            await InvokeFocusAsync("releaseFocus");
+        }
+
         if (_module is null)
         {
             return;

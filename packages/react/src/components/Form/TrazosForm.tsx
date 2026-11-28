@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentPropsWithRef, type SubmitEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentPropsWithRef, type SubmitEvent } from 'react';
 import { cx } from '../../internal/cx';
 import { useTrazosLocalization } from '../../localization';
 import './TrazosForm.css';
@@ -49,6 +49,25 @@ export function TrazosForm({
   const { localization } = useTrazosLocalization();
   const hasErrors = errors != null && errors.length > 0;
   const formRef = useRef<HTMLFormElement | null>(null);
+  // One stable callback for the lifetime of `ref`, so the app's ref runs on mount and unmount only,
+  // and a cleanup it returns (React 19) is passed through.
+  const setRef = useCallback(
+    (node: HTMLFormElement | null) => {
+      formRef.current = node;
+      if (typeof ref === 'function') {
+        const cleanup = ref(node);
+        if (typeof cleanup === 'function') {
+          return () => {
+            formRef.current = null;
+            cleanup();
+          };
+        }
+        return;
+      }
+      if (ref != null) ref.current = node;
+    },
+    [ref],
+  );
   // Counts submits so the effect below runs after the render that shows the app's errors.
   const [submitCount, setSubmitCount] = useState(0);
   const handledSubmit = useRef(0);
@@ -71,11 +90,7 @@ export function TrazosForm({
   return (
     <form
       {...rest}
-      ref={(node) => {
-        formRef.current = node;
-        if (typeof ref === 'function') ref(node);
-        else if (ref != null) ref.current = node;
-      }}
+      ref={setRef}
       className={cx('trazos-form', className)}
       onSubmit={(event) => {
         event.preventDefault();

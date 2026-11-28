@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Trazos.UI.Internal;
 using Microsoft.JSInterop;
 using System.Threading.Tasks;
@@ -62,8 +63,10 @@ public partial class TrazosForm
     [Parameter]
     public bool FocusFirstInvalidField { get; set; }
 
+    // Resolved only when the focus has to move, so apps that render the form without a JS runtime
+    // (static HtmlRenderer, emails) keep working.
     [Inject]
-    private IJSRuntime JS { get; set; } = default!;
+    private IServiceProvider TrazosServices { get; set; } = default!;
 
     private readonly string _formId = $"trazos-form-{Guid.NewGuid():N}";
 
@@ -104,7 +107,12 @@ public partial class TrazosForm
         _focusPending = false;
         try
         {
-            await using var module = await TrazosModule.ImportAsync(JS);
+            if (TrazosServices.GetService<IJSRuntime>() is not { } js)
+            {
+                return;
+            }
+
+            await using var module = await TrazosModule.ImportAsync(js);
             await module.InvokeVoidAsync("focusFirstInvalid", _formId);
         }
         catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)

@@ -150,4 +150,13 @@ public class TrazosFormSummaryTests : BunitContext
         Assert.Equal(1, submitted);
         cut.WaitForAssertion(() => Assert.Contains(module.Invocations, i => i.Identifier == "focusFirstInvalid"));
     }
+
+    [Fact]
+    public void The_form_has_no_id_unless_FocusFirstInvalidField_is_on()
+    {
+        var model = new OneFieldModel();
+        var cut = Render<TrazosForm>(p => p.Add(x => x.Model, model).Add(x => x.ChildContent, Fields(model, "Name")));
+
+        Assert.Null(cut.Find("form").GetAttribute("id"));
+    }
 }

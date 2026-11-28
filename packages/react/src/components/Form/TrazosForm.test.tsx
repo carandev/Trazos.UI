@@ -125,4 +125,15 @@ describe('TrazosForm', () => {
     fireEvent.submit(container.querySelector('form') as HTMLFormElement);
     expect(screen.getByLabelText('first')).not.toHaveFocus();
   });
+
+  it('calls a stable callback ref only on mount and unmount', () => {
+    const calls: string[] = [];
+    const ref = (node: HTMLFormElement | null) => {
+      calls.push(node ? 'node' : 'null');
+    };
+    const { rerender, unmount } = render(<TrazosForm ref={ref} />);
+    rerender(<TrazosForm ref={ref} className="x" />);
+    unmount();
+    expect(calls).toEqual(['node', 'null']);
+  });
 });

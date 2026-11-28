@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -19,8 +20,12 @@ public partial class Tabs : ComponentBase, IDisposable
     private bool _listensToLocation;
     private bool _disposed;
 
+    // Resolved only with BindToQuery, so tabs keep rendering without a NavigationManager
+    // (static HtmlRenderer, emails).
     [Inject]
-    private NavigationManager Navigation { get; set; } = default!;
+    private IServiceProvider TrazosServices { get; set; } = default!;
+
+    private NavigationManager Navigation => TrazosServices.GetRequiredService<NavigationManager>();
 
     [Parameter]
     public TabsVariant Variant { get; set; } = TabsVariant.Underline;

@@ -26,7 +26,7 @@ public class ModalTests : BunitContext
                 return true;
             });
         }
-        module.SetupVoid("releaseFocus", _ => true);
+        module.SetupVoid("releaseFocus", _ => true).SetVoidResult();
     }
 
     private readonly BunitJSModuleInterop _module;
@@ -177,6 +177,18 @@ public class ModalTests : BunitContext
         // The focus comes back to the dialog, so Escape still closes it.
         cut.WaitForAssertion(() => Assert.Equal(2, _focusCalls));
         Assert.Equal(dialog.Id, _focusedId);
+    }
+
+    [Fact]
+    public async Task Disposing_an_open_modal_gives_the_focus_back()
+    {
+        var cut = Render<Modal>(p => p.Add(x => x.IsOpen, true).Add(x => x.Title, "Edit"));
+        var dialogId = cut.Find("div[role='dialog']").Id;
+        cut.WaitForAssertion(() => Assert.Contains(_module.Invocations, i => i.Identifier == "trapFocus"));
+
+        await cut.Instance.DisposeAsync();
+
+        Assert.Equal(dialogId, Assert.Single(_module.Invocations, i => i.Identifier == "releaseFocus").Arguments[0]);
     }
 }
 
