@@ -74,6 +74,21 @@
         </table>
     </div>
 
+    <DemoBlock Title="@L.T("The same component in both presets", "El mismo componente en los dos preajustes")"
+               Description="@L.T("Pagination with the texts of the Spanish and the English presets. In an app the preset is registered once and every component reads it.", "Paginación con los textos de los preajustes en español e inglés. En una app el preajuste se registra una vez y todos los componentes lo leen.")"
+               Code="@DemoCode" React="localization/presets">
+        <div class="docs-stack">
+            <div class="docs-row">
+                <Button Variant="@(_spanish ? ButtonVariant.Primary : ButtonVariant.Outline)" OnClick="() => _spanish = true">@L.T("Spanish preset", "Preajuste en español")</Button>
+                <Button Variant="@(_spanish ? ButtonVariant.Outline : ButtonVariant.Primary)" OnClick="() => _spanish = false">@L.T("English preset", "Preajuste en inglés")</Button>
+            </div>
+            @{ var texts = _spanish ? _es : _en; }
+            <Pagination @bind-Page="_page" PageSize="6" TotalCount="20"
+                        Label="@texts.PaginationLabel" PreviousLabel="@texts.PaginationPreviousLabel" NextLabel="@texts.PaginationNextLabel"
+                        PageLabelFormat="@texts.PaginationPageLabelFormat" SummaryFormat="@texts.PaginationSummaryFormat" />
+        </div>
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("Which text wins", "Qué texto gana")</h2>
     <p>
         <Tr>
@@ -164,6 +179,20 @@
 </DocPage>
 
 @code {
+    // The docs site registers no global preset, so the demo passes the preset's texts explicitly.
+    private static readonly TrazosLocalization _es = TrazosLocalization.Spanish();
+    private static readonly TrazosLocalization _en = TrazosLocalization.English();
+    private bool _spanish = true;
+    private int _page = 1;
+
+    private const string DemoCode = """
+        // Program.cs: one registration for the whole app
+        builder.Services.AddTrazosUI(o => o.Localization = TrazosLocalization.Spanish());
+
+        // Any page: no text parameters needed
+        <Pagination @bind-Page="page" PageSize="6" TotalCount="20" />
+        """;
+
     private sealed record PresetRow(string Name, string Blazor, string React, string Use);
 
     private IReadOnlyList<PresetRow> Presets =>
