@@ -44,6 +44,8 @@ export interface TrazosLocalization {
   autocompleteSelectSearchingText: string;
   /** Accessible name of the button that clears the selection. */
   autocompleteSelectClearText: string;
+  /** Label of the option that creates a new item when no option matches. `{0}` is the typed text. */
+  autocompleteSelectCreateTextFormat: string;
 
   // Date fields
   /** Letters of the day in the date pattern, used in the placeholder of a culture-aware date field. */
@@ -151,6 +153,18 @@ export interface TrazosLocalization {
   /** Title of the WhatsApp link. */
   whatsAppTitle: string;
 
+  // ConfirmDialog (typed confirmation / delete)
+  /** Label of the confirmation text field. `{0}` is the required text. */
+  confirmTypeTextLabelFormat: string;
+  /** Default title for `useConfirmDelete`. `{0}` is the item name. */
+  confirmDeleteTitleFormat: string;
+  /** Default message for `useConfirmDelete`. `{0}` is the item name. */
+  confirmDeleteMessageFormat: string;
+  /** Default confirm button text for `useConfirmDelete`. */
+  confirmDeleteButtonText: string;
+  /** Default cancel button text for `useConfirmDelete`. */
+  confirmCancelButtonText: string;
+
   // Forms
   /** Heading of the validation summary of `TrazosForm`. */
   formErrorSummaryLabel: string;
@@ -179,6 +193,7 @@ export const localizationDefault: TrazosLocalization = {
   autocompleteSelectNoResultsText: 'No results',
   autocompleteSelectSearchingText: 'Searching…',
   autocompleteSelectClearText: 'Clear selection',
+  autocompleteSelectCreateTextFormat: 'Create «{0}»',
 
   datePlaceholderDay: 'dd',
   datePlaceholderMonth: 'mm',
@@ -236,6 +251,12 @@ export const localizationDefault: TrazosLocalization = {
   formErrorSummaryLabel: 'Please fix the following:',
   formMissingFieldsOne: '1 field needs attention',
   formMissingFieldsFormat: '{0} fields need attention',
+
+  confirmTypeTextLabelFormat: 'Type {0} to confirm',
+  confirmDeleteTitleFormat: 'Delete {0}?',
+  confirmDeleteMessageFormat: 'This will permanently delete {0}. This action cannot be undone.',
+  confirmDeleteButtonText: 'Delete',
+  confirmCancelButtonText: 'Cancel',
 };
 
 /** Every text in English. */
@@ -269,6 +290,7 @@ export const localizationEs: TrazosLocalization = {
   autocompleteSelectNoResultsText: 'Sin resultados',
   autocompleteSelectSearchingText: 'Buscando…',
   autocompleteSelectClearText: 'Quitar selección',
+  autocompleteSelectCreateTextFormat: 'Crear «{0}»',
   datePlaceholderYear: 'aaaa',
   dateRangeInvalidMessage: 'La fecha final debe ser igual o posterior a la inicial.',
   dateRangeStartLabel: 'Fecha de inicio',
@@ -302,4 +324,9 @@ export const localizationEs: TrazosLocalization = {
   formErrorSummaryLabel: 'Corrige lo siguiente:',
   formMissingFieldsOne: 'Falta 1 campo',
   formMissingFieldsFormat: 'Faltan {0} campos',
+  confirmTypeTextLabelFormat: 'Escribe {0} para confirmar',
+  confirmDeleteTitleFormat: '¿Eliminar {0}?',
+  confirmDeleteMessageFormat: 'Esto eliminará permanentemente {0}. Esta acción no se puede deshacer.',
+  confirmDeleteButtonText: 'Eliminar',
+  confirmCancelButtonText: 'Cancelar',
 };

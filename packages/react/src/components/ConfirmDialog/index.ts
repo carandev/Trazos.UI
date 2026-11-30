@@ -1,5 +1,14 @@
-export { ConfirmDialogProvider, confirmDialogDefaults, promptDialogDefaults, useConfirm, usePrompt } from './ConfirmDialog';
+export {
+  ConfirmDialogProvider,
+  confirmDialogDefaults,
+  promptDialogDefaults,
+  useConfirm,
+  useConfirmDelete,
+  usePrompt,
+} from './ConfirmDialog';
 export type {
+  ConfirmDeleteFn,
+  ConfirmDeleteOverrides,
   ConfirmDialogOptions,
   ConfirmDialogProviderProps,
   ConfirmFn,

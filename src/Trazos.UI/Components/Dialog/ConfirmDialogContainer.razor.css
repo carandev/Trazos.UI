@@ -5,6 +5,7 @@
     margin: 0;
 }
 
+.trazos-confirm-body,
 .trazos-prompt-body {
     display: flex;
     flex-direction: column;

@@ -2,8 +2,15 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { ConfirmDialogProvider, useConfirm, usePrompt } from './index';
-import type { ConfirmDialogOptions, ConfirmOverrides, PromptDialogOptions, PromptResult } from './index';
+import { TrazosLocalizationProvider, localizationEs } from '../../localization';
+import { ConfirmDialogProvider, useConfirm, useConfirmDelete, usePrompt } from './index';
+import type {
+  ConfirmDeleteOverrides,
+  ConfirmDialogOptions,
+  ConfirmOverrides,
+  PromptDialogOptions,
+  PromptResult,
+} from './index';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
 type Request =
@@ -294,6 +301,129 @@ describe('prompt dialog', () => {
     const { open, user, container } = setupPrompt();
     await open();
     await user.click(screen.getByRole('button', { name: 'Reject' }));
+    await expectNoA11yViolations(container);
+  });
+});
+
+function DeleteAsker({
+  name,
+  overrides,
+  onResult,
+}: {
+  name: string;
+  overrides?: ConfirmDeleteOverrides;
+  onResult: (value: boolean) => void;
+}) {
+  const confirmDelete = useConfirmDelete();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void confirmDelete(name, overrides).then(onResult);
+      }}
+    >
+      Delete
+    </button>
+  );
+}
+
+describe('ConfirmDialog (typed confirmation)', () => {
+  it('disables confirm until typed text matches requireText (case-sensitive, trimmed)', async () => {
+    const user = userEvent.setup();
+    const { ask } = setup({
+      kind: 'options',
+      options: {
+        message: 'This removes the contract permanently.',
+        title: 'Delete contract',
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+        confirmVariant: 'wine',
+        requireText: 'Contrato-001',
+      },
+    });
+    await ask();
+
+    const confirmBtn = screen.getByRole('button', { name: 'Delete' });
+    const input = screen.getByRole('textbox', { name: 'Type Contrato-001 to confirm' });
+    expect(confirmBtn).toBeDisabled();
+    expect(confirmBtn).toHaveClass('trazos-btn-wine');
+
+    const message = screen.getByText('This removes the contract permanently.');
+    expect(input).toHaveAttribute('aria-describedby', message.getAttribute('id'));
+
+    await user.type(input, 'contrato-001');
+    expect(confirmBtn).toBeDisabled();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    await user.clear(input);
+    await user.type(input, '  Contrato-001  ');
+    expect(confirmBtn).toBeEnabled();
+
+    await user.click(confirmBtn);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByText('true')).toBeInTheDocument();
+  });
+
+  it('confirms on Enter only when requireText matches and resolves false on Escape or Cancel', async () => {
+    const user = userEvent.setup();
+    const { ask } = setup({
+      kind: 'options',
+      options: {
+        message: 'Remove position.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+        requireText: 'Gerente',
+      },
+    });
+    await ask();
+
+    const input = screen.getByRole('textbox', { name: 'Type Gerente to confirm' });
+    await user.type(input, 'Gerente{Enter}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByText('true')).toBeInTheDocument();
+
+    await ask();
+    await user.type(screen.getByRole('textbox'), 'Gerente');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByText('false')).toBeInTheDocument();
+  });
+
+  it('uses localized Spanish labels and defaults in useConfirmDelete', async () => {
+    const user = userEvent.setup();
+    const onResult = vi.fn<(v: boolean) => void>();
+    render(
+      <TrazosLocalizationProvider localization={localizationEs}>
+        <ConfirmDialogProvider>
+          <DeleteAsker name="Ana Pérez" onResult={onResult} />
+        </ConfirmDialogProvider>
+      </TrazosLocalizationProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByRole('dialog', { name: '¿Eliminar Ana Pérez?' })).toBeInTheDocument();
+    const input = screen.getByRole('textbox', { name: 'Escribe Ana Pérez para confirmar' });
+    const confirmBtn = screen.getByRole('button', { name: 'Eliminar' });
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
+    expect(confirmBtn).toHaveClass('trazos-btn-wine');
+    expect(confirmBtn).toBeDisabled();
+
+    await user.type(input, 'Ana Pérez');
+    expect(confirmBtn).toBeEnabled();
+    await user.click(confirmBtn);
+    expect(onResult).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it('has no accessibility violations when typed confirmation is open', async () => {
+    const { ask, container } = setup({
+      kind: 'options',
+      options: {
+        message: 'Permanent deletion.',
+        requireText: 'Payroll-2026',
+      },
+    });
+    await ask();
     await expectNoA11yViolations(container);
   });
 });
