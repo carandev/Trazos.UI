@@ -138,6 +138,15 @@ public partial class DateRangeInput<TValue> : IDisposable
     /// <summary>Whether the end date falls before the start date.</summary>
     private bool HasRangeError => StartDate is { } start && EndDate is { } end && end < start;
 
+    private bool GroupInvalid => !string.IsNullOrEmpty(Error) || HasRangeError;
+
+    private bool HasFieldError(FieldIdentifier? field) =>
+        field is { } id && _subscribedContext is { } context && context.GetValidationMessages(id).Any();
+
+    private bool StartInvalid => GroupInvalid || HasFieldError(_startField);
+
+    private bool EndInvalid => GroupInvalid || HasFieldError(_endField);
+
     /// <summary>The messages the range shows: the one of the range, then the ones of the model, each once.</summary>
     private IReadOnlyList<string> GetMessages()
     {

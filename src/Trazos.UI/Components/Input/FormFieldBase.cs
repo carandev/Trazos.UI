@@ -111,6 +111,10 @@ public abstract class FormFieldBase<TValue> : ComponentBase, IDisposable
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Marks the field as invalid even when its error message is shown by a parent group.</summary>
+    [Parameter]
+    public bool Invalid { get; set; }
+
     [Parameter]
     public string? Class { get; set; }
 
@@ -164,7 +168,7 @@ public abstract class FormFieldBase<TValue> : ComponentBase, IDisposable
     protected string? DescribedBy => HasError ? ErrorId : HasHelperText ? HelperId : null;
 
     /// <summary>Value for the control's <c>aria-invalid</c>, or <c>null</c>.</summary>
-    protected string? AriaInvalid => HasError ? "true" : null;
+    protected string? AriaInvalid => HasError || Invalid ? "true" : null;
 
     /// <summary>CSS state classes from the edit context (for example <c>modified valid</c>).</summary>
     protected string FieldStateClass =>

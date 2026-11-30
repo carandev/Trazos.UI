@@ -70,7 +70,34 @@ public partial class TrazosForm
 
     private readonly string _formId = $"trazos-form-{Guid.NewGuid():N}";
 
+    private EditContext? _ownedEditContext;
+    private object? _ownedModel;
     private bool _focusPending;
+
+    private EditContext? EffectiveEditContext =>
+        EditContext ?? _ownedEditContext;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (EditContext is not null)
+        {
+            _ownedEditContext = null;
+            _ownedModel = null;
+            return;
+        }
+
+        if (Model is not null && !ReferenceEquals(Model, _ownedModel))
+        {
+            _ownedModel = Model;
+            _ownedEditContext = new EditContext(Model);
+        }
+        else if (Model is null)
+        {
+            _ownedModel = null;
+            _ownedEditContext = null;
+        }
+    }
 
     // EditForm rejects OnSubmit together with OnValidSubmit/OnInvalidSubmit, so the focus hook wraps
     // whichever one the app uses, and passes no delegate when the app passes none.
@@ -113,11 +140,16 @@ public partial class TrazosForm
             }
 
             await using var module = await TrazosModule.ImportAsync(js);
+            if (module is null)
+            {
+                return;
+            }
+
             await module.InvokeVoidAsync("focusFirstInvalid", _formId);
         }
-        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
         {
-            // Focus is best effort: ignore prerendering, a gone circuit or a script error.
+            // Focus is best effort: ignore prerendering, a gone circuit, an unconfigured test JS runtime, or a script error.
         }
     }
 }

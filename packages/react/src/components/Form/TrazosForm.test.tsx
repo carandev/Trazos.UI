@@ -2,6 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { createRef, type SubmitEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TrazosForm } from './index';
+import { DateRangeInput } from '../DateRangeInput';
 import { TrazosLocalizationProvider, localizationEs } from '../../localization';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
@@ -143,5 +144,17 @@ describe('TrazosForm', () => {
     expect(ref.current).toBe(container.querySelector('form'));
     unmount();
     expect(ref.current).toBeNull();
+  });
+
+  it('moves the focus to the first input of an invalid DateRangeInput when focusFirstInvalidField is on', () => {
+    const { container } = render(
+      <TrazosForm focusFirstInvalidField>
+        <input aria-label="ok" />
+        <DateRangeInput label="Vacations" start="2026-11-27" end="2026-11-01" />
+        <button type="submit">Save</button>
+      </TrazosForm>,
+    );
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    expect(screen.getByLabelText('Start date')).toHaveFocus();
   });
 });

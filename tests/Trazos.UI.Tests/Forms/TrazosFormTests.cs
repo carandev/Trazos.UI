@@ -102,4 +102,132 @@ public class TrazosFormTests : BunitContext
         Assert.Equal("Ada", model.Name);
         Assert.Empty(cut.FindAll("#name-error"));
     }
+
+    [Fact]
+    public void FocusFirstInvalidField_keeps_rendering_form_in_default_bunit_mode_without_js_setup()
+    {
+        var model = new ProfileModel();
+        var cut = Render<TrazosForm>(p => p
+            .Add(x => x.Model, model)
+            .Add(x => x.FocusFirstInvalidField, true)
+            .Add(x => x.ChildContent, NameField(model)));
+
+        cut.Find("form").Submit();
+
+        Assert.NotNull(cut.Find("form"));
+        Assert.NotNull(cut.Find("#name"));
+        Assert.Equal("Name is required.", cut.Find("#name-error").TextContent);
+    }
+
+    [Fact]
+    public void FocusFirstInvalidField_keeps_rendering_form_in_loose_bunit_mode()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var model = new ProfileModel();
+        var cut = Render<TrazosForm>(p => p
+            .Add(x => x.Model, model)
+            .Add(x => x.FocusFirstInvalidField, true)
+            .Add(x => x.ChildContent, NameField(model)));
+
+        cut.Find("form").Submit();
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.NotNull(cut.Find("form"));
+            Assert.NotNull(cut.Find("#name"));
+            Assert.Equal("Name is required.", cut.Find("#name-error").TextContent);
+        });
+    }
+
+    [Fact]
+    public void FocusFirstInvalidField_with_SetupModule_renders_errors()
+    {
+        var module = JSInterop.SetupModule("./_content/Trazos.UI/trazos.js");
+        module.SetupVoid("focusFirstInvalid", _ => true).SetVoidResult();
+        var model = new ProfileModel();
+        var cut = Render<TrazosForm>(p => p
+            .Add(x => x.Model, model)
+            .Add(x => x.FocusFirstInvalidField, true)
+            .Add(x => x.ChildContent, NameField(model)));
+
+        cut.Find("form").Submit();
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.NotEmpty(module.Invocations);
+            Assert.Equal("Name is required.", cut.Find("#name-error").TextContent);
+        });
+    }
+
+    [Fact]
+    public void Invalid_submit_with_OnInvalidSubmit_callback_and_Model_renders_errors()
+    {
+        var model = new ProfileModel();
+        var called = 0;
+        var cut = Render<TrazosForm>(p => p
+            .Add(x => x.Model, model)
+            .Add(x => x.OnInvalidSubmit, (EditContext _) => called++)
+            .Add(x => x.ChildContent, NameField(model)));
+
+        cut.Find("form").Submit();
+
+        Assert.Equal(1, called);
+        Assert.Equal("Name is required.", cut.Find("#name-error").TextContent);
+    }
+
+    [Fact]
+    public void Replacing_Model_with_a_new_instance_clears_validation_messages()
+    {
+        var model1 = new ProfileModel();
+        var cut = Render<TrazosForm>(p => p
+            .Add(x => x.Model, model1)
+            .Add(x => x.FocusFirstInvalidField, true)
+            .Add(x => x.ChildContent, NameField(model1)));
+
+        cut.Find("form").Submit();
+        Assert.NotEmpty(cut.FindAll("#name-error"));
+        Assert.NotEmpty(cut.FindAll("ul.validation-errors"));
+
+        var model2 = new ProfileModel();
+        cut.Render(p => p
+            .Add(x => x.Model, model2)
+            .Add(x => x.FocusFirstInvalidField, true)
+            .Add(x => x.ChildContent, NameField(model2)));
+
+        Assert.Empty(cut.FindAll("#name-error"));
+        Assert.Empty(cut.FindAll("ul.validation-errors"));
+    }
+
+    [Fact]
+    public void Mutating_Model_in_place_keeps_validation_messages()
+    {
+        var model = new ProfileModel();
+        var cut = Render<TrazosForm>(p => p
+            .Add(x => x.Model, model)
+            .Add(x => x.FocusFirstInvalidField, true)
+            .Add(x => x.ChildContent, NameField(model)));
+
+        cut.Find("form").Submit();
+        Assert.Equal("Name is required.", cut.Find("#name-error").TextContent);
+
+        model.Notes = "Updated in place";
+        cut.Render(p => p
+            .Add(x => x.Model, model)
+            .Add(x => x.FocusFirstInvalidField, true)
+            .Add(x => x.ChildContent, NameField(model)));
+
+        Assert.Equal("Name is required.", cut.Find("#name-error").TextContent);
+    }
+
+    [Fact]
+    public void Passing_both_Model_and_EditContext_throws_InvalidOperationException()
+    {
+        var model = new ProfileModel();
+        var editContext = new EditContext(model);
+
+        Assert.Throws<InvalidOperationException>(() => Render<TrazosForm>(p => p
+            .Add(x => x.Model, model)
+            .Add(x => x.EditContext, editContext)
+            .Add(x => x.ChildContent, NameField(model))));
+    }
 }
