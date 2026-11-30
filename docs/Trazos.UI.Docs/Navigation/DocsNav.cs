@@ -97,6 +97,7 @@ public static class DocsNav
             new("Drawer", "components/drawer"),
             new("DropdownMenu", "components/dropdown-menu"),
             new("ContextSwitcher", "components/context-switcher"),
+            new("UserMenu", "components/user-menu"),
         ]),
         new("Overlays & feedback", "Superposiciones y avisos",
         [

@@ -1,0 +1,168 @@
+@page "/components/user-menu"
+
+<DocPage Title="UserMenu" Category="@L.T("Navigation", "Navegación")"
+         Lead="@L.T("A user account menu for the UserMenu slot of AppShell. The trigger shows the user's name or email with an optional avatar or initials, and opens a DropdownMenu of account actions.", "Un menú de cuenta de usuario para el espacio UserMenu de AppShell. El disparador muestra el nombre o el correo del usuario con avatar o iniciales opcionales, y abre un DropdownMenu con las acciones de la cuenta.")">
+
+    <DemoBlock Title="@L.T("Account actions", "Acciones de cuenta")"
+               Description="@L.T("Pass UserMenuItem entries as children. Use Danger on sign out so destructive actions stand out, and IsSeparator to group links.", "Pasa entradas UserMenuItem como contenido hijo. Usa Danger en cerrar sesión para resaltar las acciones destructivas, e IsSeparator para agrupar enlaces.")"
+               Code="@BasicCode" React="user-menu/basic">
+        <div class="docs-stack">
+            <UserMenu Name="Ana Gómez" Email="ana@acme.co">
+                <UserMenuItem OnClick="@(() => _lastAction = L.T("Change password", "Cambiar contraseña"))">
+                    @L.T("Change password", "Cambiar contraseña")
+                </UserMenuItem>
+                <UserMenuItem IsSeparator="true" />
+                <UserMenuItem Danger="true" OnClick="@(() => _lastAction = L.T("Sign out", "Cerrar sesión"))">
+                    @L.T("Sign out", "Cerrar sesión")
+                </UserMenuItem>
+            </UserMenu>
+            <p class="docs-demo-output">@L.T("Chosen:", "Elegido:") <strong>@(_lastAction ?? L.T("none", "ninguno"))</strong></p>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Email fallback and avatar", "Correo por defecto y avatar")"
+               Description="@L.T("When Name is omitted, the trigger shows Email and computes the initial from it. Pass AvatarUrl to show a photo instead of initials.", "Cuando se omite Name, el disparador muestra Email y calcula la inicial a partir de él. Pasa AvatarUrl para mostrar una foto en lugar de iniciales.")"
+               Code="@AvatarCode" React="user-menu/avatar">
+        <div class="docs-row">
+            <UserMenu Email="ana@acme.co">
+                <UserMenuItem Danger="true">@L.T("Sign out", "Cerrar sesión")</UserMenuItem>
+            </UserMenu>
+            <UserMenu Name="Ana Gómez" Initials="">
+                <UserMenuItem Danger="true">@L.T("Sign out", "Cerrar sesión")</UserMenuItem>
+            </UserMenu>
+        </div>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
+
+    <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
+    <ul>
+        <li>@L.T("In the UserMenu slot of AppShell, so the signed-in user can reach account links and sign out from both the top bar and the mobile drawer.", "En el espacio UserMenu de AppShell, para que el usuario autenticado acceda a su cuenta y cierre sesión tanto desde la barra superior como desde el panel lateral móvil.")</li>
+        <li>@L.T("When you want a consistent trigger that truncates long names or emails on small screens without overflowing the top bar.", "Cuando quieres un disparador consistente que trunque nombres o correos largos en pantallas pequeñas sin desbordar la barra superior.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Step by step", "Paso a paso")</h3>
+    <ol>
+        <li><Tr><En>Put <code>UserMenu</code> inside the <code>UserMenu</code> slot of <code>AppShell</code>.</En><Es>Coloca <code>UserMenu</code> dentro del espacio <code>UserMenu</code> de <code>AppShell</code>.</Es></Tr></li>
+        <li><Tr><En>Pass <code>Name</code> and/or <code>Email</code> (and optionally <code>AvatarUrl</code> or <code>Initials</code>).</En><Es>Pasa <code>Name</code> y/o <code>Email</code> (y opcionalmente <code>AvatarUrl</code> o <code>Initials</code>).</Es></Tr></li>
+        <li><Tr><En>Add <code>UserMenuItem</code> children for links (<code>Href</code>), separators (<code>IsSeparator</code>), and sign out (<code>Danger</code>).</En><Es>Agrega hijos <code>UserMenuItem</code> para enlaces (<code>Href</code>), separadores (<code>IsSeparator</code>) y cerrar sesión (<code>Danger</code>).</Es></Tr></li>
+    </ol>
+    <CodeBlock Language="@F.Pick("razor", "tsx")" Code="@F.Pick(ShellCode, ReactShellCode)" />
+
+    <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
+    <ul>
+        <li>@L.T("Built on DropdownMenu: Enter, Space and ArrowDown open the menu; ArrowUp/ArrowDown/Home/End move between items; Escape and Tab close it.", "Construido sobre DropdownMenu: Enter, Espacio y flecha abajo abren el menú; las flechas, Inicio y Fin recorren las entradas; Escape y Tab lo cierran.")</li>
+        <li>@L.T("The trigger's accessible name comes from TrazosLocalization (\"User menu\" / \"Menú de usuario\"), or from Label when overridden.", "El nombre accesible del disparador viene de TrazosLocalization (\"User menu\" / \"Menú de usuario\"), o de Label si se sobrescribe.")</li>
+        <li>@L.T("Each instance generates its own DOM ids, so rendering UserMenu in both the top bar and the mobile drawer never creates duplicate ids.", "Cada instancia genera sus propios ids en el DOM, así que renderizar UserMenu en la barra superior y en el panel lateral móvil nunca crea ids duplicados.")</li>
+    </ul>
+
+    <ApiTable Params="Params" ReactParams="ReactParams" />
+    <ApiTable Title="UserMenuItem" Params="ItemParams" ReactParams="ReactItemParams" />
+</DocPage>
+
+@code {
+    private string? _lastAction;
+
+    private const string BasicCode = """
+        <UserMenu Name="Ana Gómez" Email="ana@acme.co">
+            <UserMenuItem Href="/account/password">Cambiar contraseña</UserMenuItem>
+            <UserMenuItem IsSeparator="true" />
+            <UserMenuItem Danger="true" OnClick="SignOutAsync">Cerrar sesión</UserMenuItem>
+        </UserMenu>
+        """;
+
+    private const string AvatarCode = """
+        <UserMenu Email="ana@acme.co">
+            <UserMenuItem Danger="true" OnClick="SignOutAsync">Cerrar sesión</UserMenuItem>
+        </UserMenu>
+
+        <UserMenu Name="Ana Gómez" Initials="">
+            <UserMenuItem Danger="true" OnClick="SignOutAsync">Cerrar sesión</UserMenuItem>
+        </UserMenu>
+        """;
+
+    private const string ShellCode = """
+        <AppShell>
+            <Brand><a href="/">My app</a></Brand>
+            <UserMenu>
+                <UserMenu Name="Ana Gómez" Email="ana@acme.co">
+                    <UserMenuItem Href="/account/password">Cambiar contraseña</UserMenuItem>
+                    <UserMenuItem IsSeparator="true" />
+                    <UserMenuItem Danger="true" OnClick="SignOutAsync">Cerrar sesión</UserMenuItem>
+                </UserMenu>
+            </UserMenu>
+            <Body>@Body</Body>
+        </AppShell>
+        """;
+
+    private const string ReactShellCode = """
+        <AppShell
+          brand={<a href="/">My app</a>}
+          userMenu={
+            <UserMenu name="Ana Gómez" email="ana@acme.co">
+              <UserMenuItem href="/account/password">Cambiar contraseña</UserMenuItem>
+              <UserMenuItem isSeparator />
+              <UserMenuItem danger onSelect={signOut}>Cerrar sesión</UserMenuItem>
+            </UserMenu>
+          }
+        >
+          {children}
+        </AppShell>
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("Name", "string?", null, L.T("Display name of the signed-in user.", "Nombre visible del usuario autenticado.")),
+        new("Email", "string?", null, L.T("Email address shown when Name is not set.", "Correo electrónico mostrado cuando Name no está definido.")),
+        new("AvatarUrl", "string?", null, L.T("Optional URL of the user's avatar image.", "URL opcional de la imagen de avatar del usuario.")),
+        new("Initials", "string?", null, L.T("Overrides computed initials; pass \"\" to hide initials.", "Sobrescribe las iniciales calculadas; pasa \"\" para ocultarlas.")),
+        new("Label", "string?", "\"User menu\"", L.T("Accessible name of the trigger button.", "Nombre accesible del botón disparador.")),
+        new("Align", "MenuAlign", "MenuAlign.End", L.T("Where the popup opens relative to the trigger.", "Dónde se abre el desplegable respecto al disparador.")),
+        new("Disabled", "bool", "false", L.T("Disables the trigger button.", "Deshabilita el botón disparador.")),
+        new("Items", "IEnumerable<DropdownMenuItem>?", null, L.T("Optional data-driven menu entries.", "Entradas de menú opcionales como datos.")),
+        new("OnSelect", "EventCallback<DropdownMenuItem>", null, L.T("Raised when an entry is chosen.", "Se dispara cuando se elige una entrada.")),
+        new("ChildContent", "RenderFragment?", null, L.T("Declarative UserMenuItem children.", "Hijos declarativos UserMenuItem.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes of the wrapper.", "Atributos HTML adicionales del contenedor.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("name", "string", null, L.T("Display name of the signed-in user.", "Nombre visible del usuario autenticado.")),
+        new("email", "string", null, L.T("Email address shown when name is not set.", "Correo electrónico mostrado cuando name no está definido.")),
+        new("avatarUrl", "string", null, L.T("Optional URL of the user's avatar image.", "URL opcional de la imagen de avatar del usuario.")),
+        new("initials", "string", null, L.T("Overrides computed initials; pass '' to hide initials.", "Sobrescribe las iniciales calculadas; pasa '' para ocultarlas.")),
+        new("label", "string", "'User menu'", L.T("Accessible name of the trigger button.", "Nombre accesible del botón disparador.")),
+        new("align", "'start' | 'end'", "'end'", L.T("Where the popup opens relative to the trigger.", "Dónde se abre el desplegable respecto al disparador.")),
+        new("disabled", "boolean", "false", L.T("Disables the trigger button.", "Deshabilita el botón disparador.")),
+        new("items", "readonly DropdownMenuItem[]", null, L.T("Optional data-driven menu entries.", "Entradas de menú opcionales como datos.")),
+        new("onSelect", "(item: DropdownMenuItem) => void", null, L.T("Called when an entry is chosen.", "Se llama cuando se elige una entrada.")),
+        new("children", "ReactNode", null, L.T("Declarative UserMenuItem children.", "Hijos declarativos UserMenuItem.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other div attribute, including ref.", "Cualquier otro atributo del div, incluido ref.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ItemParams =>
+    [
+        new("Id", "string?", null, L.T("Optional identifier reported in OnSelect.", "Identificador opcional informado en OnSelect.")),
+        new("Text", "string", "\"\"", L.T("Text shown when ChildContent is not set.", "Texto mostrado cuando no se usa ChildContent.")),
+        new("Href", "string?", null, L.T("Renders the entry as a link.", "Renderiza la entrada como un enlace.")),
+        new("Danger", "bool", "false", L.T("Draws the entry in the danger style.", "Dibuja la entrada con el estilo de peligro.")),
+        new("Disabled", "bool", "false", L.T("Disables the entry.", "Deshabilita la entrada.")),
+        new("IsSeparator", "bool", "false", L.T("Renders a separator line.", "Renderiza una línea separadora.")),
+        new("OnClick", "EventCallback", null, L.T("Runs when the entry is chosen.", "Se ejecuta cuando se elige la entrada.")),
+        new("ChildContent", "RenderFragment?", null, L.T("Content of the entry.", "Contenido de la entrada.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactItemParams =>
+    [
+        new("id", "string", null, L.T("Optional identifier reported in onSelect.", "Identificador opcional informado en onSelect.")),
+        new("text", "string", null, L.T("Text shown when children is not a string.", "Texto mostrado cuando children no es una cadena.")),
+        new("href", "string", null, L.T("Renders the entry as a link.", "Renderiza la entrada como un enlace.")),
+        new("danger", "boolean", "false", L.T("Draws the entry in the danger style.", "Dibuja la entrada con el estilo de peligro.")),
+        new("disabled", "boolean", "false", L.T("Disables the entry.", "Deshabilita la entrada.")),
+        new("isSeparator", "boolean", "false", L.T("Renders a separator line.", "Renderiza una línea separadora.")),
+        new("onSelect", "() => void", null, L.T("Runs when the entry is chosen.", "Se ejecuta cuando se elige la entrada.")),
+        new("children", "ReactNode", null, L.T("Content of the entry.", "Contenido de la entrada.")),
+    ];
+}

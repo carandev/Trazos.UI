@@ -1,4 +1,4 @@
-import { AppShell } from '@carandev/trazos-ui';
+import { AppShell, UserMenu, UserMenuItem } from '@carandev/trazos-ui';
 import { t } from '../../i18n';
 
 export default function Demo() {
@@ -9,9 +9,11 @@ export default function Demo() {
         brand={<strong>{t('My app', 'Mi app')}</strong>}
         context={<span>{t('Company: Acme', 'Empresa: Acme')}</span>}
         userMenu={
-          <button type="button">
-            {t('Sign out', 'Cerrar sesión')}
-          </button>
+          <UserMenu name="Ana Gómez" email="ana@acme.co">
+            <UserMenuItem href="#account">{t('Change password', 'Cambiar contraseña')}</UserMenuItem>
+            <UserMenuItem isSeparator />
+            <UserMenuItem danger>{t('Sign out', 'Cerrar sesión')}</UserMenuItem>
+          </UserMenu>
         }
         sidebar={
           <nav aria-label={t('Main', 'Principal')} className="docs-stack" style={{ padding: '1rem' }}>

@@ -126,6 +126,8 @@ export interface TrazosLocalization {
   // Menus
   /** Accessible name of the trigger of a row-actions menu. */
   rowActionsLabel: string;
+  /** Accessible name of the user menu trigger. */
+  userMenuLabel: string;
 
   // Context switcher
   /** Accessible name of the context selector. */
@@ -218,6 +220,7 @@ export const localizationDefault: TrazosLocalization = {
   shellEnvironmentBadgeFormat: 'Running in {0} mode',
 
   rowActionsLabel: 'More actions',
+  userMenuLabel: 'User menu',
 
   contextSwitcherLabel: 'Active context',
   contextSwitcherPlaceholder: 'Select…',
@@ -291,6 +294,7 @@ export const localizationEs: TrazosLocalization = {
   shellEnvironmentBadgeFormat: 'Ejecutando en modo {0}',
   alertDismissLabel: 'Descartar',
   rowActionsLabel: 'Más acciones',
+  userMenuLabel: 'Menú de usuario',
   contextSwitcherLabel: 'Contexto activo',
   contextSwitcherPlaceholder: 'Selecciona…',
   contextSwitcherFilterLabel: 'Filtrar contextos',

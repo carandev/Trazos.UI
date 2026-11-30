@@ -132,8 +132,11 @@
                 <CompanySwitcher />
             </Context>
             <UserMenu>
-                <a href="/account">Change password</a>
-                <button type="button" @onclick="SignOutAsync">Sign out</button>
+                <UserMenu Name="Ana Gómez" Email="ana@acme.co">
+                    <UserMenuItem Href="/account">Change password</UserMenuItem>
+                    <UserMenuItem IsSeparator="true" />
+                    <UserMenuItem Danger="true" OnClick="SignOutAsync">Sign out</UserMenuItem>
+                </UserMenu>
             </UserMenu>
             <Sidebar>
                 <NavLink href="/">Home</NavLink>

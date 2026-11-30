@@ -39,6 +39,7 @@ export * from './components/Format';
 export * from './components/WorkflowStatus';
 export * from './components/DropdownMenu';
 export * from './components/ContextSwitcher';
+export * from './components/UserMenu';
 export * from './components/Tabs';
 export * from './components/MonthCalendar';
 export * from './components/Pagination';

@@ -146,6 +146,7 @@ export function RenameFlow() {
 | `DropdownMenu` | `items` (`text`, `id?`, `href?`, `danger?`, `disabled?`, `isSeparator?`), `text` or `trigger`, `label` for an icon-only trigger, `role`: `menu` `listbox`, `align`: `start` `end`, `showFilter` + `filterLabel`/`filterPlaceholder`, `onSelect`, `onOpenChange` |
 | `RowActions` | `items`, `label` (named "More actions" by default), `align`, `onSelect`: the `⋯` menu for the secondary actions of a table row |
 | `ContextSwitcher` | `items` (`id`, `label`, `description?`), `value` + `onChange` or `defaultValue`, `label`, `placeholder`, `storageKey` (keeps the choice in the session storage), `showFilter` + `filterThreshold`: the active company or tenant of the top bar |
+| `UserMenu` + `UserMenuItem` | `name`, `email`, `avatarUrl`, `initials`, `label`, `align`, `items` or `UserMenuItem` children (`href`, `danger`, `disabled`, `isSeparator`, `onSelect`): user account menu for the `userMenu` slot of `AppShell` |
 | `Pagination` | `page` + `onPageChange`, `pageSize` + `onPageSizeChange`, `totalCount`, `pageSizeOptions`, labels as props |
 | `DescriptionList` + `DescriptionItem` | Label/value grid: `columns`, `bordered`, `hint`, `emptyText`, `fullWidth` |
 | `Stat` | `label`, `value`, `delta`, `trend`, `inverted`, `icon` |
