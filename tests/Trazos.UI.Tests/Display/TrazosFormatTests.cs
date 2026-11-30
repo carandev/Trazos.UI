@@ -3,6 +3,10 @@ using Trazos.UI.Components;
 
 namespace Trazos.UI.Tests.Display;
 
+[CollectionDefinition("TrazosFormat", DisableParallelization = true)]
+public class TrazosFormatCollection;
+
+[Collection("TrazosFormat")]
 public class TrazosFormatTests
 {
     private static CultureInfo WasmEsCo()
@@ -115,5 +119,22 @@ public class TrazosFormatTests
         {
             TrazosFormat.ResetLookups();
         }
+    }
+
+    [Fact]
+    public void Neutral_culture_keeps_runtime_currency_and_formatting()
+    {
+        var es = new CultureInfo("es");
+
+        Assert.Equal(new RegionInfo("es").ISOCurrencySymbol, TrazosFormat.CurrencyOf(es));
+        Assert.Equal("€1.750.905,00", TrazosFormat.Money(1750905m, culture: es));
+        Assert.Equal("$1.750.905", TrazosFormat.Money(1750905m, "COP", es));
+    }
+
+    [Fact]
+    public void Invariant_culture_keeps_runtime_symbol_and_separator()
+    {
+        Assert.Equal("¤1,750,905.00", TrazosFormat.Money(1750905m, culture: CultureInfo.InvariantCulture));
+        Assert.Equal("$1,750,905", TrazosFormat.Money(1750905m, "COP", CultureInfo.InvariantCulture));
     }
 }

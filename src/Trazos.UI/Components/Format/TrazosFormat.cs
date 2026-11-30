@@ -50,7 +50,7 @@ public static class TrazosFormat
         var digits = decimals ?? CurrencyDigits(code, effective, currencyExplicit);
         var (sign, number) = SplitSign(FormatNumber(value, effective, digits, digits));
 
-        return string.Concat(sign, CurrencySymbol(code, effective, currencyExplicit), Separator(code, effective), number);
+        return string.Concat(sign, CurrencySymbol(code, effective, currencyExplicit), Separator(effective), number);
     }
 
     /// <summary>
@@ -80,9 +80,9 @@ public static class TrazosFormat
 
     private static bool TryResolveCultureCurrency(CultureInfo culture, out string code)
     {
-        if (culture.IsNeutralCulture || string.IsNullOrEmpty(culture.Name))
+        if (string.IsNullOrEmpty(culture.Name))
         {
-            // The invariant culture and the neutral ones have no region of their own.
+            // The invariant culture has no region of its own.
             code = string.Empty;
             return false;
         }
@@ -94,11 +94,14 @@ public static class TrazosFormat
             return true;
         }
 
-        var region = ExtractRegionCode(culture.Name);
-        if (region is not null && RegionCurrencies.TryGetValue(region, out var mapped))
+        if (!culture.IsNeutralCulture)
         {
-            code = mapped;
-            return true;
+            var region = ExtractRegionCode(culture.Name);
+            if (region is not null && RegionCurrencies.TryGetValue(region, out var mapped))
+            {
+                code = mapped;
+                return true;
+            }
         }
 
         code = string.Empty;
@@ -150,20 +153,22 @@ public static class TrazosFormat
     /// The space between the symbol and the number: the cultures that write
     /// <c>$ 1.750.905</c> keep it, the ones that write <c>$1,750,905.00</c> do not.
     /// </summary>
-    private static string Separator(string code, CultureInfo culture)
+    private static string Separator(CultureInfo culture)
     {
         if (culture.NumberFormat.CurrencyPositivePattern == 2)
         {
             return " ";
         }
 
-        // In Blazor WebAssembly, CurrencyPositivePattern is unreliable (often 0 even for es-CO).
-        // Fall back to the built-in table using the culture's currency (or the explicit code for neutral cultures).
-        var spaceLookupCode = !culture.IsNeutralCulture && !string.IsNullOrEmpty(culture.Name)
-            ? CurrencyOf(culture)
-            : code;
+        // Neutral and invariant cultures keep the runtime pattern without table fallback.
+        if (culture.IsNeutralCulture || string.IsNullOrEmpty(culture.Name))
+        {
+            return string.Empty;
+        }
 
-        return CommonCurrencies.TryGetValue(spaceLookupCode, out var data) && data.SpaceAfterSymbol
+        // In Blazor WebAssembly, CurrencyPositivePattern is unreliable (often 0 even for es-CO).
+        // Fall back to the built-in table using the specific culture's currency.
+        return CommonCurrencies.TryGetValue(CurrencyOf(culture), out var data) && data.SpaceAfterSymbol
             ? " "
             : string.Empty;
     }
@@ -174,8 +179,17 @@ public static class TrazosFormat
     /// </summary>
     private static string CurrencySymbol(string code, CultureInfo culture, bool currencyExplicit)
     {
+        if (string.IsNullOrEmpty(culture.Name))
+        {
+            return IsCultureCurrency(code, culture)
+                ? culture.NumberFormat.CurrencySymbol
+                : RuntimeCurrencies().TryGetValue(code, out var invRuntime)
+                    ? invRuntime.Symbol
+                    : CommonCurrencies.TryGetValue(code, out var invCommon) ? invCommon.Symbol : code;
+        }
+
         var trustCulture = IsCultureCurrency(code, culture)
-            || (!currencyExplicit && !culture.IsNeutralCulture && !string.IsNullOrEmpty(culture.Name));
+            || (!currencyExplicit && !culture.IsNeutralCulture);
 
         if (trustCulture && HasUsableSymbol(culture.NumberFormat.CurrencySymbol))
         {
@@ -198,25 +212,42 @@ public static class TrazosFormat
     /// <summary>The digits of the currency: the ones of the currency, or the ones of the culture.</summary>
     private static int CurrencyDigits(string code, CultureInfo culture, bool currencyExplicit)
     {
-        var hasKnownCurrency = currencyExplicit || TryResolveCultureCurrency(culture, out _);
-
-        if (hasKnownCurrency && CommonCurrencies.TryGetValue(code, out var commonData))
+        if (string.IsNullOrEmpty(culture.Name))
         {
-            return commonData.Digits;
+            return IsCultureCurrency(code, culture)
+                ? culture.NumberFormat.CurrencyDecimalDigits
+                : RuntimeCurrencies().TryGetValue(code, out var invRuntime)
+                    ? invRuntime.Digits
+                    : CommonCurrencies.TryGetValue(code, out var invCommon) ? invCommon.Digits : 2;
         }
 
-        if (IsCultureCurrency(code, culture)
-            || (!currencyExplicit && !culture.IsNeutralCulture && !string.IsNullOrEmpty(culture.Name)))
+        if (IsCultureCurrency(code, culture))
+        {
+            var resolvedByRuntime = IsValidCurrencyCode(SafeResolveRegionCurrency(culture.Name));
+            var resolvedByFallback = !resolvedByRuntime && TryResolveCultureCurrency(culture, out _);
+
+            // When RegionInfo fails for a known region (WASM), prefer CommonCurrencies so stale
+            // WASM CurrencyDecimalDigits (e.g. 2 for COP) don't leak; otherwise trust the culture.
+            return resolvedByFallback && CommonCurrencies.TryGetValue(code, out var cultureCommon)
+                ? cultureCommon.Digits
+                : culture.NumberFormat.CurrencyDecimalDigits;
+        }
+
+        if (!currencyExplicit && !culture.IsNeutralCulture)
         {
             return culture.NumberFormat.CurrencyDecimalDigits;
         }
 
-        return RuntimeCurrencies().TryGetValue(code, out var runtimeData) ? runtimeData.Digits : 2;
+        if (RuntimeCurrencies().TryGetValue(code, out var runtimeData))
+        {
+            return runtimeData.Digits;
+        }
+
+        return CommonCurrencies.TryGetValue(code, out var commonData) ? commonData.Digits : 2;
     }
 
     private static bool IsCultureCurrency(string code, CultureInfo culture) =>
         !culture.IsNeutralCulture
-        && !string.IsNullOrEmpty(culture.Name)
         && string.Equals(code, CurrencyOf(culture), StringComparison.OrdinalIgnoreCase);
 
     private static bool HasUsableSymbol(string? symbol) =>
