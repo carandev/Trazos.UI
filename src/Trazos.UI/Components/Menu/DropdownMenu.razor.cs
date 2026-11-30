@@ -32,13 +32,22 @@ public partial class DropdownMenu : IDisposable
     private bool _isOpen;
     private bool _watching;
     private bool _pendingFocus;
+    private bool _disposed;
     private int _activeIndex = -1;
     private string _filter = string.Empty;
+    private string? _loadingKey;
 
     private string TriggerId => $"{_id}-trigger";
     private string ListId => $"{_id}-list";
     private string FilterId => $"{_id}-filter";
     private string ItemId(int index) => $"{_id}-item-{index}";
+    private string ReasonId(int index) => $"{_id}-reason-{index}";
+    private static string ItemLoadingKey(DropdownMenuItem item, int index) =>
+        !string.IsNullOrEmpty(item.Id) ? $"id:{item.Id}" : $"idx:{index}";
+    private bool IsItemLoading(DropdownMenuItem item, int index) =>
+        item.Loading || _loadingKey == ItemLoadingKey(item, index);
+    private static bool HasDisabledReason(DropdownMenuItem item) =>
+        item.Disabled && !string.IsNullOrWhiteSpace(item.DisabledReason);
     private string RoleValue => Role == MenuRole.Listbox ? "listbox" : "menu";
     private string AlignValue => Align == MenuAlign.End ? "end" : "start";
 
@@ -133,7 +142,7 @@ public partial class DropdownMenu : IDisposable
         var items = VisibleItems;
         for (var i = 0; i < items.Count; i++)
         {
-            if (!items[i].IsSeparator && !items[i].Disabled)
+            if (!items[i].IsSeparator && !items[i].Disabled && !IsItemLoading(items[i], i))
             {
                 return i;
             }
@@ -147,7 +156,7 @@ public partial class DropdownMenu : IDisposable
         var items = VisibleItems;
         for (var i = items.Count - 1; i >= 0; i--)
         {
-            if (!items[i].IsSeparator && !items[i].Disabled)
+            if (!items[i].IsSeparator && !items[i].Disabled && !IsItemLoading(items[i], i))
             {
                 return i;
             }
@@ -168,7 +177,7 @@ public partial class DropdownMenu : IDisposable
         for (var i = 1; i <= items.Count; i++)
         {
             var index = ((from + (step * i)) % items.Count + items.Count) % items.Count;
-            if (!items[index].IsSeparator && !items[index].Disabled)
+            if (!items[index].IsSeparator && !items[index].Disabled && !IsItemLoading(items[index], index))
             {
                 return index;
             }
@@ -184,7 +193,7 @@ public partial class DropdownMenu : IDisposable
             return;
         }
 
-        if (FirstEnabled() < 0)
+        if (!VisibleItems.Any(item => !item.IsSeparator))
         {
             return;
         }
@@ -201,7 +210,7 @@ public partial class DropdownMenu : IDisposable
 
     private async Task CloseAsync(bool returnFocus = false)
     {
-        if (!_isOpen)
+        if (_disposed || !_isOpen)
         {
             return;
         }
@@ -351,28 +360,59 @@ public partial class DropdownMenu : IDisposable
             return;
         }
 
-        await SelectAsync(items[index]);
+        await SelectAsync(items[index], index);
     }
 
-    private async Task SelectAsync(DropdownMenuItem item)
+    private async Task SelectAsync(DropdownMenuItem item, int index)
     {
-        if (item.Disabled || item.IsSeparator)
+        if (item.Disabled || item.IsSeparator || IsItemLoading(item, index))
         {
             return;
         }
 
+        var key = ItemLoadingKey(item, index);
+
         // The action runs first, so a failure of the browser never swallows it.
-        if (item.OnClick.HasDelegate)
+        var clickTask = item.OnClick.HasDelegate ? item.OnClick.InvokeAsync() : Task.CompletedTask;
+        var selectTask = OnSelect.HasDelegate ? OnSelect.InvokeAsync(item) : Task.CompletedTask;
+
+        if (!clickTask.IsCompleted || !selectTask.IsCompleted)
         {
-            await item.OnClick.InvokeAsync();
+            _loadingKey = key;
+            if (!_disposed)
+            {
+                StateHasChanged();
+            }
+
+            try
+            {
+                await Task.WhenAll(clickTask, selectTask);
+                if (!_disposed)
+                {
+                    await CloseAsync(returnFocus: true);
+                }
+            }
+            finally
+            {
+                if (_loadingKey == key)
+                {
+                    _loadingKey = null;
+                }
+
+                if (!_disposed)
+                {
+                    StateHasChanged();
+                }
+            }
+
+            return;
         }
 
-        if (OnSelect.HasDelegate)
+        await Task.WhenAll(clickTask, selectTask);
+        if (!_disposed)
         {
-            await OnSelect.InvokeAsync(item);
+            await CloseAsync(returnFocus: true);
         }
-
-        await CloseAsync(returnFocus: true);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -422,7 +462,7 @@ public partial class DropdownMenu : IDisposable
     /// <summary>Moves the focus to an element of the page, with the library's own JS module.</summary>
     private async Task FocusAsync(string id)
     {
-        if (_module is null)
+        if (_disposed || _module is null)
         {
             return;
         }
@@ -439,7 +479,7 @@ public partial class DropdownMenu : IDisposable
 
     private async Task UnwatchAsync()
     {
-        if (!_watching)
+        if (_disposed || !_watching)
         {
             return;
         }
@@ -470,6 +510,7 @@ public partial class DropdownMenu : IDisposable
 
     public void Dispose()
     {
+        _disposed = true;
         _reference?.Dispose();
         _reference = null;
 

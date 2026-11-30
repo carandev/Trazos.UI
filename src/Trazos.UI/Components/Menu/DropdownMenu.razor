@@ -55,9 +55,14 @@
                 {
                     var position = index;
                     var item = VisibleItems[position];
+                    var isLoading = IsItemLoading(item, position);
+                    var hasReason = HasDisabledReason(item);
+                    var reasonId = hasReason ? ReasonId(position) : null;
+                    var reasonTitle = hasReason ? item.DisabledReason : null;
                     var itemClass = "trazos-menu-item"
                         + (item.Danger ? " trazos-menu-item-danger" : null)
                         + (item.Disabled ? " trazos-menu-item-disabled" : null)
+                        + (isLoading ? " trazos-menu-item-loading" : null)
                         + (position == _activeIndex ? " trazos-menu-item-active" : null);
 
                     @if (item.IsSeparator)
@@ -75,9 +80,12 @@
                                 role="option"
                                 aria-selected="@(SelectedId is not null && item.Id == SelectedId ? "true" : "false")"
                                 aria-disabled="@(item.Disabled ? "true" : null)"
+                                aria-busy="@(isLoading ? "true" : null)"
+                                aria-describedby="@reasonId"
+                                title="@reasonTitle"
                                 tabindex="-1"
-                                @onclick="() => SelectAsync(item)">
-                            @ItemContent(item)
+                                @onclick="() => SelectAsync(item, position)">
+                            @ItemContent(item, isLoading, reasonId)
                         </button>
                     }
                     else if (item.Href is not null)
@@ -85,10 +93,14 @@
                         <a id="@ItemId(position)"
                            class="@itemClass"
                            role="menuitem"
-                           href="@item.Href"
+                           href="@(item.Disabled ? null : item.Href)"
+                           aria-disabled="@(item.Disabled ? "true" : null)"
+                           aria-busy="@(isLoading ? "true" : null)"
+                           aria-describedby="@reasonId"
+                           title="@reasonTitle"
                            tabindex="-1"
-                           @onclick="() => SelectAsync(item)">
-                            @ItemContent(item)
+                           @onclick="() => SelectAsync(item, position)">
+                            @ItemContent(item, isLoading, reasonId)
                         </a>
                     }
                     else
@@ -98,9 +110,12 @@
                                 class="@itemClass"
                                 role="menuitem"
                                 tabindex="-1"
-                                disabled="@item.Disabled"
-                                @onclick="() => SelectAsync(item)">
-                            @ItemContent(item)
+                                aria-disabled="@(item.Disabled ? "true" : null)"
+                                aria-busy="@(isLoading ? "true" : null)"
+                                aria-describedby="@reasonId"
+                                title="@reasonTitle"
+                                @onclick="() => SelectAsync(item, position)">
+                            @ItemContent(item, isLoading, reasonId)
                         </button>
                     }
                 }
@@ -110,28 +125,34 @@
 </div>
 
 @code {
-    /// <summary>The text of an entry, plus the check of the chosen one in a listbox.</summary>
-    private RenderFragment ItemContent(DropdownMenuItem item) => builder =>
-    {
-        builder.OpenElement(0, "span");
-        builder.AddAttribute(1, "class", "trazos-menu-item-text");
-        if (item.ChildContent is not null)
-        {
-            builder.AddContent(2, item.ChildContent);
-        }
-        else
-        {
-            builder.AddContent(3, item.Text);
-        }
-        builder.CloseElement();
+    /// <summary>The text of an entry, plus optional disabled hint, loading spinner, or check mark.</summary>
+    private RenderFragment ItemContent(DropdownMenuItem item, bool isLoading, string? reasonId) => @<text>
+        <span class="trazos-menu-item-content">
+            <span class="trazos-menu-item-text">
+                @if (item.ChildContent is not null)
+                {
+                    @item.ChildContent
+                }
+                else
+                {
+                    @item.Text
+                }
+            </span>
+            @if (reasonId is not null)
+            {
+                <span id="@reasonId" class="trazos-menu-item-reason">@item.DisabledReason</span>
+            }
+        </span>
 
-        if (Role == MenuRole.Listbox && SelectedId is not null && item.Id == SelectedId)
+        @if (isLoading)
         {
-            builder.OpenElement(4, "span");
-            builder.AddAttribute(5, "class", "trazos-menu-item-check");
-            builder.AddAttribute(6, "aria-hidden", "true");
-            builder.AddContent(7, "✓");
-            builder.CloseElement();
+            <span class="trazos-menu-item-spinner" aria-hidden="true">
+                <LoadingSpinner />
+            </span>
         }
-    };
+        else if (Role == MenuRole.Listbox && SelectedId is not null && item.Id == SelectedId)
+        {
+            <span class="trazos-menu-item-check" aria-hidden="true">✓</span>
+        }
+    </text>;
 }

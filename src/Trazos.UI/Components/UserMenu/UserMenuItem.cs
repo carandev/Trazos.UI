@@ -32,6 +32,14 @@ public class UserMenuItem : ComponentBase, IDisposable
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Explains why the item is disabled, shown as a tooltip and hint.</summary>
+    [Parameter]
+    public string? DisabledReason { get; set; }
+
+    /// <summary>Shows a loading spinner on the item and prevents clicking it.</summary>
+    [Parameter]
+    public bool Loading { get; set; }
+
     /// <summary>Makes the item a separator line instead of an action.</summary>
     [Parameter]
     public bool IsSeparator { get; set; }
@@ -44,7 +52,7 @@ public class UserMenuItem : ComponentBase, IDisposable
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    private (string? Id, string Text, string? Href, bool Danger, bool Disabled, bool IsSeparator, bool HasContent)? _state;
+    private (string? Id, string Text, string? Href, bool Danger, bool Disabled, string? DisabledReason, bool Loading, bool IsSeparator, bool HasContent)? _state;
 
     protected override void OnInitialized()
     {
@@ -53,7 +61,7 @@ public class UserMenuItem : ComponentBase, IDisposable
 
     protected override void OnParametersSet()
     {
-        var current = (Id, Text, Href, Danger, Disabled, IsSeparator, ChildContent is not null);
+        var current = (Id, Text, Href, Danger, Disabled, DisabledReason, Loading, IsSeparator, ChildContent is not null);
         var previous = _state;
         _state = current;
 
@@ -70,6 +78,8 @@ public class UserMenuItem : ComponentBase, IDisposable
         Href = Href,
         Danger = Danger,
         Disabled = Disabled,
+        DisabledReason = DisabledReason,
+        Loading = Loading,
         IsSeparator = IsSeparator,
         OnClick = OnClick,
         ChildContent = ChildContent,

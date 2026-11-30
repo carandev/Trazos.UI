@@ -239,6 +239,248 @@ public class DropdownMenuTests : BunitContext
         Assert.Single(entries);
         Assert.Equal("Duplicate", entries[0].TextContent.Trim());
     }
+
+    [Fact]
+    public void A_loading_entry_shows_a_spinner_and_aria_busy_and_does_not_run()
+    {
+        var chosen = 0;
+        DropdownMenuItem[] loadingItems =
+        [
+            new() { Id = "sync", Text = "Sync", Loading = true, OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, () => chosen++) },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, loadingItems)
+            .Add(x => x.OnSelect, _ => chosen++));
+
+        cut.Find("button").Click();
+        var item = cut.FindAll("[role=menuitem]").Single();
+
+        Assert.Equal("true", item.GetAttribute("aria-busy"));
+        Assert.NotNull(item.QuerySelector(".loading-spinner"));
+
+        item.Click();
+        Assert.Equal(0, chosen);
+        Assert.NotEmpty(cut.FindAll("[role=menu]"));
+    }
+
+    [Fact]
+    public async Task An_async_click_keeps_the_menu_open_with_a_spinner_and_closes_when_it_completes()
+    {
+        var tcs = new TaskCompletionSource();
+        var clicks = 0;
+        DropdownMenuItem[] asyncItems =
+        [
+            new()
+            {
+                Id = "approve",
+                Text = "Approve",
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () =>
+                {
+                    clicks++;
+                    await tcs.Task;
+                }),
+            },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, asyncItems));
+
+        cut.Find("button").Click();
+        var item = Item(cut, "Approve");
+        var firstClick = cut.InvokeAsync(() => item.Click());
+
+        await cut.WaitForAssertionAsync(() =>
+        {
+            var current = cut.FindAll("[role=menuitem]").Single();
+            Assert.Equal("true", current.GetAttribute("aria-busy"));
+            Assert.NotNull(current.QuerySelector(".loading-spinner"));
+        });
+        Assert.Equal(1, clicks);
+        Assert.NotEmpty(cut.FindAll("[role=menu]"));
+
+        // Second click while loading must not re-invoke the handler.
+        cut.FindAll("[role=menuitem]").Single().Click();
+        Assert.Equal(1, clicks);
+
+        tcs.SetResult();
+        await firstClick;
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[role=menu]")));
+        Assert.Equal("false", cut.Find("button").GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
+    public void A_disabled_entry_with_a_reason_exposes_it_via_aria_describedby_and_title_and_stays_focusable()
+    {
+        var chosen = 0;
+        DropdownMenuItem[] itemsWithReason =
+        [
+            new() { Id = "approve", Text = "Approve", Disabled = true, DisabledReason = "Already approved" },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, itemsWithReason)
+            .Add(x => x.OnSelect, _ => chosen++));
+
+        cut.Find("button").Click();
+        var item = cut.FindAll("[role=menuitem]").Single();
+
+        Assert.False(item.HasAttribute("disabled"));
+        Assert.Equal("true", item.GetAttribute("aria-disabled"));
+        Assert.Equal("-1", item.GetAttribute("tabindex"));
+        Assert.Equal("Already approved", item.GetAttribute("title"));
+
+        var describedBy = item.GetAttribute("aria-describedby");
+        Assert.False(string.IsNullOrWhiteSpace(describedBy));
+        var reasonEl = cut.Find($"#{describedBy}");
+        Assert.Equal("Already approved", reasonEl.TextContent.Trim());
+
+        item.Click();
+        Assert.Equal(0, chosen);
+        Assert.NotEmpty(cut.FindAll("[role=menu]"));
+    }
+
+    [Fact]
+    public void UserMenuItem_forwards_Loading_and_DisabledReason()
+    {
+        var cut = Render<UserMenu>(p => p
+            .Add(x => x.Name, "Ana")
+            .AddChildContent<UserMenuItem>(item => item
+                .Add(x => x.Text, "Export")
+                .Add(x => x.Loading, true)
+                .Add(x => x.Disabled, true)
+                .Add(x => x.DisabledReason, "Pending approval")));
+
+        cut.Find("button").Click();
+        var menuItem = cut.FindAll("[role=menuitem]").Single();
+        Assert.Equal("true", menuItem.GetAttribute("aria-busy"));
+        Assert.Equal("Pending approval", menuItem.GetAttribute("title"));
+    }
+
+    [Fact]
+    public async Task A_throwing_OnClick_clears_loading_and_leaves_menu_open()
+    {
+        var tcs = new TaskCompletionSource();
+        DropdownMenuItem[] asyncItems =
+        [
+            new()
+            {
+                Id = "fail",
+                Text = "Fail",
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () => await tcs.Task),
+            },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, asyncItems));
+
+        cut.Find("button").Click();
+        var pending = Item(cut, "Fail").ClickAsync(new MouseEventArgs());
+
+        await cut.WaitForAssertionAsync(() =>
+            Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
+
+        tcs.SetException(new InvalidOperationException("boom"));
+        await pending;
+
+        var ex = await Renderer.UnhandledException;
+        Assert.IsType<InvalidOperationException>(ex);
+
+        var item = cut.FindAll("[role=menuitem]").Single();
+        Assert.Null(item.GetAttribute("aria-busy"));
+        Assert.Null(item.QuerySelector(".loading-spinner"));
+        Assert.NotEmpty(cut.FindAll("[role=menu]"));
+    }
+
+    [Fact]
+    public async Task Disposing_while_an_async_click_is_pending_does_not_throw_when_it_completes()
+    {
+        var tcs = new TaskCompletionSource();
+        DropdownMenuItem[] asyncItems =
+        [
+            new()
+            {
+                Id = "approve",
+                Text = "Approve",
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () => await tcs.Task),
+            },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, asyncItems));
+
+        cut.Find("button").Click();
+        var pending = cut.InvokeAsync(() => Item(cut, "Approve").Click());
+
+        await cut.WaitForAssertionAsync(() =>
+            Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
+
+        cut.Instance.Dispose();
+        tcs.SetResult();
+        await pending;
+    }
+
+    [Fact]
+    public void A_disabled_entry_with_Href_renders_no_href()
+    {
+        DropdownMenuItem[] linkItems =
+        [
+            new() { Id = "copy", Text = "Duplicate", Href = "/payroll/12", Disabled = true },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, linkItems));
+
+        cut.Find("button").Click();
+        var item = cut.FindAll("[role=menuitem]").Single();
+
+        Assert.False(item.HasAttribute("href"));
+        Assert.Equal("true", item.GetAttribute("aria-disabled"));
+    }
+
+    [Fact]
+    public async Task Re_rendering_with_new_DropdownMenuItem_instances_while_pending_keeps_loading()
+    {
+        var tcs = new TaskCompletionSource();
+        var clicks = 0;
+        DropdownMenuItem[] MakeItems() =>
+        [
+            new()
+            {
+                Id = "approve",
+                Text = "Approve",
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () =>
+                {
+                    clicks++;
+                    await tcs.Task;
+                }),
+            },
+        ];
+
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, MakeItems()));
+
+        cut.Find("button").Click();
+        var pending = cut.InvokeAsync(() => Item(cut, "Approve").Click());
+
+        await cut.WaitForAssertionAsync(() =>
+            Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
+
+        // Parent re-renders with fresh DropdownMenuItem instances.
+        cut.Render(p => p.Add(x => x.Items, MakeItems()));
+
+        var itemAfterRerender = cut.FindAll("[role=menuitem]").Single();
+        Assert.Equal("true", itemAfterRerender.GetAttribute("aria-busy"));
+        Assert.NotNull(itemAfterRerender.QuerySelector(".loading-spinner"));
+
+        itemAfterRerender.Click();
+        Assert.Equal(1, clicks);
+
+        tcs.SetResult();
+        await pending;
+    }
 }
 
 /// <summary>RowActions is the DropdownMenu of the secondary actions of a row.</summary>
