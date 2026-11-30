@@ -4,6 +4,7 @@ using Trazos.UI.Components;
 
 namespace Trazos.UI.Tests.Display;
 
+[Collection("TrazosFormat")]
 public class MoneyTests : BunitContext
 {
     private static readonly CultureInfo EsCo = new("es-CO");

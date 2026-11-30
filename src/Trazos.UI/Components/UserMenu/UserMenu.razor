@@ -1,0 +1,35 @@
+@namespace Trazos.UI.Components
+
+<CascadingValue Value="this" IsFixed="true">
+    <div style="display: none;" aria-hidden="true">
+        @ChildContent
+    </div>
+
+    <div class="trazos-user-menu @Class" @attributes="AdditionalAttributes">
+        <DropdownMenu Items="AllItems"
+                      Label="@Label"
+                      Align="Align"
+                      Disabled="Disabled"
+                      OnSelect="HandleSelectAsync">
+            <Trigger>
+                @if (!string.IsNullOrWhiteSpace(AvatarUrl))
+                {
+                    <img class="trazos-user-menu-avatar" src="@AvatarUrl" alt="" aria-hidden="true" />
+                }
+                else if (ResolvedInitials is not null)
+                {
+                    <span class="trazos-user-menu-initials" aria-hidden="true">@ResolvedInitials</span>
+                }
+                @if (!string.IsNullOrEmpty(DisplayName))
+                {
+                    <span class="trazos-user-menu-name">@DisplayName</span>
+                }
+                <span class="trazos-user-menu-arrow" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </span>
+            </Trigger>
+        </DropdownMenu>
+    </div>
+</CascadingValue>

@@ -116,6 +116,8 @@ public sealed class TrazosLocalization
     // Menus
     /// <summary>Accessible name of the trigger of a row-actions menu.</summary>
     public string RowActionsLabel { get; set; } = "More actions";
+    /// <summary>Accessible name of the user menu trigger.</summary>
+    public string UserMenuLabel { get; set; } = "User menu";
 
     // Context switcher
     /// <summary>Accessible name of the context selector.</summary>
@@ -199,6 +201,7 @@ public sealed class TrazosLocalization
         ShellEnvironmentBadgeFormat = "Ejecutando en modo {0}",
         AlertDismissLabel = "Descartar",
         RowActionsLabel = "Más acciones",
+        UserMenuLabel = "Menú de usuario",
         ContextSwitcherLabel = "Contexto activo",
         ContextSwitcherPlaceholder = "Selecciona…",
         ContextSwitcherFilterLabel = "Filtrar contextos",

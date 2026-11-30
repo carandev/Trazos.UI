@@ -7,7 +7,7 @@
 
     <!-- NuGet Package Properties -->
     <PackageId>Trazos.UI</PackageId>
-    <VersionPrefix>3.3.1</VersionPrefix>
+    <VersionPrefix>3.4.0</VersionPrefix>
     <Authors>carandev</Authors>
     <Description>A warm, artisanal, hand-crafted Blazor component library and design system with organic sketch borders, warm paper/parchment tones, and accessible primitives.</Description>
     <PackageTags>blazor;ui;components;design-system;sketch;hand-crafted;razor-components</PackageTags>
@@ -23,6 +23,10 @@
 
   <ItemGroup>
     <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Trazos.UI.Tests" />
   </ItemGroup>
 
   <ItemGroup>

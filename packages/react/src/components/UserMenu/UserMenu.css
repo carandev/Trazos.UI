@@ -1,0 +1,58 @@
+/* ========================================
+   USER MENU - Trazos UI (Calidez y Bordes Vivos)
+   ======================================== */
+
+.trazos-user-menu {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.trazos-user-menu-avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.trazos-user-menu-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: var(--trazos-olive-soft);
+  color: var(--trazos-olive-text-strong);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.trazos-user-menu-name {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trazos-user-menu-arrow {
+  display: inline-flex;
+  align-items: center;
+  color: var(--trazos-text-muted);
+  flex-shrink: 0;
+}
+
+.trazos-user-menu-arrow svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .trazos-user-menu-name {
+    max-width: 7.5rem;
+  }
+}
