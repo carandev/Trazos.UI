@@ -72,16 +72,20 @@
                 }
             </tbody>
 
-            @if (TableFooter != null)
+            @if (TableFooter != null || TableFooterRows != null)
             {
                 <tfoot class="trazos-table-foot">
-                    <tr>
-                        @TableFooter
-                        @if (RowActions != null)
-                        {
-                            <td></td>
-                        }
-                    </tr>
+                    @if (TableFooter != null)
+                    {
+                        <tr>
+                            @TableFooter
+                            @if (RowActions != null)
+                            {
+                                <td class="@(StickyLastColumn ? "trazos-table-sticky-last" : null)"></td>
+                            }
+                        </tr>
+                    }
+                    @TableFooterRows
                 </tfoot>
             }
         </table>

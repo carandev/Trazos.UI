@@ -1,7 +1,8 @@
-import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, KeyboardEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
 import { TrazosLink } from '../Link/TrazosLinkProvider';
+import { LoadingSpinner } from '../LoadingSpinner';
 import './DropdownMenu.css';
 
 /** The ARIA role of the popup: a menu of actions or a list of choices. */
@@ -22,12 +23,16 @@ export interface DropdownMenuItem {
   danger?: boolean;
   /** Shows the entry but does not let the user choose it. */
   disabled?: boolean;
+  /** Explains why the entry is disabled, shown as a tooltip and hint. */
+  disabledReason?: string;
+  /** Shows a loading spinner on the entry and prevents clicking it. */
+  loading?: boolean;
   /** Makes the entry a separator line instead of an action. */
   isSeparator?: boolean;
   /** Extra text the filter of a long list looks at. */
   keywords?: string;
   /** Runs when the entry is chosen. */
-  onSelect?: () => void;
+  onSelect?: () => void | Promise<void>;
   /** Replaces the text of the entry. */
   children?: ReactNode;
 }
@@ -59,7 +64,7 @@ export interface DropdownMenuProps
   /** Placeholder of the filter box. */
   filterPlaceholder?: string;
   /** Called with the entry that was chosen. */
-  onSelect?: (item: DropdownMenuItem) => void;
+  onSelect?: (item: DropdownMenuItem) => void | Promise<void>;
   /** Called when the menu opens or closes. */
   onOpenChange?: (open: boolean) => void;
 }
@@ -101,6 +106,7 @@ export function DropdownMenu({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [filter, setFilter] = useState('');
   const [focusTarget, setFocusTarget] = useState<'filter' | 'item'>('item');
+  const [loadingKey, setLoadingKey] = useState<string | null>(null);
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
@@ -108,6 +114,22 @@ export function DropdownMenu({
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   // The menu knows whether it is open even when the state has not been rendered yet.
   const openRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const reasonId = (index: number) => `${baseId}-reason-${index}`;
+  const itemLoadingKey = (item: DropdownMenuItem, index: number): string =>
+    item.id != null && item.id !== '' ? `id:${item.id}` : `idx:${index}`;
+  const isItemLoading = (item: DropdownMenuItem, index: number): boolean =>
+    (item.loading ?? false) || loadingKey === itemLoadingKey(item, index);
+  const hasDisabledReason = (item: DropdownMenuItem): boolean =>
+    Boolean(item.disabled && item.disabledReason?.trim());
 
   const visibleItems = useMemo(() => {
     const needle = filter.trim().toLocaleLowerCase();
@@ -122,10 +144,10 @@ export function DropdownMenu({
 
   const isEnabled = (index: number): boolean => {
     const item = visibleItems[index];
-    return item !== undefined && !item.isSeparator && !item.disabled;
+    return item !== undefined && !item.isSeparator && !item.disabled && !isItemLoading(item, index);
   };
 
-  const firstEnabled = (): number => visibleItems.findIndex((item) => !item.isSeparator && !item.disabled);
+  const firstEnabled = (): number => visibleItems.findIndex((item, index) => !item.isSeparator && !item.disabled && !isItemLoading(item, index));
 
   const lastEnabled = (): number => {
     for (let index = visibleItems.length - 1; index >= 0; index--) {
@@ -147,7 +169,7 @@ export function DropdownMenu({
   const open = useCallback(
     (active: number) => {
       if (disabled || openRef.current) return;
-      if (!visibleItems.some((item) => !item.isSeparator && !item.disabled)) return;
+      if (!visibleItems.some((item) => !item.isSeparator)) return;
       openRef.current = true;
       setIsOpen(true);
       setActiveIndex(active);
@@ -234,10 +256,38 @@ export function DropdownMenu({
     };
   }, [isOpen, align, close]);
 
-  const select = (item: DropdownMenuItem): void => {
-    if (item.disabled || item.isSeparator) return;
-    item.onSelect?.();
-    onSelect?.(item);
+  const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+    value != null &&
+    (typeof value === 'object' || typeof value === 'function') &&
+    typeof (value as PromiseLike<unknown>).then === 'function';
+
+  const select = (item: DropdownMenuItem, index: number): void => {
+    if (item.disabled || item.isSeparator || isItemLoading(item, index)) return;
+    const key = itemLoadingKey(item, index);
+    const itemResult = item.onSelect?.();
+    const menuResult = onSelect?.(item);
+    const pending: PromiseLike<unknown>[] = [];
+    if (isThenable(itemResult)) pending.push(itemResult);
+    if (isThenable(menuResult)) pending.push(menuResult);
+
+    if (pending.length > 0) {
+      setLoadingKey(key);
+      void Promise.all(pending).then(
+        () => {
+          if (!mountedRef.current) return;
+          setLoadingKey((current) => (current === key ? null : current));
+          close(true);
+        },
+        (error: unknown) => {
+          if (mountedRef.current) {
+            setLoadingKey((current) => (current === key ? null : current));
+          }
+          console.error(error);
+        },
+      );
+      return;
+    }
+
     if (item.href !== undefined) {
       // The link has to stay in the page until the browser follows it.
       window.setTimeout(() => {
@@ -252,7 +302,7 @@ export function DropdownMenu({
     const index = activeIndex >= 0 ? activeIndex : firstEnabled();
     const item = visibleItems[index];
     if (item === undefined) return;
-    select(item);
+    select(item, index);
   };
 
   const handleTriggerClick = () => {
@@ -349,13 +399,33 @@ export function DropdownMenu({
   };
 
   const renderItem = (item: DropdownMenuItem, index: number) => {
+    const isLoading = isItemLoading(item, index);
+    const hasReason = hasDisabledReason(item);
+    const reasonIdValue = hasReason ? reasonId(index) : undefined;
+    const reasonTitle = hasReason ? item.disabledReason : undefined;
+
     const content = (
       <>
-        <span className="trazos-menu-item-text">{item.children ?? item.text}</span>
-        {role === 'listbox' && selectedId != null && item.id === selectedId && (
-          <span className="trazos-menu-item-check" aria-hidden="true">
-            ✓
+        <span className="trazos-menu-item-content">
+          <span className="trazos-menu-item-text">{item.children ?? item.text}</span>
+          {reasonIdValue !== undefined && (
+            <span id={reasonIdValue} className="trazos-menu-item-reason">
+              {item.disabledReason}
+            </span>
+          )}
+        </span>
+        {isLoading ? (
+          <span className="trazos-menu-item-spinner" aria-hidden="true">
+            <LoadingSpinner />
           </span>
+        ) : (
+          role === 'listbox' &&
+          selectedId != null &&
+          item.id === selectedId && (
+            <span className="trazos-menu-item-check" aria-hidden="true">
+              ✓
+            </span>
+          )
         )}
       </>
     );
@@ -364,6 +434,7 @@ export function DropdownMenu({
       'trazos-menu-item',
       item.danger && 'trazos-menu-item-danger',
       item.disabled && 'trazos-menu-item-disabled',
+      isLoading && 'trazos-menu-item-loading',
       index === activeIndex && 'trazos-menu-item-active',
     );
     const setRef = (node: HTMLElement | null) => {
@@ -380,10 +451,13 @@ export function DropdownMenu({
           role="option"
           aria-selected={selectedId != null && item.id === selectedId}
           aria-disabled={item.disabled || undefined}
+          aria-busy={isLoading || undefined}
+          aria-describedby={reasonIdValue}
+          title={reasonTitle}
           tabIndex={-1}
           ref={setRef}
           onClick={() => {
-            select(item);
+            select(item, index);
           }}
         >
           {content}
@@ -391,7 +465,7 @@ export function DropdownMenu({
       );
     }
 
-    if (item.href !== undefined) {
+    if (item.href !== undefined && !item.disabled) {
       return (
         <TrazosLink
           key={index}
@@ -399,10 +473,16 @@ export function DropdownMenu({
           className={itemClass}
           role="menuitem"
           href={item.href}
+          aria-busy={isLoading || undefined}
+          aria-describedby={reasonIdValue}
+          title={reasonTitle}
           tabIndex={-1}
           ref={setRef}
-          onClick={() => {
-            select(item);
+          onClick={(event) => {
+            if (isLoading) {
+              event.preventDefault();
+            }
+            select(item, index);
           }}
         >
           {content}
@@ -418,10 +498,13 @@ export function DropdownMenu({
         className={itemClass}
         role="menuitem"
         tabIndex={-1}
-        disabled={item.disabled}
+        aria-disabled={item.disabled || undefined}
+        aria-busy={isLoading || undefined}
+        aria-describedby={reasonIdValue}
+        title={reasonTitle}
         ref={setRef}
         onClick={() => {
-          select(item);
+          select(item, index);
         }}
       >
         {content}

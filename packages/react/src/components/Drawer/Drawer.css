@@ -120,3 +120,11 @@
     gap: 0.35rem;
     background-color: var(--trazos-panel);
 }
+
+@media print {
+    .trazos-touch-area,
+    .trazos-drawer-overlay,
+    .trazos-drawer {
+        display: none !important;
+    }
+}

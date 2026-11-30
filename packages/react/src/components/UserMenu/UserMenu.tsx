@@ -17,10 +17,14 @@ export interface UserMenuItemProps {
   danger?: boolean;
   /** Shows the item but does not let the user choose it. */
   disabled?: boolean;
+  /** Explains why the item is disabled, shown as a tooltip and hint. */
+  disabledReason?: string;
+  /** Shows a loading spinner on the item and prevents clicking it. */
+  loading?: boolean;
   /** Makes the item a separator line instead of an action. */
   isSeparator?: boolean;
   /** Runs when the item is chosen. */
-  onSelect?: () => void;
+  onSelect?: () => void | Promise<void>;
   /** Content of the item. */
   children?: ReactNode;
 }
@@ -52,7 +56,7 @@ export interface UserMenuProps extends Omit<ComponentPropsWithRef<'div'>, 'onSel
   /** Menu entries as data, in addition to or instead of `UserMenuItem` children. */
   items?: readonly DropdownMenuItem[];
   /** Called when a menu entry is chosen. */
-  onSelect?: (item: DropdownMenuItem) => void;
+  onSelect?: (item: DropdownMenuItem) => void | Promise<void>;
   /** Declarative `UserMenuItem` entries. */
   children?: ReactNode;
 }
@@ -124,6 +128,8 @@ export function UserMenu({
         href: props.href,
         danger: props.danger,
         disabled: props.disabled,
+        disabledReason: props.disabledReason,
+        loading: props.loading,
         isSeparator: props.isSeparator,
         onSelect: props.onSelect,
         children: props.children,

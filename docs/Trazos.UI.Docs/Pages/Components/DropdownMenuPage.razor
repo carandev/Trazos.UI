@@ -90,9 +90,10 @@
     [
         new() { Id = "view", Text = L.T("Open in the browser", "Abrir en el navegador"), Href = "components/dropdown-menu" },
         new() { Id = "duplicate", Text = L.T("Duplicate", "Duplicar") },
+        new() { Id = "sync", Text = L.T("Sync", "Sincronizar"), Loading = true },
         new() { IsSeparator = true },
         new() { Id = "delete", Text = L.T("Delete", "Eliminar"), Danger = true },
-        new() { Id = "renew", Text = L.T("Renew", "Renovar"), Disabled = true },
+        new() { Id = "renew", Text = L.T("Renew", "Renovar"), Disabled = true, DisabledReason = L.T("Already renewed for this period", "Ya renovado para este periodo") },
     ];
 
     private void OnSelect(DropdownMenuItem item) => _chosen = item.Text;
@@ -137,9 +138,10 @@
             [
                 new() { Id = "open", Text = "Open in the browser", Href = "components/dropdown-menu" },
                 new() { Id = "duplicate", Text = "Duplicate" },
+                new() { Id = "sync", Text = "Sync", Loading = true },
                 new() { IsSeparator = true },
                 new() { Id = "delete", Text = "Delete", Danger = true },
-                new() { Id = "renew", Text = "Renew", Disabled = true },
+                new() { Id = "renew", Text = "Renew", Disabled = true, DisabledReason = "Already renewed for this period" },
             ];
         }
         """;
@@ -195,6 +197,8 @@
         new("Href", "string?", null, L.T("When set, the entry is a link to this address.", "Si se define, la entrada es un enlace a esta dirección.")),
         new("Danger", "bool", "false", L.T("Draws the entry in the danger style.", "Dibuja la entrada en el estilo de peligro.")),
         new("Disabled", "bool", "false", L.T("Shows the entry but does not let the user choose it.", "Muestra la entrada pero no deja elegirla.")),
+        new("DisabledReason", "string?", null, L.T("Explains why the entry is disabled, exposed via aria-describedby, title and a visible hint.", "Explica por qué la entrada está deshabilitada, expuesta mediante aria-describedby, title y una pista visible.")),
+        new("Loading", "bool", "false", L.T("Shows a loading spinner and aria-busy=\"true\" on the entry while preventing clicks. Async OnClick handlers also activate this state automatically until completion.", "Muestra un indicador de carga y aria-busy=\"true\" en la entrada mientras evita clics. Los manejadores OnClick asíncronos también activan este estado automáticamente hasta completar.")),
         new("IsSeparator", "bool", "false", L.T("Makes the entry a separator line.", "Convierte la entrada en una línea separadora.")),
         new("Keywords", "string?", null, L.T("Extra text the filter of a long list looks at.", "Texto extra que mira el filtro de una lista larga.")),
         new("OnClick", "EventCallback", null, L.T("Runs when the entry is chosen.", "Se ejecuta cuando se elige la entrada.")),
@@ -208,9 +212,11 @@
         new("href", "string", null, L.T("When set, the entry is a link to this address.", "Si se define, la entrada es un enlace a esta dirección.")),
         new("danger", "boolean", "false", L.T("Draws the entry in the danger style.", "Dibuja la entrada en el estilo de peligro.")),
         new("disabled", "boolean", "false", L.T("Shows the entry but does not let the user choose it.", "Muestra la entrada pero no deja elegirla.")),
+        new("disabledReason", "string", null, L.T("Explains why the entry is disabled, exposed via aria-describedby, title and a visible hint.", "Explica por qué la entrada está deshabilitada, expuesta mediante aria-describedby, title y una pista visible.")),
+        new("loading", "boolean", "false", L.T("Shows a loading spinner and aria-busy=\"true\" on the entry while preventing clicks. Async onSelect handlers also activate this state automatically until resolved.", "Muestra un indicador de carga y aria-busy=\"true\" en la entrada mientras evita clics. Los manejadores onSelect asíncronos también activan este estado automáticamente hasta resolverse.")),
         new("isSeparator", "boolean", "false", L.T("Makes the entry a separator line.", "Convierte la entrada en una línea separadora.")),
         new("keywords", "string", null, L.T("Extra text the filter of a long list looks at.", "Texto extra que mira el filtro de una lista larga.")),
-        new("onSelect", "() => void", null, L.T("Runs when the entry is chosen.", "Se ejecuta cuando se elige la entrada.")),
+        new("onSelect", "() => void | Promise<void>", null, L.T("Runs when the entry is chosen.", "Se ejecuta cuando se elige la entrada.")),
         new("children", "ReactNode", null, L.T("Replaces the text of the entry.", "Reemplaza el texto de la entrada.")),
     ];
 

@@ -81,6 +81,18 @@ describe('DateRangeInput', () => {
     render(<DateRangeInput label="Vacations" error="Pick the period." />);
     expect(screen.getAllByRole('alert')).toHaveLength(1);
     expect(screen.getByRole('alert')).toHaveTextContent('Pick the period.');
+    expect(inputs()[0]).toHaveAttribute('aria-invalid', 'true');
+    expect(inputs()[1]).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('sets aria-invalid on both inputs when the end date is before the start date, and omits it when valid', () => {
+    const { rerender } = render(<DateRangeInput label="Vacations" start="2026-11-27" end="2026-11-01" />);
+    expect(inputs()[0]).toHaveAttribute('aria-invalid', 'true');
+    expect(inputs()[1]).toHaveAttribute('aria-invalid', 'true');
+
+    rerender(<DateRangeInput label="Vacations" start="2026-11-01" end="2026-11-27" />);
+    expect(inputs()[0]).not.toHaveAttribute('aria-invalid');
+    expect(inputs()[1]).not.toHaveAttribute('aria-invalid');
   });
 
   it('has no accessibility violations', async () => {

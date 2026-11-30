@@ -42,6 +42,20 @@
         </p>
     }
 
+    <DemoBlock Title="@L.T("Type a name to delete", "Escribir un nombre para eliminar")"
+               Description="@F.Pick(L.T("IDialogService.ConfirmDeleteAsync (or ConfirmDialogOptions.RequiredText) disables the confirm button until the user types the exact name, ignoring surrounding whitespace.", "IDialogService.ConfirmDeleteAsync (o ConfirmDialogOptions.RequiredText) deshabilita el botón de confirmar hasta que la persona escriba el nombre exacto, ignorando espacios alrededor."), L.T("useConfirmDelete() (or requireText on confirm) disables the confirm button until the user types the exact name, ignoring surrounding whitespace.", "useConfirmDelete() (o requireText en confirm) deshabilita el botón de confirmar hasta que la persona escriba el nombre exacto, ignorando espacios alrededor."))"
+               Code="@TypedDeleteCode" React="confirm-dialog/typed-delete">
+        <div class="docs-stack">
+            <div class="docs-row">
+                <Button Variant="ButtonVariant.Wine" OnClick="TypedDeleteAsync">
+                    <LeadingIcon>@Icons.Trash</LeadingIcon>
+                    <ChildContent>@L.T("Delete contract", "Eliminar contrato")</ChildContent>
+                </Button>
+            </div>
+            <p class="docs-demo-output">@L.T("Last answer:", "Última respuesta:") <strong>@TypedDeleteLabel</strong></p>
+        </div>
+    </DemoBlock>
+
     <DemoBlock Title="@L.T("Ask for a reason", "Pedir un motivo")"
                Description="@F.Pick(L.T("IPromptDialogService.PromptAsync requires typed text before confirming, with required and minimum-length checks. It is shown by the same ConfirmDialogContainer.", "IPromptDialogService.PromptAsync exige escribir un texto antes de confirmar, con validación de obligatorio y largo mínimo. Lo muestra el mismo ConfirmDialogContainer."), L.T("usePrompt() returns prompt(options), which requires typed text before confirming, with required and minimum-length checks. Approve asks for an optional comment. It is shown by the same ConfirmDialogProvider.", "usePrompt() devuelve prompt(options), que exige escribir un texto antes de confirmar, con validación de obligatorio y largo mínimo. Aprobar pide un comentario opcional. Lo muestra el mismo ConfirmDialogProvider."))"
                Code="@PromptCode" React="confirm-dialog/prompt">
@@ -240,6 +254,43 @@
     ];
 
     private string _answer = "none";
+    private string _typedDeleteAnswer = "none";
+
+    private string TypedDeleteLabel => _typedDeleteAnswer switch
+    {
+        "confirmed" => L.T("confirmed", "confirmado"),
+        "cancelled" => L.T("cancelled", "cancelado"),
+        _ => L.T("none", "ninguna"),
+    };
+
+    private async Task TypedDeleteAsync()
+    {
+        var confirmed = await Dialogs.ConfirmDeleteAsync(
+            name: "Contrato-001",
+            message: L.T("This permanently removes the contract and its attachments. This action cannot be undone.", "Esto elimina permanentemente el contrato y sus adjuntos. Esta acción no se puede deshacer."),
+            title: L.T("Delete contract?", "¿Eliminar contrato?"),
+            confirmText: L.T("Delete", "Eliminar"),
+            cancelText: L.T("Cancel", "Cancelar"),
+            inputLabel: L.T("Type Contrato-001 to confirm", "Escribe Contrato-001 para confirmar"));
+
+        _typedDeleteAnswer = confirmed ? "confirmed" : "cancelled";
+    }
+
+    private const string TypedDeleteCode = """
+        @inject IDialogService Dialogs
+
+        <Button Variant="ButtonVariant.Wine" OnClick="DeleteContractAsync">Delete contract</Button>
+
+        @code {
+            private async Task DeleteContractAsync()
+            {
+                if (await Dialogs.ConfirmDeleteAsync("Contrato-001"))
+                {
+                    await Api.DeleteContractAsync("Contrato-001");
+                }
+            }
+        }
+        """;
 
     private string AnswerLabel => _answer switch
     {
@@ -287,6 +338,7 @@
     [
         new("ConfirmAsync(options)", "Task<bool>", null, L.T("Shows the dialog. True when confirmed, false when cancelled.", "Muestra el diálogo. Devuelve true si se confirma y false si se cancela.")),
         new("ConfirmAsync(message, title, confirmText, cancelText, confirmVariant)", "Task<bool>", null, L.T("Shortcut with the same defaults as ConfirmDialogOptions.", "Atajo con los mismos valores predeterminados que ConfirmDialogOptions.")),
+        new("ConfirmDeleteAsync(name, message?, title?, confirmText?, cancelText?, inputLabel?)", "Task<bool>", null, L.T("Requires typing name (ordinal match, ignoring surrounding whitespace) before enabling the Wine confirm button, using localized defaults.", "Exige escribir name (coincidencia ordinal exacta, ignorando espacios alrededor) antes de habilitar el botón Wine, con textos localizados.")),
     ];
 
     private IReadOnlyList<ApiParam> OptionParams =>
@@ -297,6 +349,8 @@
         new("CancelText", "string", "\"Cancelar\"", L.T("Label of the cancel button.", "Texto del botón de cancelar.")),
         new("ConfirmVariant", "ButtonVariant", "Primary", L.T("Use Wine for destructive actions.", "Usa Wine para acciones destructivas.")),
         new("Size", "string", "\"small\"", L.T("Modal size.", "Tamaño del modal.")),
+        new("RequiredText", "string?", "null", L.T("Init-only property: when set, disables the confirm button until the user types this exact text.", "Propiedad init: si se indica, deshabilita el botón de confirmar hasta que se escriba este texto exacto.")),
+        new("InputLabel", "string?", "null", L.T("Init-only property: custom label for the confirmation input; defaults to the localized instruction.", "Propiedad init: etiqueta del campo de confirmación; por defecto usa la instrucción localizada.")),
     ];
 
     private const string ReactSetupCode = """
@@ -313,6 +367,7 @@
     [
         new("confirm(options)", "Promise<boolean>", null, L.T("Shows the dialog. Resolves true when confirmed, false when cancelled, closed or dismissed with Escape.", "Muestra el diálogo. Se resuelve en true si se confirma y en false si se cancela, se cierra o se descarta con Escape.")),
         new("confirm(message, overrides?)", "Promise<boolean>", null, L.T("Shortcut: overrides takes every ConfirmDialogOptions field except message.", "Atajo: overrides acepta todos los campos de ConfirmDialogOptions salvo message.")),
+        new("useConfirmDelete()", "(name, overrides?) => Promise<boolean>", null, L.T("Requires typing name (case-sensitive match, ignoring surrounding whitespace) before enabling the 'wine' confirm button, using localized defaults.", "Exige escribir name (coincidencia exacta, ignorando espacios alrededor) antes de habilitar el botón 'wine', con textos localizados.")),
     ];
 
     private IReadOnlyList<ApiParam> ReactOptionParams =>
@@ -323,6 +378,8 @@
         new("cancelText", "string", "'Cancelar'", L.T("Label of the cancel button.", "Texto del botón de cancelar.")),
         new("confirmVariant", "ButtonVariant", "'primary'", L.T("Use 'wine' for destructive actions.", "Usa 'wine' para acciones destructivas.")),
         new("size", "ModalSize", "'small'", L.T("Modal size.", "Tamaño del modal.")),
+        new("requireText", "string", "undefined", L.T("When set, disables the confirm button until the user types this exact text.", "Si se indica, deshabilita el botón de confirmar hasta que se escriba este texto exacto.")),
+        new("inputLabel", "string", "undefined", L.T("Custom label for the confirmation input; defaults to the localized instruction.", "Etiqueta del campo de confirmación; por defecto usa la instrucción localizada.")),
     ];
 
     private IReadOnlyList<ApiParam> ProviderParams =>

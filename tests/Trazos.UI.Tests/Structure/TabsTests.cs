@@ -184,4 +184,135 @@ public class TabsTests : BunitContext
         Assert.Equal([0, 1], indexes);
         Assert.Equal(["alpha", "beta"], keys);
     }
+
+    [Fact]
+    public void Selects_tab_and_updates_query_when_ActiveKey_changes_after_a_click()
+    {
+        Navigation.NavigateTo("/events?tab=a");
+
+        var currentKey = "a";
+        var cut = Render<Tabs>(parameters =>
+        {
+            parameters.Add(x => x.BindToQuery, true);
+            parameters.Add(x => x.ActiveKey, currentKey);
+            parameters.Add(x => x.ActiveKeyChanged, EventCallback.Factory.Create<string?>(this, value => currentKey = value ?? ""));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "a").Add(x => x.Title, "Alpha"));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "b").Add(x => x.Title, "Beta"));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "c").Add(x => x.Title, "Gamma"));
+        });
+        cut.WaitForAssertion(() => Assert.Equal(0, ActiveIndex(cut)));
+
+        cut.FindAll("button.trazos-tab-btn")[1].Click();
+        Assert.Equal(1, ActiveIndex(cut));
+        Assert.Contains("tab=b", Navigation.Uri);
+        var historyAfterClick = Navigation.History.Count;
+        var locationChanges = 0;
+        Navigation.LocationChanged += (_, _) => locationChanges++;
+
+        cut.Render(parameters =>
+        {
+            parameters.Add(x => x.ActiveKey, "c");
+        });
+
+        Assert.Equal(2, ActiveIndex(cut));
+        Assert.Contains("tab=c", Navigation.Uri);
+        Assert.Equal(1, locationChanges);
+        Assert.Equal(historyAfterClick, Navigation.History.Count);
+    }
+
+    [Fact]
+    public void Keeps_clicked_tab_when_parent_rerenders_with_unchanged_ActiveKey()
+    {
+        Navigation.NavigateTo("/events?tab=a");
+
+        var cut = Render<Tabs>(parameters =>
+        {
+            parameters.Add(x => x.BindToQuery, true);
+            parameters.Add(x => x.ActiveKey, "a");
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "a").Add(x => x.Title, "Alpha"));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "b").Add(x => x.Title, "Beta"));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "c").Add(x => x.Title, "Gamma"));
+        });
+        cut.WaitForAssertion(() => Assert.Equal(0, ActiveIndex(cut)));
+
+        cut.FindAll("button.trazos-tab-btn")[1].Click();
+        Assert.Equal(1, ActiveIndex(cut));
+        var historyAfterClick = Navigation.History.Count;
+
+        // Unrelated re-render passing the same ActiveKey="a" must not override the user's click.
+        cut.Render(parameters =>
+        {
+            parameters.Add(x => x.ActiveKey, "a");
+        });
+
+        Assert.Equal(1, ActiveIndex(cut));
+        Assert.Contains("tab=b", Navigation.Uri);
+        Assert.Equal(historyAfterClick, Navigation.History.Count);
+    }
+
+    [Fact]
+    public void Back_navigation_still_works_after_programmatic_ActiveKey_change()
+    {
+        Navigation.NavigateTo("/events?tab=a");
+
+        var currentKey = "a";
+        var cut = Render<Tabs>(parameters =>
+        {
+            parameters.Add(x => x.BindToQuery, true);
+            parameters.Add(x => x.ActiveKey, currentKey);
+            parameters.Add(x => x.ActiveKeyChanged, EventCallback.Factory.Create<string?>(this, value => currentKey = value ?? ""));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "a").Add(x => x.Title, "Alpha"));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "b").Add(x => x.Title, "Beta"));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "c").Add(x => x.Title, "Gamma"));
+        });
+        cut.WaitForAssertion(() => Assert.Equal(0, ActiveIndex(cut)));
+        var historyBefore = Navigation.History.Count;
+        var locationChanges = 0;
+        Navigation.LocationChanged += (_, _) => locationChanges++;
+
+        cut.Render(parameters =>
+        {
+            parameters.Add(x => x.ActiveKey, "c");
+        });
+        Assert.Equal(2, ActiveIndex(cut));
+        Assert.Equal(1, locationChanges);
+        Assert.Equal(historyBefore, Navigation.History.Count);
+
+        Navigation.NavigateTo("/events?tab=b");
+        cut.WaitForAssertion(() => Assert.Equal(1, ActiveIndex(cut)));
+    }
+
+    [Fact]
+    public async Task Click_with_async_ActiveKeyChanged_navigates_only_once()
+    {
+        Navigation.NavigateTo("/events?tab=a");
+
+        var currentKey = "a";
+        IRenderedComponent<Tabs>? cut = null;
+        cut = Render<Tabs>(parameters =>
+        {
+            parameters.Add(x => x.BindToQuery, true);
+            parameters.Add(x => x.ActiveKey, currentKey);
+            parameters.Add(x => x.ActiveKeyChanged, EventCallback.Factory.Create<string?>(this, async value =>
+            {
+                await Task.Yield();
+                currentKey = value ?? "";
+                cut!.Render(p => p.Add(x => x.ActiveKey, currentKey));
+            }));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "a").Add(x => x.Title, "Alpha"));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "b").Add(x => x.Title, "Beta"));
+            parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "c").Add(x => x.Title, "Gamma"));
+        });
+        cut.WaitForAssertion(() => Assert.Equal(0, ActiveIndex(cut)));
+        var historyBefore = Navigation.History.Count;
+        var locationChanges = 0;
+        Navigation.LocationChanged += (_, _) => locationChanges++;
+
+        await cut.FindAll("button.trazos-tab-btn")[1].ClickAsync();
+
+        Assert.Equal(1, ActiveIndex(cut));
+        Assert.Contains("tab=b", Navigation.Uri);
+        Assert.Equal(1, locationChanges);
+        Assert.Equal(historyBefore, Navigation.History.Count);
+    }
 }

@@ -86,6 +86,7 @@ export function DateRangeInput({
   const current = controlled ? { start: start ?? null, end: end ?? null } : inner;
 
   const hasRangeError = Boolean(current.start && current.end && current.end < current.start);
+  const isInvalid = Boolean(error) || hasRangeError;
   const messages = error
     ? [error]
     : hasRangeError
@@ -124,6 +125,7 @@ export function DateRangeInput({
           max={max}
           disabled={disabled}
           readOnly={readOnly}
+          aria-invalid={isInvalid || undefined}
         />
         <DateInput
           aria-label={localization.dateRangeEndLabel}
@@ -138,6 +140,7 @@ export function DateRangeInput({
           max={max}
           disabled={disabled}
           readOnly={readOnly}
+          aria-invalid={isInvalid || undefined}
         />
       </div>
 

@@ -47,6 +47,8 @@ public sealed class TrazosLocalization
     public string AutocompleteSelectNoResultsText { get; set; } = "No results";
     public string AutocompleteSelectSearchingText { get; set; } = "Searching…";
     public string AutocompleteSelectClearText { get; set; } = "Clear selection";
+    /// <summary>Label of the option that creates a new item when no option matches. {0} = typed text.</summary>
+    public string AutocompleteSelectCreateTextFormat { get; set; } = "Create «{0}»";
 
     // Date fields
     /// <summary>Letters of the day in the date pattern, used in the placeholder of a culture-aware date field.</summary>
@@ -136,6 +138,18 @@ public sealed class TrazosLocalization
     public string ModalCloseLabel { get; set; } = "Cerrar";
     public string WhatsAppTitle { get; set; } = "Enviar mensaje por WhatsApp";
 
+    // ConfirmDialog (typed confirmation / delete)
+    /// <summary>Label of the confirmation text field. {0} = required text.</summary>
+    public string ConfirmTypeTextLabelFormat { get; set; } = "Type {0} to confirm";
+    /// <summary>Default title for ConfirmDeleteAsync. {0} = item name.</summary>
+    public string ConfirmDeleteTitleFormat { get; set; } = "Delete {0}?";
+    /// <summary>Default message for ConfirmDeleteAsync. {0} = item name.</summary>
+    public string ConfirmDeleteMessageFormat { get; set; } = "This will permanently delete {0}. This action cannot be undone.";
+    /// <summary>Default confirm button text for ConfirmDeleteAsync.</summary>
+    public string ConfirmDeleteButtonText { get; set; } = "Delete";
+    /// <summary>Default cancel button text for ConfirmDeleteAsync.</summary>
+    public string ConfirmCancelButtonText { get; set; } = "Cancel";
+
     /// <summary>
     /// The texts Trazos UI shipped with (mostly English, a few Spanish). Used when the app does not
     /// configure a localization, so existing apps see no change.
@@ -173,6 +187,7 @@ public sealed class TrazosLocalization
         AutocompleteSelectNoResultsText = "Sin resultados",
         AutocompleteSelectSearchingText = "Buscando…",
         AutocompleteSelectClearText = "Quitar selección",
+        AutocompleteSelectCreateTextFormat = "Crear «{0}»",
         DatePlaceholderYear = "aaaa",
         DateRangeInvalidMessage = "La fecha final debe ser igual o posterior a la inicial.",
         DateRangeStartLabel = "Fecha de inicio",
@@ -206,6 +221,11 @@ public sealed class TrazosLocalization
         ContextSwitcherPlaceholder = "Selecciona…",
         ContextSwitcherFilterLabel = "Filtrar contextos",
         ContextSwitcherFilterPlaceholder = "Escribe para filtrar…",
+        ConfirmTypeTextLabelFormat = "Escribe {0} para confirmar",
+        ConfirmDeleteTitleFormat = "¿Eliminar {0}?",
+        ConfirmDeleteMessageFormat = "Esto eliminará permanentemente {0}. Esta acción no se puede deshacer.",
+        ConfirmDeleteButtonText = "Eliminar",
+        ConfirmCancelButtonText = "Cancelar",
     };
 
     /// <summary>

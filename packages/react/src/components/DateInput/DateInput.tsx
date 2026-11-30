@@ -94,6 +94,7 @@ export function DateInput({
   trailingIcon,
   className,
   'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
   ...rest
 }: DateInputProps) {
   const { localization, locale: providerLocale } = useTrazosLocalization();
@@ -213,7 +214,7 @@ export function DateInput({
         onChange={handleChange}
         onBlur={handleBlur}
         aria-required={required || undefined}
-        aria-invalid={ids.hasError || undefined}
+        aria-invalid={ids.hasError ? true : ariaInvalid}
         aria-describedby={ids.describedBy}
       />
     </FieldShell>

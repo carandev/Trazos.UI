@@ -10,9 +10,15 @@ export default function Demo() {
   const items: DropdownMenuItem[] = [
     { id: 'open', text: t('Open in the browser', 'Abrir en el navegador'), href: 'components/dropdown-menu' },
     { id: 'duplicate', text: t('Duplicate', 'Duplicar') },
+    { id: 'sync', text: t('Sync', 'Sincronizar'), loading: true },
     { id: 'sep', text: '', isSeparator: true },
     { id: 'delete', text: t('Delete', 'Eliminar'), danger: true },
-    { id: 'renew', text: t('Renew', 'Renovar'), disabled: true },
+    {
+      id: 'renew',
+      text: t('Renew', 'Renovar'),
+      disabled: true,
+      disabledReason: t('Already renewed for this period', 'Ya renovado para este periodo'),
+    },
   ];
 
   return (

@@ -24,6 +24,12 @@ public sealed class DropdownMenuItem
     /// <summary>Shows the item but does not let the user choose it.</summary>
     public bool Disabled { get; set; }
 
+    /// <summary>Explains why the item is disabled, shown as a tooltip and hint.</summary>
+    public string? DisabledReason { get; set; }
+
+    /// <summary>Shows a loading spinner on the item and prevents clicking it.</summary>
+    public bool Loading { get; set; }
+
     /// <summary>Makes the item a separator line instead of an action.</summary>
     public bool IsSeparator { get; set; }
 

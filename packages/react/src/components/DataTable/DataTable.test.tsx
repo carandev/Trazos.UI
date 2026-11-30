@@ -424,3 +424,74 @@ describe('DataTable numeric columns and sticky last column', () => {
     expect(sticky.container.querySelector('td.trazos-table-actions')).toHaveClass('trazos-table-sticky-last');
   });
 });
+
+describe('DataTable multi-row footer', () => {
+  it('renders multiple footer rows inside one tfoot via tableFooterRows', () => {
+    const { container } = render(
+      <DataTable
+        items={people}
+        tableHeader={
+          <>
+            <th>Concept</th>
+            <th className="trazos-cell-numeric">Amount</th>
+          </>
+        }
+        rowTemplate={(p) => (
+          <>
+            <td>{p.name}</td>
+            <TableCell numeric>{p.id}</TableCell>
+          </>
+        )}
+        tableFooterRows={
+          <>
+            <tr>
+              <td>Earnings</td>
+              <TableCell numeric>4,500,000</TableCell>
+            </tr>
+            <tr>
+              <td>Deductions</td>
+              <TableCell numeric>620,000</TableCell>
+            </tr>
+            <tr>
+              <td>Net pay</td>
+              <TableCell numeric>3,880,000</TableCell>
+            </tr>
+          </>
+        }
+      />,
+    );
+
+    const tfoots = container.querySelectorAll('tfoot.trazos-table-foot');
+    expect(tfoots).toHaveLength(1);
+    const rows = container.querySelectorAll('tfoot.trazos-table-foot > tr');
+    expect(rows).toHaveLength(3);
+    expect(rows[0]?.querySelectorAll('td')[0]).toHaveTextContent('Earnings');
+    expect(rows[0]?.querySelectorAll('td')[1]).toHaveClass('trazos-cell-numeric');
+    expect(rows[1]?.querySelectorAll('td')[0]).toHaveTextContent('Deductions');
+    expect(rows[2]?.querySelectorAll('td')[0]).toHaveTextContent('Net pay');
+  });
+
+  it('keeps single-row tableFooter working unchanged and applies sticky-last-column to its actions cell', () => {
+    const { container } = render(
+      <DataTable
+        items={people}
+        tableHeader={header}
+        rowTemplate={row}
+        rowActions={() => <button type="button">Edit</button>}
+        stickyLastColumn
+        tableFooter={
+          <>
+            <td>Total</td>
+            <TableCell numeric>3</TableCell>
+          </>
+        }
+      />,
+    );
+
+    const rows = container.querySelectorAll('tfoot.trazos-table-foot > tr');
+    expect(rows).toHaveLength(1);
+    const cells = rows[0]?.querySelectorAll('td');
+    expect(cells).toHaveLength(3);
+    expect(cells?.[2]).toHaveClass('trazos-table-sticky-last');
+  });
+});

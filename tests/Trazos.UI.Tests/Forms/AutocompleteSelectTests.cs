@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Trazos.UI.Components;
 using Trazos.UI.Tests.Fixtures;
 
@@ -89,5 +90,142 @@ public class AutocompleteSelectTests : BunitContext
         cut.Find("input").Input("bo");
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[role='option']")));
         Assert.Equal(["bo"], terms);
+    }
+
+    [Fact]
+    public void Create_row_is_not_shown_without_OnCreate()
+    {
+        var cut = Render<EmployeePickerForm>();
+
+        cut.Find("#employee").Focus();
+        cut.Find("#employee").Input("Gerente");
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[role='option']")));
+        Assert.Contains("No results", cut.Markup);
+    }
+
+    [Fact]
+    public void Create_row_appears_for_unmatched_text_and_invokes_OnCreate_on_mousedown()
+    {
+        string? created = null;
+        var cut = Render<AutocompleteSelect<EmployeePickerForm.Employee, int>>(p => p
+            .Add(x => x.Items, EmployeePickerForm.Employees)
+            .Add(x => x.ItemText, e => e.Name)
+            .Add(x => x.ValueSelector, e => e.Id)
+            .Add(x => x.DebounceMs, 0)
+            .Add(x => x.OnCreate, text => created = text));
+
+        var input = cut.Find("input");
+        input.Focus();
+        input.Input("  Ana  ");
+
+        cut.WaitForAssertion(() =>
+        {
+            var options = cut.FindAll("[role='option']");
+            Assert.Equal(2, options.Count);
+            Assert.Equal("Create «Ana»", options[1].TextContent.Trim());
+        });
+
+        cut.FindAll("[role='option']")[1].MouseDown();
+
+        Assert.Equal("Ana", created);
+        Assert.Empty(cut.FindAll("[role='listbox']"));
+    }
+
+    [Fact]
+    public void Create_row_replaces_no_results_and_is_reachable_with_keyboard()
+    {
+        string? created = null;
+        var cut = Render<AutocompleteSelect<EmployeePickerForm.Employee, int>>(p => p
+            .Add(x => x.Items, EmployeePickerForm.Employees)
+            .Add(x => x.ItemText, e => e.Name)
+            .Add(x => x.ValueSelector, e => e.Id)
+            .Add(x => x.DebounceMs, 0)
+            .Add(x => x.OnCreate, text => created = text));
+
+        var input = cut.Find("input");
+        input.Focus();
+        input.Input("Carlos");
+
+        cut.WaitForAssertion(() =>
+        {
+            var options = cut.FindAll("[role='option']");
+            Assert.Single(options);
+            Assert.Equal("Create «Carlos»", options[0].TextContent.Trim());
+        });
+        Assert.DoesNotContain("No results", cut.Markup);
+
+        input.KeyDown("Enter");
+
+        Assert.Equal("Carlos", created);
+        Assert.Empty(cut.FindAll("[role='listbox']"));
+    }
+
+    [Fact]
+    public void Create_row_can_be_reached_with_arrow_down_after_results()
+    {
+        string? created = null;
+        var cut = Render<AutocompleteSelect<EmployeePickerForm.Employee, int>>(p => p
+            .Add(x => x.Items, EmployeePickerForm.Employees)
+            .Add(x => x.ItemText, e => e.Name)
+            .Add(x => x.ValueSelector, e => e.Id)
+            .Add(x => x.DebounceMs, 0)
+            .Add(x => x.OnCreate, text => created = text));
+
+        var input = cut.Find("input");
+        input.Focus();
+        input.Input("Ana");
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("[role='option']").Count));
+
+        input.KeyDown("ArrowDown");
+        input.KeyDown("Enter");
+
+        Assert.Equal("Ana", created);
+    }
+
+    [Fact]
+    public void Create_row_is_hidden_for_exact_match_or_whitespace()
+    {
+        var cut = Render<AutocompleteSelect<EmployeePickerForm.Employee, int>>(p => p
+            .Add(x => x.Items, EmployeePickerForm.Employees)
+            .Add(x => x.ItemText, e => e.Name)
+            .Add(x => x.ValueSelector, e => e.Id)
+            .Add(x => x.DebounceMs, 0)
+            .Add(x => x.OnCreate, _ => { }));
+
+        var input = cut.Find("input");
+        input.Focus();
+        input.Input("   ");
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("[role='option']").Count));
+
+        input.Input("  ana maría restrepo  ");
+        cut.WaitForAssertion(() =>
+        {
+            var options = cut.FindAll("[role='option']");
+            Assert.Single(options);
+            Assert.Equal("Ana María Restrepo", options[0].TextContent.Trim());
+        });
+    }
+
+    [Fact]
+    public void Create_row_uses_spanish_localization()
+    {
+        Services.AddSingleton(TrazosLocalization.Spanish());
+        var cut = Render<AutocompleteSelect<EmployeePickerForm.Employee, int>>(p => p
+            .Add(x => x.Items, EmployeePickerForm.Employees)
+            .Add(x => x.ItemText, e => e.Name)
+            .Add(x => x.ValueSelector, e => e.Id)
+            .Add(x => x.DebounceMs, 0)
+            .Add(x => x.OnCreate, _ => { }));
+
+        var input = cut.Find("input");
+        input.Focus();
+        input.Input("Coordinador");
+
+        cut.WaitForAssertion(() =>
+        {
+            var option = cut.Find("[role='option']");
+            Assert.Equal("Crear «Coordinador»", option.TextContent.Trim());
+        });
     }
 }

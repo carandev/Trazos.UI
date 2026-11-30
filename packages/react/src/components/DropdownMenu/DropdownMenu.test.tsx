@@ -147,6 +147,188 @@ describe('DropdownMenu', () => {
 
     await expectNoA11yViolations(container);
   });
+
+  it('shows a spinner and aria-busy on a loading item and ignores clicks', async () => {
+    const onSelect = vi.fn();
+    const loadingItems: DropdownMenuItem[] = [
+      { id: 'sync', text: 'Sync', loading: true, onSelect },
+    ];
+    render(<DropdownMenu text="Actions" items={loadingItems} onSelect={onSelect} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    const item = screen.getByRole('menuitem', { name: /Sync/ });
+
+    expect(item).toHaveAttribute('aria-busy', 'true');
+    expect(item.querySelector('.trazos-loading-spinner')).not.toBeNull();
+
+    await userEvent.click(item);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+
+  it('keeps the menu open with a spinner during an async onSelect and closes when it resolves', async () => {
+    let resolveAction!: () => void;
+    const onItemSelect = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveAction = resolve;
+        }),
+    );
+    const asyncItems: DropdownMenuItem[] = [
+      { id: 'approve', text: 'Approve', onSelect: onItemSelect },
+    ];
+    render(<DropdownMenu text="Actions" items={asyncItems} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    const item = screen.getByRole('menuitem', { name: 'Approve' });
+    await userEvent.click(item);
+
+    expect(onItemSelect).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    expect(item).toHaveAttribute('aria-busy', 'true');
+    expect(item.querySelector('.trazos-loading-spinner')).not.toBeNull();
+
+    // Second click while loading must not re-invoke the handler.
+    await userEvent.click(item);
+    expect(onItemSelect).toHaveBeenCalledTimes(1);
+
+    resolveAction();
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+  });
+
+  it('exposes disabledReason via aria-describedby and title on a focusable aria-disabled item', async () => {
+    const onSelect = vi.fn();
+    const itemsWithReason: DropdownMenuItem[] = [
+      { id: 'approve', text: 'Approve', disabled: true, disabledReason: 'Already approved' },
+    ];
+    const { container } = render(
+      <DropdownMenu text="Actions" items={itemsWithReason} onSelect={onSelect} />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    const item = screen.getByRole('menuitem', { name: /Approve/ });
+
+    expect(item).not.toHaveAttribute('disabled');
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    expect(item).toHaveAttribute('tabindex', '-1');
+    expect(item).toHaveAttribute('title', 'Already approved');
+
+    const describedBy = item.getAttribute('aria-describedby');
+    expect(describedBy).toBeTruthy();
+    expect(document.getElementById(describedBy ?? '')).toHaveTextContent('Already approved');
+
+    item.focus();
+    expect(item).toHaveFocus();
+
+    await userEvent.click(item);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    await expectNoA11yViolations(container);
+  });
+
+  it('keeps aria-busy and blocks re-invoke when parent re-renders with new item objects while pending', async () => {
+    let resolveAction!: () => void;
+    const onItemSelect = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveAction = resolve;
+        }),
+    );
+    const makeItems = (): DropdownMenuItem[] => [
+      { id: 'approve', text: 'Approve', onSelect: onItemSelect },
+    ];
+    const { rerender } = render(<DropdownMenu text="Actions" items={makeItems()} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Approve' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Approve' })).toHaveAttribute('aria-busy', 'true');
+
+    // Re-render with fresh item objects.
+    rerender(<DropdownMenu text="Actions" items={makeItems()} />);
+
+    const itemAfterRerender = screen.getByRole('menuitem', { name: 'Approve' });
+    expect(itemAfterRerender).toHaveAttribute('aria-busy', 'true');
+    expect(itemAfterRerender.querySelector('.trazos-loading-spinner')).not.toBeNull();
+
+    await userEvent.click(itemAfterRerender);
+    expect(onItemSelect).toHaveBeenCalledTimes(1);
+
+    resolveAction();
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+  });
+
+  it('clears aria-busy, surfaces error, and leaves menu open when onSelect rejects', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      let rejectAction!: (err: Error) => void;
+      const onItemSelect = vi.fn(
+        () =>
+          new Promise<void>((_, reject) => {
+            rejectAction = reject;
+          }),
+      );
+      const asyncItems: DropdownMenuItem[] = [
+        { id: 'approve', text: 'Approve', onSelect: onItemSelect },
+      ];
+      render(<DropdownMenu text="Actions" items={asyncItems} />);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+      const item = screen.getByRole('menuitem', { name: 'Approve' });
+      await userEvent.click(item);
+
+      expect(item).toHaveAttribute('aria-busy', 'true');
+
+      rejectAction(new Error('network down'));
+
+      await waitFor(() => expect(item).not.toHaveAttribute('aria-busy'));
+      expect(item.querySelector('.trazos-loading-spinner')).toBeNull();
+      expect(screen.getByRole('menu')).toBeInTheDocument();
+      expect(errorSpy).toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('does not throw if unmounted while async onSelect is pending and resolves later', async () => {
+    let resolveAction!: () => void;
+    const onItemSelect = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveAction = resolve;
+        }),
+    );
+    const asyncItems: DropdownMenuItem[] = [
+      { id: 'approve', text: 'Approve', onSelect: onItemSelect },
+    ];
+    const { unmount } = render(<DropdownMenu text="Actions" items={asyncItems} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Approve' }));
+
+    unmount();
+    resolveAction();
+    await Promise.resolve();
+  });
+
+  it('does not navigate or call onSelect on an aria-disabled link item', async () => {
+    const onSelect = vi.fn();
+    const linkItems: DropdownMenuItem[] = [
+      { id: 'copy', text: 'Duplicate', href: '/payroll/12', disabled: true, onSelect },
+    ];
+    render(<DropdownMenu text="Actions" items={linkItems} onSelect={onSelect} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    const item = screen.getByRole('menuitem', { name: 'Duplicate' });
+
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    expect(item).not.toHaveAttribute('href');
+
+    await userEvent.click(item);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
 });
 
 describe('RowActions', () => {

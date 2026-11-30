@@ -157,7 +157,7 @@ export function RenameFlow() {
 | `MonthCalendar<T>` | `items` + `startSelector`/`endSelector`/`titleSelector`/`toneSelector`, `month`, `selectedDate`, `onItemClick`; helpers `getGridStart`, `getGridEndExclusive` |
 | `Modal` | `open` + `onOpenChange`, `title`, `footer`, `size`, `closeOnBackdropClick`, `closeButtonAriaLabel` |
 | `Drawer` | `open` + `onOpenChange`, `title`, `header` |
-| `ConfirmDialogProvider` + `useConfirm()` | `await confirm(message, overrides?)` or `confirm(options)` → `Promise<boolean>`. `usePrompt()` asks for a typed reason → `{ confirmed, text }` |
+| `ConfirmDialogProvider` + `useConfirm()` | `await confirm(message, overrides?)` or `confirm(options)` (with optional `requireText`) → `Promise<boolean>`. `useConfirmDelete()` requires typing the item name; `usePrompt()` asks for a typed reason → `{ confirmed, text }` |
 | `Alert` | Inline persistent message: `tone`, `title`, `actions`, `dismissible` + `onDismiss` |
 | `ToastProvider` + `useToast()` | `showSuccess` `showError` `showWarning` `showInfo` `(message, title?)` |
 | `SketchUnderline`, `SketchCircle`, `SketchArrow`, `SketchSquiggle` | Decorative hand-drawn strokes: `color`, `strokeWidth`, `animated` |

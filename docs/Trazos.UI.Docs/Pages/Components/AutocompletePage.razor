@@ -79,6 +79,20 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("Create a new item inline", "Crear un elemento nuevo en línea")"
+               Description="@F.Pick(L.T("Set OnCreate to show a last option that creates an item from the typed text when no option matches it exactly. When there are no results, it replaces the NoResultsText message.", "Asigna OnCreate para mostrar una última opción que crea un elemento con el texto escrito cuando ninguna opción coincide exactamente. Si no hay resultados, reemplaza el mensaje de NoResultsText."), L.T("Set onCreate to show a last option that creates an item from the typed text when no option matches it exactly. When there are no results, it replaces the noResultsText message.", "Asigna onCreate para mostrar una última opción que crea un elemento con el texto escrito cuando ninguna opción coincide exactamente. Si no hay resultados, reemplaza el mensaje de noResultsText."))"
+               Code="@CreateInlineCode" React="autocomplete/create-inline">
+        <div class="docs-stack">
+            <AutocompleteSelect Label="@L.T("Position", "Cargo")" Placeholder="@L.T("Type to search or create…", "Escribe para buscar o crear…")"
+                                Items="_positions" ItemText="p => p.Name" ValueSelector="p => (int?)p.Id"
+                                OnCreate="CreatePosition"
+                                CreateTextFormat="@L.T("Create «{0}»", "Crear «{0}»")"
+                                NoResultsText="@L.T("No results", "Sin resultados")" ClearText="@L.T("Clear selection", "Quitar selección")"
+                                @bind-Value="_positionId" />
+            <p class="docs-demo-output">@L.T("Position id:", "Id de cargo:") <strong>@(_positionId?.ToString() ?? "null")</strong></p>
+        </div>
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
 
     <h3 class="docs-h3">@L.T("Which one to choose", "Cuál elegir")</h3>
@@ -178,6 +192,38 @@
     ];
 
     private int? _managerId = 3;
+
+    private sealed record Position(int Id, string Name);
+    private readonly List<Position> _positions =
+    [
+        new(1, "Analyst"),
+        new(2, "Designer"),
+        new(3, "Developer"),
+    ];
+    private int? _positionId;
+
+    private void CreatePosition(string name)
+    {
+        var next = new Position(_positions.Count + 1, name);
+        _positions.Add(next);
+        _positionId = next.Id;
+    }
+
+    private const string CreateInlineCode = """
+        <AutocompleteSelect Label="Position" Items="_positions"
+                            ItemText="p => p.Name" ValueSelector="p => (int?)p.Id"
+                            OnCreate="CreatePosition"
+                            @bind-Value="_model.PositionId" />
+
+        @code {
+            private void CreatePosition(string name)
+            {
+                var next = new Position(_positions.Count + 1, name);
+                _positions.Add(next);
+                _model.PositionId = next.Id;
+            }
+        }
+        """;
 
     // Simulates GET /employees?q=…
     private static async Task<IEnumerable<Employee>> SearchEmployeesAsync(string query, CancellationToken cancellationToken)
@@ -351,6 +397,8 @@
         new("NoResultsText", "string", "\"Sin resultados\"", L.T("Text when the search returns nothing.", "Texto cuando la búsqueda no devuelve nada.")),
         new("SearchingText", "string", "\"Buscando…\"", L.T("Text while searching.", "Texto mientras se busca.")),
         new("ClearText", "string", "\"Quitar selección\"", L.T("Accessible label of the clear button.", "Etiqueta accesible del botón para limpiar.")),
+        new("OnCreate", "EventCallback<string>", null, L.T("Called with the trimmed query when the user chooses the create row. Shown as the last option when the query is non-empty and does not exactly match any result.", "Se llama con el texto recortado cuando el usuario elige la fila para crear. Se muestra como última opción si el texto no está vacío y no coincide exactamente con ningún resultado.")),
+        new("CreateTextFormat", "string", "\"Create «{0}»\"", L.T("Format string for the create row. {0} is replaced by the trimmed query.", "Formato de la fila para crear. {0} se reemplaza por el texto recortado.")),
         new("Label", "string?", null, L.T("Visible label.", "Etiqueta visible.")),
         new("Placeholder", "string?", null, L.T("Placeholder text.", "Texto de marcador de posición.")),
         new("HelperText", "string?", null, L.T("Hint below the field.", "Ayuda debajo del campo.")),
@@ -378,6 +426,8 @@
         new("noResultsText", "string", "'Sin resultados'", L.T("Text when the search returns nothing.", "Texto cuando la búsqueda no devuelve nada.")),
         new("searchingText", "string", "'Buscando…'", L.T("Text while searching.", "Texto mientras se busca.")),
         new("clearText", "string", "'Quitar selección'", L.T("Accessible label of the clear button.", "Etiqueta accesible del botón para limpiar.")),
+        new("onCreate", "(text: string) => void", null, L.T("Called with the trimmed query when the user chooses the create row. Shown as the last option when the query is non-empty and does not exactly match any result.", "Se llama con el texto recortado cuando el usuario elige la fila para crear. Se muestra como última opción si el texto no está vacío y no coincide exactamente con ningún resultado.")),
+        new("createTextFormat", "string", "'Create «{0}»'", L.T("Format string for the create row. {0} is replaced by the trimmed query.", "Formato de la fila para crear. {0} se reemplaza por el texto recortado.")),
         new("label", "string", null, L.T("Visible label.", "Etiqueta visible.")),
         new("placeholder", "string", null, L.T("Placeholder text.", "Texto de marcador de posición.")),
         new("helperText", "string", null, L.T("Hint below the field.", "Ayuda debajo del campo.")),
@@ -405,6 +455,7 @@
         new("noResultsText", "string", "'No results'", L.T("Text when nothing matches.", "Texto cuando nada coincide.")),
         new("searchingText", "string", "'Searching…'", L.T("Text while searching.", "Texto mientras se busca.")),
         new("clearText", "string", "'Clear selection'", L.T("Accessible label of the clear button.", "Etiqueta accesible del botón para limpiar.")),
+        new("onCreate, createTextFormat", "", null, L.T("Same as Autocomplete.", "Igual que en Autocomplete.")),
         new("label, placeholder, helperText, error, required, disabled, id, className", "", null, L.T("Same as Autocomplete.", "Igual que en Autocomplete.")),
     ];
 }

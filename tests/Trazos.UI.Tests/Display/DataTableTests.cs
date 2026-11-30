@@ -149,4 +149,34 @@ public class DataTableTests : BunitContext
         Assert.NotNull(sticky.Find("th.trazos-table-actions-head.trazos-table-sticky-last"));
         Assert.NotNull(sticky.Find("td.trazos-table-actions.trazos-table-sticky-last"));
     }
+
+    [Fact]
+    public void TableFooterRows_renders_multiple_rows_inside_a_single_tfoot()
+    {
+        var cut = Render<SettlementTable>();
+
+        Assert.Single(cut.FindAll("tfoot.trazos-table-foot"));
+        var rows = cut.FindAll("tfoot.trazos-table-foot > tr");
+        Assert.Equal(3, rows.Count);
+        Assert.Equal("Total devengado", rows[0].QuerySelectorAll("td")[0].TextContent);
+        Assert.Contains("trazos-cell-numeric", rows[0].QuerySelectorAll("td")[1].ClassList);
+        Assert.Equal("Total deducciones", rows[1].QuerySelectorAll("td")[0].TextContent);
+        Assert.Equal("Neto a pagar", rows[2].QuerySelectorAll("td")[0].TextContent);
+    }
+
+    [Fact]
+    public void Single_row_TableFooter_keeps_trailing_sticky_cell_when_StickyLastColumn_is_set()
+    {
+        var cut = Render<DataTable<string>>(p => p
+            .Add(x => x.Items, ["a"])
+            .Add(x => x.TableHeader, b => b.AddMarkupContent(0, "<th>Name</th>"))
+            .Add(x => x.RowTemplate, item => b => b.AddMarkupContent(0, $"<td>{item}</td>"))
+            .Add(x => x.RowActions, item => b => b.AddMarkupContent(0, "<button>Edit</button>"))
+            .Add(x => x.TableFooter, b => b.AddMarkupContent(0, "<td>Total</td>"))
+            .Add(x => x.StickyLastColumn, true));
+
+        var footerCells = cut.FindAll("tfoot.trazos-table-foot tr > td");
+        Assert.Equal(2, footerCells.Count);
+        Assert.Contains("trazos-table-sticky-last", footerCells[1].ClassList);
+    }
 }

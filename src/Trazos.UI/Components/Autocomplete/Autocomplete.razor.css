@@ -120,6 +120,15 @@
     color: var(--trazos-olive-text-strong);
 }
 
+.trazos-autocomplete-create {
+    font-weight: 600;
+    color: var(--trazos-olive-text-strong);
+}
+
+.trazos-autocomplete-option + .trazos-autocomplete-create {
+    border-top: 1px solid var(--trazos-border);
+}
+
 .trazos-autocomplete-empty {
     padding: 0.75rem;
     font-size: 0.8125rem;

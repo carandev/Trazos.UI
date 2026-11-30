@@ -35,6 +35,7 @@ public partial class AutocompleteSelect<TItem, TValue> : FormFieldBase<TValue>
                 NoResultsText = localization.AutocompleteSelectNoResultsText;
                 SearchingText = localization.AutocompleteSelectSearchingText;
                 ClearText = localization.AutocompleteSelectClearText;
+                CreateTextFormat = localization.AutocompleteSelectCreateTextFormat;
         }
 
         return base.SetParametersAsync(parameters);
@@ -91,6 +92,18 @@ public partial class AutocompleteSelect<TItem, TValue> : FormFieldBase<TValue>
 
     [Parameter]
     public string ClearText { get; set; } = "Clear selection";
+
+    /// <summary>
+    /// Called with the trimmed query when the user chooses the "create new" row.
+    /// When set, the row appears as the last option whenever the query is non-empty
+    /// and does not exactly match any result.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> OnCreate { get; set; }
+
+    /// <summary>Format string for the create row. <c>{0}</c> is replaced by the trimmed query.</summary>
+    [Parameter]
+    public string CreateTextFormat { get; set; } = "Create «{0}»";
 
     private TItem? SelectedItem
     {

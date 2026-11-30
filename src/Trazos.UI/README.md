@@ -40,7 +40,7 @@
   - `UserMenu` + `UserMenuItem`: A user account menu for the `UserMenu` slot of `AppShell`, built on `DropdownMenu`. Shows the user's name or email with an optional avatar or initials, truncates on small screens, and renders account actions (with `Danger` for sign out) in both the top bar and the mobile drawer.
   - `DescriptionList`, `Stat`, `ProgressBar`, `Stepper`: Detail grids, dashboard numbers, progress and multi-step indicators.
   - `Tabs`, `TabItem`: Tab strip with underline, pills and contained variants, icons and badges, controlled by index (`ActiveIndex`) or by key (`ActiveKey`). With `BindToQuery` the active tab lives in the query string of the URL (`?tab=resultado`), so Back and Forward restore it; the URL is replaced, not pushed.
-  - `Alert`, `IPromptDialogService.PromptAsync`: Inline persistent messages and a confirmation that requires a typed reason.
+  - `Alert`, `IDialogService.ConfirmDeleteAsync`, `IPromptDialogService.PromptAsync`: Inline persistent messages, typed-name delete confirmation, and a confirmation that requires a typed reason.
   - `PageHeader`, `Breadcrumbs`, `Divider`, `Ribbon`, `NoPrint`, `PrintOnly`: Page structure, status marks and print helpers. The page header draws the back control above the title: a link with `BackHref` or a button with `OnBack`. Printed pages always use the light tokens.
 - **Decoration**:
   - `SketchUnderline`, `SketchCircle`, `SketchArrow`, `SketchSquiggle`: Hand-drawn inline SVG strokes with an optional draw-in animation.

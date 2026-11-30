@@ -150,4 +150,79 @@ public class DateRangeInputTests : BunitContext
         Assert.Contains(errors, error => error.TextContent == "Enter the start date.");
         Assert.Contains(errors, error => error.TextContent == "Enter the end date.");
     }
+
+    [Fact]
+    public void Both_inputs_have_aria_invalid_when_the_range_order_is_invalid()
+    {
+        var cut = Render<DateRangeInput<DateOnly?>>(p => p
+            .Add(x => x.Start, new DateOnly(2026, 11, 27))
+            .Add(x => x.End, new DateOnly(2026, 11, 1)));
+
+        var inputs = cut.FindAll("input");
+        Assert.Equal("true", inputs[0].GetAttribute("aria-invalid"));
+        Assert.Equal("true", inputs[1].GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public void Both_inputs_have_aria_invalid_when_Error_is_set()
+    {
+        var cut = Render<DateRangeInput<DateOnly?>>(p => p
+            .Add(x => x.Error, "Pick the period."));
+
+        var inputs = cut.FindAll("input");
+        Assert.Equal("true", inputs[0].GetAttribute("aria-invalid"));
+        Assert.Equal("true", inputs[1].GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public void Neither_input_has_aria_invalid_when_the_range_is_valid()
+    {
+        var cut = Render<DateRangeInput<DateOnly?>>(p => p
+            .Add(x => x.Start, new DateOnly(2026, 11, 1))
+            .Add(x => x.End, new DateOnly(2026, 11, 27)));
+
+        var inputs = cut.FindAll("input");
+        Assert.Null(inputs[0].GetAttribute("aria-invalid"));
+        Assert.Null(inputs[1].GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public void Inside_a_form_only_the_invalid_bound_has_aria_invalid()
+    {
+        var model = new DifferentMessageRangeModel
+        {
+            Start = new DateOnly(2026, 11, 1),
+        };
+        var cut = Render<DifferentMessageRangeForm>(p => p.Add(x => x.Model, model));
+
+        cut.Find("form").Submit();
+
+        var inputs = cut.FindAll("input");
+        Assert.Null(inputs[0].GetAttribute("aria-invalid"));
+        Assert.Equal("true", inputs[1].GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public void Inside_a_form_only_the_start_bound_has_aria_invalid_when_only_start_is_invalid()
+    {
+        var model = new DifferentMessageRangeModel
+        {
+            End = new DateOnly(2026, 11, 27),
+        };
+        var cut = Render<DifferentMessageRangeForm>(p => p.Add(x => x.Model, model));
+
+        cut.Find("form").Submit();
+
+        var inputs = cut.FindAll("input");
+        Assert.Equal("true", inputs[0].GetAttribute("aria-invalid"));
+        Assert.Null(inputs[1].GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public void Plain_DateInput_without_Invalid_renders_no_aria_invalid()
+    {
+        var cut = Render<DateInput<DateOnly?>>(p => p.Add(x => x.Label, "Date"));
+
+        Assert.Null(cut.Find("input").GetAttribute("aria-invalid"));
+    }
 }

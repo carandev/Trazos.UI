@@ -146,6 +146,38 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("Multi-row footer (settlement totals)", "Pie con varias filas (totales de liquidación)")"
+               Description="@F.Pick(L.T("Use TableFooterRows when the footer needs several rows inside a single <tfoot>, such as earnings, deductions and net pay in a settlement. Unlike TableFooter, write the <tr> elements yourself.", "Usa TableFooterRows cuando el pie necesita varias filas dentro de un mismo <tfoot>, como devengado, deducciones y neto en una liquidación. A diferencia de TableFooter, aquí escribes tú los elementos <tr>."), L.T("Use tableFooterRows when the footer needs several rows inside a single <tfoot>, such as earnings, deductions and net pay in a settlement. Unlike tableFooter, write the <tr> elements yourself.", "Usa tableFooterRows cuando el pie necesita varias filas dentro de un mismo <tfoot>, como devengado, deducciones y neto en una liquidación. A diferencia de tableFooter, aquí escribes tú los elementos <tr>."))"
+               Code="@SettlementCode" React="data-table/settlement">
+        <div class="docs-stack">
+            <DataTable TItem="SettlementConcept" Items="SettlementConcepts"
+                       AriaLabel="@L.T("Termination settlement", "Liquidación de contrato")">
+                <TableHeader>
+                    <th>@L.T("Concept", "Concepto")</th>
+                    <th class="trazos-cell-numeric">@L.T("Amount", "Valor")</th>
+                </TableHeader>
+                <RowTemplate Context="item">
+                    <td>@item.Name</td>
+                    <TableCell Numeric="true">@item.Amount.ToString("N0")</TableCell>
+                </RowTemplate>
+                <TableFooterRows>
+                    <tr>
+                        <td>@L.T("Total earnings", "Total devengado")</td>
+                        <TableCell Numeric="true">4,500,000</TableCell>
+                    </tr>
+                    <tr>
+                        <td>@L.T("Total deductions", "Total deducciones")</td>
+                        <TableCell Numeric="true">620,000</TableCell>
+                    </tr>
+                    <tr>
+                        <td>@L.T("Net pay", "Neto a pagar")</td>
+                        <TableCell Numeric="true">3,880,000</TableCell>
+                    </tr>
+                </TableFooterRows>
+            </DataTable>
+        </div>
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
 
     <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
@@ -211,6 +243,41 @@
 @code {
     private sealed record Person(string Name, string Group, bool Active);
     private sealed record Payslip(string Name, decimal Net);
+    private sealed record SettlementConcept(string Name, decimal Amount);
+
+    private IReadOnlyList<SettlementConcept> SettlementConcepts =>
+    [
+        new(L.T("Proportional salary", "Salario proporcional"), 2_500_000m),
+        new(L.T("Severance and interest", "Cesantías e intereses"), 2_000_000m),
+        new(L.T("Social security withholding", "Retención seguridad social"), -620_000m),
+    ];
+
+    private const string SettlementCode = """
+        <DataTable TItem="SettlementConcept" Items="_concepts" AriaLabel="Termination settlement">
+            <TableHeader>
+                <th>Concept</th>
+                <th class="trazos-cell-numeric">Amount</th>
+            </TableHeader>
+            <RowTemplate Context="item">
+                <td>@item.Name</td>
+                <TableCell Numeric="true">@item.Amount.ToString("N0")</TableCell>
+            </RowTemplate>
+            <TableFooterRows>
+                <tr>
+                    <td>Total earnings</td>
+                    <TableCell Numeric="true">4,500,000</TableCell>
+                </tr>
+                <tr>
+                    <td>Total deductions</td>
+                    <TableCell Numeric="true">620,000</TableCell>
+                </tr>
+                <tr>
+                    <td>Net pay</td>
+                    <TableCell Numeric="true">3,880,000</TableCell>
+                </tr>
+            </TableFooterRows>
+        </DataTable>
+        """;
 
     private static readonly Payslip[] Payslips =
     [
@@ -562,6 +629,7 @@
         new("SortChanged", "EventCallback<TableSort?>", null, L.T("Raised by SortHeader: a new column sorts ascending, the same column flips.", "Lo dispara SortHeader: una columna nueva ordena ascendente; la misma columna invierte el orden.")),
         new("Toolbar", "RenderFragment?", null, L.T("Content above the table, such as filters.", "Contenido encima de la tabla, como filtros.")),
         new("TableFooter", "RenderFragment?", null, L.T("Footer cells, such as totals. The <tr> is provided.", "Celdas del pie, como totales. El <tr> ya se incluye.")),
+        new("TableFooterRows", "RenderFragment?", null, L.T("Footer rows (<tr> elements), such as multiple totals rows, rendered inside <tfoot>.", "Filas del pie (elementos <tr>), como varias filas de totales, renderizadas dentro de <tfoot>.")),
         new("RowActions", "RenderFragment<TItem>?", null, L.T("Buttons in a last column. Their clicks do not raise OnRowClick.", "Botones en una última columna. Sus clics no disparan OnRowClick.")),
         new("ActionsLabel", "string", "\"Actions\"", L.T("Screen-reader name of the actions column.", "Nombre para lectores de pantalla de la columna de acciones.")),
         new("StickyLastColumn", "bool", "false", L.T("Keeps the last column (the row actions) visible while the table scrolls sideways.", "Mantiene visible la última columna (las acciones de la fila) mientras la tabla se desplaza en horizontal.")),
@@ -589,6 +657,7 @@
         new("onSortChange", "(sort: TableSort) => void", null, L.T("Called by SortHeader: a new column sorts ascending, the same column flips.", "Lo llama SortHeader: una columna nueva ordena ascendente; la misma columna invierte el orden.")),
         new("toolbar", "ReactNode", null, L.T("Content above the table, such as filters.", "Contenido encima de la tabla, como filtros.")),
         new("tableFooter", "ReactNode", null, L.T("Footer cells (<td>), such as totals. The <tr> is provided.", "Celdas del pie (<td>), como totales. El <tr> ya se incluye.")),
+        new("tableFooterRows", "ReactNode", null, L.T("Footer rows (<tr> elements), such as multiple totals rows, rendered inside <tfoot>.", "Filas del pie (elementos <tr>), como varias filas de totales, renderizadas dentro de <tfoot>.")),
         new("rowActions", "(item: T) => ReactNode", null, L.T("Buttons in a last column. Their clicks and keys do not call onRowClick.", "Botones en una última columna. Sus clics y teclas no llaman a onRowClick.")),
         new("actionsLabel", "string", "'Actions'", L.T("Screen-reader name of the actions column.", "Nombre para lectores de pantalla de la columna de acciones.")),
         new("stickyLastColumn", "boolean", "false", L.T("Keeps the last column (the row actions) visible while the table scrolls sideways.", "Mantiene visible la última columna (las acciones de la fila) mientras la tabla se desplaza en horizontal.")),

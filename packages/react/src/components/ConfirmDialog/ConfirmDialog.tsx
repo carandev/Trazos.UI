@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useTrazosLocalization } from '../../localization';
 import { Button } from '../Button';
 import type { ButtonVariant } from '../Button';
-import { TextArea } from '../Input';
+import { TextArea, TextInput } from '../Input';
 import { Modal } from '../Modal';
 import type { ModalSize } from '../Modal';
 import './ConfirmDialog.css';
@@ -20,10 +21,19 @@ export interface ConfirmDialogOptions {
   confirmVariant?: ButtonVariant;
   /** Defaults to `'small'`. */
   size?: ModalSize;
+  /** When non-empty, the user must type this exact text (case-sensitive, surrounding whitespace ignored) before confirming. */
+  requireText?: string;
+  /** Custom label for the typed confirmation field; defaults to the localized "Type {0} to confirm" instruction. */
+  inputLabel?: string;
 }
 
 /** Everything but the message, for the `confirm(message, overrides)` overload. */
 export type ConfirmOverrides = Omit<ConfirmDialogOptions, 'message'>;
+
+/** Overrides for `confirmDelete(name, overrides)`. */
+export type ConfirmDeleteOverrides = Omit<ConfirmDialogOptions, 'message' | 'requireText' | 'confirmVariant'> & {
+  message?: string;
+};
 
 /** Asks the user to confirm; resolves `true` on confirm and `false` on cancel, close or Escape. */
 export interface ConfirmFn {
@@ -31,15 +41,27 @@ export interface ConfirmFn {
   (message: string, overrides?: ConfirmOverrides): Promise<boolean>;
 }
 
+/** Asks the user to type `name` before deleting; resolves `true` on confirm and `false` on cancel, close or Escape. */
+export type ConfirmDeleteFn = (name: string, overrides?: ConfirmDeleteOverrides) => Promise<boolean>;
+
 export const confirmDialogDefaults = {
   title: 'Confirmar acción',
   confirmText: 'Confirmar',
   cancelText: 'Cancelar',
   confirmVariant: 'primary',
   size: 'small',
-} as const satisfies Required<ConfirmOverrides>;
+} as const satisfies Required<Omit<ConfirmOverrides, 'requireText' | 'inputLabel'>>;
 
-type ResolvedOptions = Required<ConfirmDialogOptions>;
+interface ResolvedOptions {
+  message: string;
+  title: string;
+  confirmText: string;
+  cancelText: string;
+  confirmVariant: ButtonVariant;
+  size: ModalSize;
+  requireText?: string;
+  inputLabel?: string;
+}
 
 /** Mirrors the Razor `PromptDialogOptions` record: a confirmation that asks for a typed reason or comment. */
 export interface PromptDialogOptions {
@@ -193,8 +215,75 @@ export interface ConfirmDialogProviderProps {
 }
 
 interface Pending {
+  id: number;
   options: ResolvedOptions;
   resolve: (value: boolean) => void;
+}
+
+interface ConfirmModalProps {
+  options: ResolvedOptions;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+function ConfirmModal({ options, onConfirm, onCancel }: ConfirmModalProps) {
+  const { localization } = useTrazosLocalization();
+  const [typedText, setTypedText] = useState('');
+  const messageId = useId();
+
+  const requiredText = options.requireText ?? '';
+  const requiresTyped = requiredText.length > 0;
+  const canConfirm = !requiresTyped || typedText.trim() === requiredText.trim();
+  const inputLabel =
+    options.inputLabel ?? localization.confirmTypeTextLabelFormat.replace(/\{0\}/g, requiredText);
+
+  return (
+    <Modal
+      open
+      title={options.title}
+      size={options.size}
+      closeOnBackdropClick={false}
+      showCloseButton
+      onClose={onCancel}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onCancel}>
+            {options.cancelText}
+          </Button>
+          <Button
+            variant={options.confirmVariant}
+            disabled={!canConfirm}
+            onClick={() => {
+              if (canConfirm) onConfirm();
+            }}
+          >
+            {options.confirmText}
+          </Button>
+        </>
+      }
+    >
+      <div className="trazos-confirm-body">
+        <p id={messageId} className="trazos-confirm-message">
+          {options.message}
+        </p>
+        {requiresTyped && (
+          <TextInput
+            label={inputLabel}
+            keepCase
+            value={typedText}
+            onValueChange={setTypedText}
+            aria-describedby={messageId}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && canConfirm) {
+                event.preventDefault();
+                onConfirm();
+              }
+            }}
+          />
+        )}
+      </div>
+    </Modal>
+  );
 }
 
 /** Drops `undefined` fields so they do not override the defaults when spread. */
@@ -210,6 +299,7 @@ function withoutUndefined<O extends object>(options: O): Partial<O> {
 export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) {
   const [pending, setPending] = useState<Pending | null>(null);
   const pendingRef = useRef<Pending | null>(null);
+  const confirmId = useRef(0);
   const [pendingPrompt, setPendingPrompt] = useState<PendingPrompt | null>(null);
   const promptRef = useRef<PendingPrompt | null>(null);
   const promptId = useRef(0);
@@ -250,7 +340,9 @@ export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) 
       // A newer request replaces the open one; the replaced request resolves false.
       pendingRef.current?.resolve(false);
       return new Promise<boolean>((resolve) => {
+        confirmId.current += 1;
         const next: Pending = {
+          id: confirmId.current,
           options: {
             message: options.message,
             title: options.title ?? confirmDialogDefaults.title,
@@ -258,6 +350,8 @@ export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) 
             cancelText: options.cancelText ?? confirmDialogDefaults.cancelText,
             confirmVariant: options.confirmVariant ?? confirmDialogDefaults.confirmVariant,
             size: options.size ?? confirmDialogDefaults.size,
+            requireText: options.requireText,
+            inputLabel: options.inputLabel,
           },
           resolve,
         };
@@ -285,31 +379,14 @@ export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) 
     <ConfirmContext value={confirm}>
       <PromptContext value={prompt}>{children}</PromptContext>
       {pending !== null && (
-        <Modal
-          open
-          title={pending.options.title}
-          size={pending.options.size}
-          closeOnBackdropClick={false}
-          showCloseButton
-          onClose={cancel}
-          footer={
-            <>
-              <Button variant="ghost" onClick={cancel}>
-                {pending.options.cancelText}
-              </Button>
-              <Button
-                variant={pending.options.confirmVariant}
-                onClick={() => {
-                  settle(true);
-                }}
-              >
-                {pending.options.confirmText}
-              </Button>
-            </>
-          }
-        >
-          <p className="trazos-confirm-message">{pending.options.message}</p>
-        </Modal>
+        <ConfirmModal
+          key={pending.id}
+          options={pending.options}
+          onConfirm={() => {
+            settle(true);
+          }}
+          onCancel={cancel}
+        />
       )}
       {pendingPrompt !== null && (
         <PromptDialog key={pendingPrompt.id} options={pendingPrompt.options} onSettle={settlePrompt} />
@@ -321,6 +398,31 @@ export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) 
 /** Returns `confirm(...)` from the nearest `ConfirmDialogProvider`; resolves `false` outside one. */
 export function useConfirm(): ConfirmFn {
   return useContext(ConfirmContext);
+}
+
+/**
+ * Returns `confirmDelete(name, overrides?)` from the nearest `ConfirmDialogProvider`:
+ * a destructive (`'wine'`) confirmation that requires typing `name` before enabling
+ * the confirm button, using localized defaults. Resolves `false` outside a provider.
+ */
+export function useConfirmDelete(): ConfirmDeleteFn {
+  const confirm = useConfirm();
+  const { localization } = useTrazosLocalization();
+
+  return useCallback<ConfirmDeleteFn>(
+    (name, overrides) =>
+      confirm({
+        message: overrides?.message ?? localization.confirmDeleteMessageFormat.replace(/\{0\}/g, name),
+        title: overrides?.title ?? localization.confirmDeleteTitleFormat.replace(/\{0\}/g, name),
+        confirmText: overrides?.confirmText ?? localization.confirmDeleteButtonText,
+        cancelText: overrides?.cancelText ?? localization.confirmCancelButtonText,
+        confirmVariant: 'wine',
+        size: overrides?.size,
+        requireText: name,
+        inputLabel: overrides?.inputLabel,
+      }),
+    [confirm, localization],
+  );
 }
 
 /**

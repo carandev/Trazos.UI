@@ -1,0 +1,35 @@
+<DataTable TItem="Concept" Items="Items" AriaLabel="Liquidación">
+    <TableHeader>
+        <th>Concepto</th>
+        <th class="trazos-cell-numeric">Valor</th>
+    </TableHeader>
+    <RowTemplate>
+        <td>@context.Name</td>
+        <TableCell Numeric="true">@context.Amount.ToString("N0")</TableCell>
+    </RowTemplate>
+    <TableFooterRows>
+        <tr>
+            <td>Total devengado</td>
+            <TableCell Numeric="true">4,500,000</TableCell>
+        </tr>
+        <tr>
+            <td>Total deducciones</td>
+            <TableCell Numeric="true">620,000</TableCell>
+        </tr>
+        <tr>
+            <td>Neto a pagar</td>
+            <TableCell Numeric="true">3,880,000</TableCell>
+        </tr>
+    </TableFooterRows>
+</DataTable>
+
+@code {
+    public sealed record Concept(string Name, decimal Amount);
+
+    [Parameter]
+    public IReadOnlyList<Concept> Items { get; set; } =
+    [
+        new("Salario proporcional", 2_500_000m),
+        new("Cesantías e intereses", 2_000_000m),
+    ];
+}

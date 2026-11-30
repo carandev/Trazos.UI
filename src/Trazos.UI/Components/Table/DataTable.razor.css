@@ -95,6 +95,11 @@
     color: var(--trazos-text);
 }
 
+.trazos-table-foot ::deep tr + tr td,
+.trazos-table-foot ::deep tr + tr th {
+    border-top: 1px solid var(--trazos-divider);
+}
+
 /* Column alignment helpers for th and td. */
 .trazos-table ::deep .trazos-cell-end,
 .trazos-table ::deep .trazos-cell-numeric {
@@ -129,7 +134,8 @@
     box-shadow: -1px 0 0 var(--trazos-divider);
 }
 
-.trazos-table-head .trazos-table-sticky-last {
+.trazos-table-head .trazos-table-sticky-last,
+.trazos-table-foot ::deep .trazos-table-sticky-last {
     background: var(--trazos-surface-muted);
 }
 

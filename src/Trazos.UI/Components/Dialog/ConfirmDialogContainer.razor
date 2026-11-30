@@ -6,20 +6,32 @@
 @if (_currentOptions != null)
 {
     <Modal IsOpen="_isOpen"
-           Title="@_currentOptions.Title"
+           Title="@ConfirmTitle"
            Size="@_currentOptions.Size"
            CloseOnBackdropClick="false"
            ShowCloseButton="true"
            OnClose="Cancel">
         <ChildContent>
-            <p class="trazos-confirm-message">@_currentOptions.Message</p>
+            <div class="trazos-confirm-body">
+                <p id="@_confirmMessageId" class="trazos-confirm-message">@ConfirmMessage</p>
+                @if (RequiresTypedConfirmation)
+                {
+                    <TextInput Id="@_confirmFieldId"
+                               Label="@ConfirmInputLabel"
+                               KeepCase="true"
+                               Value="@_confirmInputText"
+                               ValueChanged="OnConfirmInputChanged"
+                               aria-describedby="@_confirmMessageId"
+                               @onkeydown="OnConfirmKeyDown" />
+                }
+            </div>
         </ChildContent>
         <Footer>
             <Button Variant="ButtonVariant.Ghost" OnClick="Cancel">
-                @_currentOptions.CancelText
+                @CancelButtonText
             </Button>
-            <Button Variant="@_currentOptions.ConfirmVariant" OnClick="Confirm">
-                @_currentOptions.ConfirmText
+            <Button Variant="@_currentOptions.ConfirmVariant" Disabled="@(!CanConfirm)" OnClick="Confirm">
+                @ConfirmButtonText
             </Button>
         </Footer>
     </Modal>

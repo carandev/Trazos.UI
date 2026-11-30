@@ -104,7 +104,7 @@
     cursor: pointer;
 }
 
-.trazos-menu-item:hover:not(:disabled),
+.trazos-menu-item:hover:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]),
 .trazos-menu-item-active {
     background: var(--trazos-olive-soft);
     color: var(--trazos-olive-text-strong);
@@ -121,22 +121,64 @@
     cursor: not-allowed;
 }
 
+.trazos-menu-item-loading {
+    cursor: wait;
+}
+
 .trazos-menu-item-danger {
     color: var(--trazos-danger);
 }
 
-.trazos-menu-item-danger:hover:not(:disabled),
+.trazos-menu-item-danger:hover:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]),
 .trazos-menu-item-danger.trazos-menu-item-active {
     background: var(--trazos-wine-soft);
     color: var(--trazos-wine-text);
 }
 
-.trazos-menu-item-text {
+.trazos-menu-item-content {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.trazos-menu-item-text {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.trazos-menu-item-reason {
+    font-size: 0.75rem;
+    line-height: 1.15;
+    color: var(--trazos-text-muted);
+    white-space: normal;
+}
+
+.trazos-menu-item-spinner {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.trazos-menu-item-spinner .loading-spinner {
+    padding: 0;
+}
+
+.trazos-menu-item-spinner .spinner {
+    width: 1rem;
+    height: 1rem;
+    border-width: 2px;
+    box-shadow: none;
+}
+
+.trazos-menu-item-spinner .spinner-inner {
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: -0.225rem;
+    margin-left: -0.225rem;
+    border-width: 1.5px;
 }
 
 .trazos-menu-item-check {
