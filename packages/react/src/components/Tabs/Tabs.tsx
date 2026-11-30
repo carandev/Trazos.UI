@@ -90,6 +90,7 @@ export function Tabs({
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   // The last change reported to the app, so the same one is not reported twice.
   const notifiedIndex = useRef<number | null>(null);
+  const prevActiveKey = useRef<string | undefined>(activeKey);
 
   const tabs = Children.toArray(children)
     .filter((child): child is ReactElement<TabItemProps> => isValidElement(child) && child.type === TabItem)
@@ -117,6 +118,23 @@ export function Tabs({
     onActiveIndexChange?.(queryIndex);
     if (tab.tabKey) onActiveKeyChange?.(tab.tabKey);
   }, [bindToQuery, queryIndex, tabs, onActiveIndexChange, onActiveKeyChange]);
+
+  // Syncs programmatic activeKey changes to the URL query string when bindToQuery is enabled.
+  useEffect(() => {
+    if (activeKey === prevActiveKey.current) return;
+    if (!bindToQuery || activeKey === undefined) {
+      prevActiveKey.current = activeKey;
+      return;
+    }
+    const targetIndex = tabs.findIndex((t) => sameKey(t.tabKey, activeKey));
+    if (targetIndex < 0) return;
+    prevActiveKey.current = activeKey;
+    if (targetIndex === queryIndex) return;
+    const tab = tabs[targetIndex];
+    if (!tab) return;
+    notifiedIndex.current = targetIndex;
+    writeQueryParameter(queryParameter, tab.tabKey || String(targetIndex));
+  }, [activeKey, bindToQuery, queryIndex, queryParameter, tabs]);
 
   const headerId = (tab: TabItemProps, index: number) => `${id}-tab-${tab.tabKey ?? String(index)}`;
   const panelId = (tab: TabItemProps, index: number) => `${id}-panel-${tab.tabKey ?? String(index)}`;

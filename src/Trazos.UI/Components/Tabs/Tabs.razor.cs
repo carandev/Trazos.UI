@@ -18,6 +18,8 @@ public partial class Tabs : ComponentBase, IDisposable
     private int? _queryIndex;
     private bool _queryApplied;
     private bool _listensToLocation;
+    private bool _hasInitializedParams;
+    private string? _lastParentActiveKey;
     private bool _disposed;
 
     // Resolved only with BindToQuery, so tabs keep rendering without a NavigationManager
@@ -133,6 +135,35 @@ public partial class Tabs : ComponentBase, IDisposable
             Navigation.LocationChanged -= HandleLocationChanged;
             _listensToLocation = false;
         }
+
+        if (!_hasInitializedParams)
+        {
+            _hasInitializedParams = true;
+            _lastParentActiveKey = ActiveKey;
+            return;
+        }
+
+        if (!string.Equals(ActiveKey, _lastParentActiveKey, StringComparison.Ordinal))
+        {
+            _lastParentActiveKey = ActiveKey;
+            if (BindToQuery && _queryApplied)
+            {
+                if (!string.IsNullOrEmpty(ActiveKey))
+                {
+                    var index = _tabs.FindIndex(t => string.Equals(t.Key, ActiveKey, StringComparison.OrdinalIgnoreCase));
+                    if (index >= 0 && index != _queryIndex)
+                    {
+                        _queryIndex = index;
+                        ActiveIndex = index;
+                        WriteQuery(_tabs[index], index);
+                    }
+                }
+                else
+                {
+                    _queryIndex = null;
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -155,6 +186,12 @@ public partial class Tabs : ComponentBase, IDisposable
     {
         if (tab.Disabled) return;
 
+        if (BindToQuery)
+        {
+            _queryIndex = index;
+            WriteQuery(tab, index);
+        }
+
         ActiveIndex = index;
         if (ActiveIndexChanged.HasDelegate)
         {
@@ -168,12 +205,6 @@ public partial class Tabs : ComponentBase, IDisposable
             {
                 await ActiveKeyChanged.InvokeAsync(tab.Key);
             }
-        }
-
-        if (BindToQuery)
-        {
-            _queryIndex = index;
-            WriteQuery(tab, index);
         }
 
         StateHasChanged();

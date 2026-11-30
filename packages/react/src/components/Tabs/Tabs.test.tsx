@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Profiler, act, createRef, useState } from 'react';
+import { Profiler, StrictMode, act, createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TabItem, Tabs } from './index';
+import { writeQueryParameter } from './query';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
 function Basic(props: Partial<React.ComponentProps<typeof Tabs>>) {
@@ -350,5 +351,143 @@ describe('Tabs bindToQuery', () => {
 
     expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
     expect(tab('Alpha')).toHaveAttribute('aria-selected', 'false');
+  });
+
+  it('selects tab and updates query when activeKey changes after a click', async () => {
+    setUrl('/events?tab=a');
+    function Controlled() {
+      const [key, setKey] = useState('a');
+      return (
+        <>
+          <button type="button" onClick={() => { setKey('c'); }}>
+            Go C
+          </button>
+          <Keyed bindToQuery activeKey={key} onActiveKeyChange={setKey} />
+        </>
+      );
+    }
+
+    render(<Controlled />);
+    expect(tab('Alpha')).toHaveAttribute('aria-selected', 'true');
+
+    await userEvent.click(tab('Beta'));
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
+    expect(window.location.search).toContain('tab=b');
+
+    const historyLengthBefore = window.history.length;
+    await userEvent.click(screen.getByRole('button', { name: 'Go C' }));
+    expect(tab('Gamma')).toHaveAttribute('aria-selected', 'true');
+    expect(window.location.search).toContain('tab=c');
+    expect(window.history.length).toBe(historyLengthBefore);
+  });
+
+  it('does not write the URL on mount under StrictMode', () => {
+    setUrl('/events?tab=b');
+    const replaceState = vi.spyOn(window.history, 'replaceState');
+    render(
+      <StrictMode>
+        <Keyed bindToQuery activeKey="a" />
+      </StrictMode>,
+    );
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
+    expect(replaceState).not.toHaveBeenCalled();
+    expect(window.location.search).toBe('?tab=b');
+  });
+
+  it('unsubscribes from location changes on unmount', () => {
+    setUrl('/events?tab=a');
+    const removeEventListener = vi.spyOn(window, 'removeEventListener');
+    const onActiveKeyChange = vi.fn();
+    const { unmount } = render(<Keyed bindToQuery onActiveKeyChange={onActiveKeyChange} />);
+    onActiveKeyChange.mockClear();
+
+    unmount();
+
+    expect(removeEventListener).toHaveBeenCalledWith('popstate', expect.any(Function));
+    writeQueryParameter('tab', 'b');
+    expect(onActiveKeyChange).not.toHaveBeenCalled();
+  });
+
+  it('applies a programmatic activeKey change once the matching tab appears later', async () => {
+    setUrl('/events?tab=a');
+    function DynamicTabs() {
+      const [key, setKey] = useState('a');
+      const [hasDelta, setHasDelta] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => { setKey('d'); }}>
+            Set D
+          </button>
+          <button type="button" onClick={() => { setHasDelta(true); }}>
+            Add D
+          </button>
+          <Tabs bindToQuery activeKey={key} onActiveKeyChange={setKey}>
+            <TabItem tabKey="a" title="Alpha">Panel a</TabItem>
+            <TabItem tabKey="b" title="Beta">Panel b</TabItem>
+            {hasDelta && <TabItem tabKey="d" title="Delta">Panel d</TabItem>}
+          </Tabs>
+        </>
+      );
+    }
+
+    render(<DynamicTabs />);
+    expect(tab('Alpha')).toHaveAttribute('aria-selected', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Set D' }));
+    expect(tab('Alpha')).toHaveAttribute('aria-selected', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add D' }));
+    expect(tab('Delta')).toHaveAttribute('aria-selected', 'true');
+    expect(window.location.search).toContain('tab=d');
+  });
+
+  it('keeps clicked tab when parent rerenders with unchanged activeKey', async () => {
+    setUrl('/events?tab=a');
+    function UnrelatedRerender() {
+      const [count, setCount] = useState(0);
+      return (
+        <>
+          <button type="button" onClick={() => { setCount((c) => c + 1); }}>
+            Rerender {count}
+          </button>
+          <Keyed bindToQuery activeKey="a" />
+        </>
+      );
+    }
+
+    render(<UnrelatedRerender />);
+    await userEvent.click(tab('Beta'));
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: /Rerender/ }));
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
+    expect(window.location.search).toContain('tab=b');
+  });
+
+  it('still supports back/forward navigation after programmatic activeKey change', async () => {
+    setUrl('/events?tab=a');
+    function Controlled() {
+      const [key, setKey] = useState('a');
+      return (
+        <>
+          <button type="button" onClick={() => { setKey('c'); }}>
+            Go C
+          </button>
+          <Keyed bindToQuery activeKey={key} onActiveKeyChange={setKey} />
+        </>
+      );
+    }
+
+    render(<Controlled />);
+    await userEvent.click(screen.getByRole('button', { name: 'Go C' }));
+    expect(tab('Gamma')).toHaveAttribute('aria-selected', 'true');
+    expect(window.location.search).toContain('tab=c');
+
+    window.history.pushState(null, '', '/events?tab=b');
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
   });
 });
