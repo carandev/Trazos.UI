@@ -21,3 +21,9 @@
 .trazos-skip-link:focus {
     transform: none;
 }
+
+@media print {
+    .trazos-skip-link {
+        display: none !important;
+    }
+}

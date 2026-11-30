@@ -162,3 +162,48 @@
     width: 1.5rem;
     height: 1.5rem;
 }
+
+/* Print */
+@media print {
+    .trazos-shell-sidebar,
+    .trazos-shell-topbar,
+    .trazos-hamburger-btn {
+        display: none !important;
+    }
+
+    .trazos-app-shell {
+        display: block;
+        position: static;
+        min-height: 0;
+        height: auto;
+        overflow: visible;
+        background-color: transparent;
+    }
+
+    .trazos-shell-main-wrapper {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        position: static;
+        height: auto;
+        overflow: visible;
+    }
+
+    .trazos-shell-content {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        position: static;
+        height: auto;
+        overflow: visible;
+    }
+
+    .trazos-shell-container {
+        max-width: none;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+}
