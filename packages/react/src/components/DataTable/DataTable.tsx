@@ -25,6 +25,8 @@ export interface DataTableProps<T> extends ComponentPropsWithRef<'div'> {
   stickyLastColumn?: boolean;
   /** Footer cells (`<td>` elements), such as a totals row, rendered inside the `<tfoot>` row. */
   tableFooter?: ReactNode;
+  /** Footer rows (`<tr>` elements), such as multiple totals rows, rendered inside `<tfoot>`. */
+  tableFooterRows?: ReactNode;
   /** Content above the table, such as a search box or filters. */
   toolbar?: ReactNode;
   /** Content below the table, normally a `Pagination`. */
@@ -66,6 +68,7 @@ export function DataTable<T>({
   actionsLabel,
   stickyLastColumn = false,
   tableFooter,
+  tableFooterRows,
   toolbar,
   pagination,
   sort,
@@ -184,12 +187,15 @@ export function DataTable<T>({
               </thead>
             )}
             <tbody className="trazos-table-body">{body}</tbody>
-            {tableFooter != null && (
+            {(tableFooter != null || tableFooterRows != null) && (
               <tfoot className="trazos-table-foot">
-                <tr>
-                  {tableFooter}
-                  {hasActions && <td />}
-                </tr>
+                {tableFooter != null && (
+                  <tr>
+                    {tableFooter}
+                    {hasActions && <td className={cx(stickyLastColumn && 'trazos-table-sticky-last')} />}
+                  </tr>
+                )}
+                {tableFooterRows}
               </tfoot>
             )}
           </table>

@@ -60,6 +60,10 @@ public partial class DataTable<TItem> : IDataTableSortContext
     [Parameter]
     public RenderFragment? TableFooter { get; set; }
 
+    /// <summary>Footer rows (<c>&lt;tr&gt;</c> elements), such as multiple totals rows, rendered inside <c>&lt;tfoot&gt;</c>.</summary>
+    [Parameter]
+    public RenderFragment? TableFooterRows { get; set; }
+
     /// <summary>Content above the table, such as a search box or filters.</summary>
     [Parameter]
     public RenderFragment? Toolbar { get; set; }
