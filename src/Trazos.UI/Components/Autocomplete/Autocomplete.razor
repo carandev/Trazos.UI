@@ -74,7 +74,7 @@
         @if (IsOpen)
         {
             <ul id="@ListId" class="trazos-autocomplete-list" role="listbox">
-                @if (_results.Count == 0)
+                @if (_results.Count == 0 && !ShowCreate)
                 {
                     <li class="trazos-autocomplete-empty" role="presentation">
                         @(_isSearching ? SearchingText : NoResultsText)
@@ -101,6 +101,19 @@
                             {
                                 @ItemText(item)
                             }
+                        </li>
+                    }
+                    @if (ShowCreate)
+                    {
+                        var createIndex = _results.Count;
+                        <li id="@GetOptionId(createIndex)"
+                            role="option"
+                            aria-selected="@(createIndex == _activeIndex ? "true" : "false")"
+                            class="trazos-autocomplete-option trazos-autocomplete-create @(createIndex == _activeIndex ? "is-active" : "")"
+                            @onmousedown="CreateAsync"
+                            @onmousedown:preventDefault="true"
+                            @onmouseenter="() => _activeIndex = createIndex">
+                            @string.Format(CreateTextFormat, _query.Trim())
                         </li>
                     }
                 }

@@ -58,6 +58,14 @@ export interface AutocompleteProps<T> extends Omit<ComponentPropsWithRef<'div'>,
   noResultsText?: string;
   searchingText?: string;
   clearText?: string;
+  /**
+   * Called with the trimmed query when the user chooses the "create new" row.
+   * When set, the row appears as the last option whenever the query is non-empty
+   * and does not exactly match any result.
+   */
+  onCreate?: (text: string) => void;
+  /** Format string for the create row. `{0}` is replaced by the trimmed query. */
+  createTextFormat?: string;
 }
 
 export function Autocomplete<T>({
@@ -82,6 +90,8 @@ export function Autocomplete<T>({
   noResultsText,
   searchingText,
   clearText,
+  onCreate,
+  createTextFormat,
   className,
   ...rest
 }: AutocompleteProps<T>) {
@@ -119,6 +129,16 @@ export function Autocomplete<T>({
   const hasError = error != null && error !== '';
   const isOpen = hasFocus && query.trim().length >= minChars && (hasSearched || isSearching);
 
+  const canCreateFor = (term: string, list: T[]) => {
+    if (!onCreate || term.length === 0) return false;
+    const needle = term.toLocaleLowerCase();
+    return !list.some((item) => itemText(item).trim().toLocaleLowerCase() === needle);
+  };
+
+  const trimmedQuery = query.trim();
+  const showCreate = !isSearching && hasSearched && canCreateFor(trimmedQuery, results);
+  const resolvedCreateFormat = createTextFormat ?? localization.autocompleteSelectCreateTextFormat;
+
   const resetQuery = () => {
     cancelSearch();
     setQuery('');
@@ -143,7 +163,7 @@ export function Autocomplete<T>({
       const found = Array.from(await search(term, controller.signal));
       if (!isCurrent()) return;
       setResults(found);
-      setActiveIndex(found.length > 0 ? 0 : -1);
+      setActiveIndex(found.length > 0 || canCreateFor(term, found) ? 0 : -1);
       setHasSearched(true);
     } catch {
       if (!isCurrent()) return;
@@ -198,13 +218,20 @@ export function Autocomplete<T>({
     onSelectedItemChange?.(item);
   };
 
+  const createNew = () => {
+    const text = query.trim();
+    resetQuery();
+    onCreate?.(text);
+  };
+
   const clearSelection = () => {
     if (!isControlled) setInternalSelected(null);
     onSelectedItemChange?.(null);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (!isOpen || results.length === 0) {
+    const totalOptions = results.length + (showCreate ? 1 : 0);
+    if (!isOpen || totalOptions === 0) {
       if (event.key === 'Escape') resetQuery();
       return;
     }
@@ -212,17 +239,20 @@ export function Autocomplete<T>({
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        setActiveIndex((activeIndex + 1) % results.length);
+        setActiveIndex((activeIndex + 1) % totalOptions);
         break;
       case 'ArrowUp':
         event.preventDefault();
-        setActiveIndex(activeIndex <= 0 ? results.length - 1 : activeIndex - 1);
+        setActiveIndex(activeIndex <= 0 ? totalOptions - 1 : activeIndex - 1);
         break;
       case 'Enter': {
         const item = results[activeIndex];
         if (activeIndex >= 0 && item !== undefined) {
           event.preventDefault();
           select(item);
+        } else if (showCreate && activeIndex === results.length) {
+          event.preventDefault();
+          createNew();
         }
         break;
       }
@@ -311,28 +341,50 @@ export function Autocomplete<T>({
 
           {isOpen && (
             <ul id={listId} className="trazos-autocomplete-list" role="listbox">
-              {results.length === 0 ? (
+              {results.length === 0 && !showCreate ? (
                 <li className="trazos-autocomplete-empty" role="presentation">
                   {isSearching ? (searchingText ?? localization.autocompleteSearchingText) : (noResultsText ?? localization.autocompleteNoResultsText)}
                 </li>
               ) : (
-                results.map((item, index) => (
-                  <li
-                    // Results have no intrinsic key; the Razor version also renders by position.
-                    key={index}
-                    id={optionId(index)}
-                    role="option"
-                    aria-selected={index === activeIndex}
-                    className={cx('trazos-autocomplete-option', index === activeIndex && 'trazos-autocomplete-option-active')}
-                    onMouseDown={(event) => {
-                      event.preventDefault();
-                      select(item);
-                    }}
-                    onMouseEnter={() => { setActiveIndex(index); }}
-                  >
-                    {renderContent(item)}
-                  </li>
-                ))
+                <>
+                  {results.map((item, index) => (
+                    <li
+                      // Results have no intrinsic key; the Razor version also renders by position.
+                      key={index}
+                      id={optionId(index)}
+                      role="option"
+                      aria-selected={index === activeIndex}
+                      className={cx('trazos-autocomplete-option', index === activeIndex && 'trazos-autocomplete-option-active')}
+                      onMouseDown={(event) => {
+                        event.preventDefault();
+                        select(item);
+                      }}
+                      onMouseEnter={() => { setActiveIndex(index); }}
+                    >
+                      {renderContent(item)}
+                    </li>
+                  ))}
+                  {showCreate && (
+                    <li
+                      key="__create__"
+                      id={optionId(results.length)}
+                      role="option"
+                      aria-selected={results.length === activeIndex}
+                      className={cx(
+                        'trazos-autocomplete-option',
+                        'trazos-autocomplete-create',
+                        results.length === activeIndex && 'trazos-autocomplete-option-active',
+                      )}
+                      onMouseDown={(event) => {
+                        event.preventDefault();
+                        createNew();
+                      }}
+                      onMouseEnter={() => { setActiveIndex(results.length); }}
+                    >
+                      {resolvedCreateFormat.replace('{0}', trimmedQuery)}
+                    </li>
+                  )}
+                </>
               )}
             </ul>
           )}

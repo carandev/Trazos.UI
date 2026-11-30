@@ -49,6 +49,7 @@ export function AutocompleteSelect<T, V>({
   noResultsText,
   searchingText,
   clearText,
+  createTextFormat,
   ...rest
 }: AutocompleteSelectProps<T, V>) {
   const { localization } = useTrazosLocalization();
@@ -112,6 +113,7 @@ export function AutocompleteSelect<T, V>({
       noResultsText={noResultsText ?? localization.autocompleteSelectNoResultsText}
       searchingText={searchingText ?? localization.autocompleteSelectSearchingText}
       clearText={clearText ?? localization.autocompleteSelectClearText}
+      createTextFormat={createTextFormat ?? localization.autocompleteSelectCreateTextFormat}
       selectedItem={selectedItem}
       onSelectedItemChange={handleSelected}
     />

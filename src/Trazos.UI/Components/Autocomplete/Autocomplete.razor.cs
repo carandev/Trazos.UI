@@ -33,6 +33,7 @@ public partial class Autocomplete<TItem> : IDisposable
                 NoResultsText = localization.AutocompleteNoResultsText;
                 SearchingText = localization.AutocompleteSearchingText;
                 ClearText = localization.AutocompleteClearText;
+                CreateTextFormat = localization.AutocompleteSelectCreateTextFormat;
         }
 
         return base.SetParametersAsync(parameters);
@@ -123,6 +124,18 @@ public partial class Autocomplete<TItem> : IDisposable
     [Parameter]
     public string ClearText { get; set; } = "Quitar selección";
 
+    /// <summary>
+    /// Called with the trimmed query when the user chooses the "create new" row.
+    /// When set, the row appears as the last option whenever the query is non-empty
+    /// and does not exactly match any result.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> OnCreate { get; set; }
+
+    /// <summary>Format string for the create row. <c>{0}</c> is replaced by the trimmed query.</summary>
+    [Parameter]
+    public string CreateTextFormat { get; set; } = "Create «{0}»";
+
     [Parameter]
     public string? Class { get; set; }
 
@@ -134,6 +147,13 @@ public partial class Autocomplete<TItem> : IDisposable
     private string ListId => $"{Id}-list";
 
     private bool IsOpen => _hasFocus && _query.Trim().Length >= MinChars && (_hasSearched || _isSearching);
+
+    private bool CanCreateFor(string term, IReadOnlyList<TItem> results) =>
+        OnCreate.HasDelegate
+        && term.Length > 0
+        && !results.Any(item => string.Equals(ItemText(item).Trim(), term, StringComparison.CurrentCultureIgnoreCase));
+
+    private bool ShowCreate => !_isSearching && _hasSearched && CanCreateFor(_query.Trim(), _results);
 
     private string GetOptionId(int index) => $"{Id}-option-{index}";
 
@@ -180,7 +200,7 @@ public partial class Autocomplete<TItem> : IDisposable
             }
 
             _results = results.ToList();
-            _activeIndex = _results.Count > 0 ? 0 : -1;
+            _activeIndex = _results.Count > 0 || CanCreateFor(term, _results) ? 0 : -1;
             _hasSearched = true;
         }
         catch (OperationCanceledException)
@@ -221,7 +241,8 @@ public partial class Autocomplete<TItem> : IDisposable
 
     private async Task OnKeyDownAsync(KeyboardEventArgs e)
     {
-        if (!IsOpen || _results.Count == 0)
+        var totalOptions = _results.Count + (ShowCreate ? 1 : 0);
+        if (!IsOpen || totalOptions == 0)
         {
             if (e.Key == "Escape")
             {
@@ -233,15 +254,19 @@ public partial class Autocomplete<TItem> : IDisposable
         switch (e.Key)
         {
             case "ArrowDown":
-                _activeIndex = (_activeIndex + 1) % _results.Count;
+                _activeIndex = (_activeIndex + 1) % totalOptions;
                 break;
             case "ArrowUp":
-                _activeIndex = _activeIndex <= 0 ? _results.Count - 1 : _activeIndex - 1;
+                _activeIndex = _activeIndex <= 0 ? totalOptions - 1 : _activeIndex - 1;
                 break;
             case "Enter":
                 if (_activeIndex >= 0 && _activeIndex < _results.Count)
                 {
                     await SelectAsync(_results[_activeIndex]);
+                }
+                else if (ShowCreate && _activeIndex == _results.Count)
+                {
+                    await CreateAsync();
                 }
                 break;
             case "Escape":
@@ -272,6 +297,13 @@ public partial class Autocomplete<TItem> : IDisposable
         }
 
         await SelectedItemChanged.InvokeAsync(item);
+    }
+
+    private Task CreateAsync()
+    {
+        var text = _query.Trim();
+        ResetQuery();
+        return OnCreate.InvokeAsync(text);
     }
 
     private async Task ClearSelectionAsync()

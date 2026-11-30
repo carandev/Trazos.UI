@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { AutocompleteSelect } from './index';
+import { TrazosLocalizationProvider, localizationEs } from '../../localization';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
 interface Employee {
@@ -161,5 +162,112 @@ describe('AutocompleteSelect', () => {
   it('has no accessibility violations', async () => {
     const { container } = render(<Picker initial={1} />);
     await expectNoA11yViolations(container);
+  });
+
+  it('does not show a create row when onCreate is omitted', async () => {
+    render(<Picker />);
+    const input = screen.getByRole('combobox');
+    await userEvent.type(input, 'Gerente');
+    expect(await screen.findByText('No results')).toBeInTheDocument();
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+  });
+
+  it('shows a create row for unmatched text and invokes onCreate on click', async () => {
+    const onCreate = vi.fn();
+    render(
+      <AutocompleteSelect<Employee, number>
+        label="Employee"
+        items={employees}
+        itemText={(e) => e.name}
+        valueSelector={(e) => e.id}
+        debounceMs={0}
+        onCreate={onCreate}
+      />,
+    );
+    const input = screen.getByRole('combobox');
+    await userEvent.type(input, '  Ana  ');
+
+    const options = await screen.findAllByRole('option');
+    expect(options).toHaveLength(2);
+    expect(options[1]).toHaveTextContent('Create «Ana»');
+
+    await userEvent.click(screen.getByRole('option', { name: 'Create «Ana»' }));
+    expect(onCreate).toHaveBeenCalledWith('Ana');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('replaces no results with create row and supports keyboard ArrowDown and Enter', async () => {
+    const onCreate = vi.fn();
+    render(
+      <AutocompleteSelect<Employee, number>
+        label="Employee"
+        items={employees}
+        itemText={(e) => e.name}
+        valueSelector={(e) => e.id}
+        debounceMs={0}
+        onCreate={onCreate}
+      />,
+    );
+    const input = screen.getByRole('combobox');
+    await userEvent.type(input, 'Ana');
+    await waitFor(() => {
+      expect(screen.getAllByRole('option')).toHaveLength(2);
+    });
+
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(onCreate).toHaveBeenCalledWith('Ana');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+    await userEvent.click(input);
+    await userEvent.type(input, 'Carlos');
+    const createOption = await screen.findByRole('option', { name: 'Create «Carlos»' });
+    expect(createOption).toBeInTheDocument();
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Enter}');
+    expect(onCreate).toHaveBeenCalledWith('Carlos');
+  });
+
+  it('hides the create row for exact match (case-insensitive, trimmed) or whitespace', async () => {
+    render(
+      <AutocompleteSelect<Employee, number>
+        label="Employee"
+        items={employees}
+        itemText={(e) => e.name}
+        valueSelector={(e) => e.id}
+        debounceMs={0}
+        onCreate={vi.fn()}
+      />,
+    );
+    const input = screen.getByRole('combobox');
+    await userEvent.click(input);
+    await userEvent.type(input, '   ');
+    expect(await screen.findAllByRole('option')).toHaveLength(3);
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '  ana maría restrepo  ');
+    await waitFor(() => {
+      const options = screen.getAllByRole('option');
+      expect(options).toHaveLength(1);
+      expect(options[0]).toHaveTextContent('Ana María Restrepo');
+    });
+  });
+
+  it('uses Spanish localization for the create row', async () => {
+    render(
+      <TrazosLocalizationProvider localization={localizationEs}>
+        <AutocompleteSelect<Employee, number>
+          label="Empleado"
+          items={employees}
+          itemText={(e) => e.name}
+          valueSelector={(e) => e.id}
+          debounceMs={0}
+          onCreate={vi.fn()}
+        />
+      </TrazosLocalizationProvider>,
+    );
+    const input = screen.getByRole('combobox');
+    await userEvent.type(input, 'Coordinador');
+    expect(await screen.findByRole('option', { name: 'Crear «Coordinador»' })).toBeInTheDocument();
   });
 });
