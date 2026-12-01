@@ -183,7 +183,7 @@ public static class TrazosFormat
         {
             return IsCultureCurrency(code, culture)
                 ? culture.NumberFormat.CurrencySymbol
-                : RuntimeCurrencies().TryGetValue(code, out var invRuntime)
+                : RuntimeCurrencies().TryGetValue(code, out var invRuntime) && HasUsableSymbol(invRuntime.Symbol, code)
                     ? invRuntime.Symbol
                     : CommonCurrencies.TryGetValue(code, out var invCommon) ? invCommon.Symbol : code;
         }
@@ -191,12 +191,12 @@ public static class TrazosFormat
         var trustCulture = IsCultureCurrency(code, culture)
             || (!currencyExplicit && !culture.IsNeutralCulture);
 
-        if (trustCulture && HasUsableSymbol(culture.NumberFormat.CurrencySymbol))
+        if (trustCulture && HasUsableSymbol(culture.NumberFormat.CurrencySymbol, code))
         {
             return culture.NumberFormat.CurrencySymbol;
         }
 
-        if (RuntimeCurrencies().TryGetValue(code, out var runtimeData) && HasUsableSymbol(runtimeData.Symbol))
+        if (RuntimeCurrencies().TryGetValue(code, out var runtimeData) && HasUsableSymbol(runtimeData.Symbol, code))
         {
             return runtimeData.Symbol;
         }
@@ -225,10 +225,11 @@ public static class TrazosFormat
         {
             var resolvedByRuntime = IsValidCurrencyCode(SafeResolveRegionCurrency(culture.Name));
             var resolvedByFallback = !resolvedByRuntime && TryResolveCultureCurrency(culture, out _);
+            var symbolMissing = !HasUsableSymbol(culture.NumberFormat.CurrencySymbol, code);
 
-            // When RegionInfo fails for a known region (WASM), prefer CommonCurrencies so stale
-            // WASM CurrencyDecimalDigits (e.g. 2 for COP) don't leak; otherwise trust the culture.
-            return resolvedByFallback && CommonCurrencies.TryGetValue(code, out var cultureCommon)
+            // When RegionInfo fails or the culture only reports the ISO code as its symbol (WASM),
+            // prefer CommonCurrencies so stale WASM CurrencyDecimalDigits (e.g. 2 for COP) don't leak.
+            return (resolvedByFallback || symbolMissing) && CommonCurrencies.TryGetValue(code, out var cultureCommon)
                 ? cultureCommon.Digits
                 : culture.NumberFormat.CurrencyDecimalDigits;
         }
@@ -250,8 +251,10 @@ public static class TrazosFormat
         !culture.IsNeutralCulture
         && string.Equals(code, CurrencyOf(culture), StringComparison.OrdinalIgnoreCase);
 
-    private static bool HasUsableSymbol(string? symbol) =>
-        !string.IsNullOrWhiteSpace(symbol) && symbol != "¤";
+    private static bool HasUsableSymbol(string? symbol, string code) =>
+        !string.IsNullOrWhiteSpace(symbol)
+        && symbol != "¤"
+        && !string.Equals(symbol.Trim(), code, StringComparison.OrdinalIgnoreCase);
 
     private static bool IsValidCurrencyCode(string? code) =>
         !string.IsNullOrWhiteSpace(code) && code != "¤" && code.Length == 3;
