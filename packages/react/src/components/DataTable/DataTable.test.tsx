@@ -620,4 +620,41 @@ describe('DataTable stacked mode', () => {
 
     await expectNoA11yViolations(container);
   });
+
+  it('respects colSpan on headers, td, and TableCell when deriving data-label', () => {
+    const { container } = render(
+      <DataTable
+        stacked="always"
+        items={['Ada', 'Grace']}
+        tableHeader={
+          <>
+            <th colSpan={2}>Identity</th>
+            <th>Amount</th>
+          </>
+        }
+        rowTemplate={(name) =>
+          name === 'Ada' ? (
+            <>
+              <td colSpan={2}>{name}</td>
+              <TableCell numeric>100</TableCell>
+            </>
+          ) : (
+            <>
+              <TableCell colSpan={2}>{name}</TableCell>
+              <td>200</td>
+            </>
+          )
+        }
+      />,
+    );
+
+    const rows = container.querySelectorAll('tbody tr.trazos-table-row');
+    const adaCells = rows[0]?.querySelectorAll('td');
+    expect(adaCells?.[0]).toHaveAttribute('data-label', 'Identity');
+    expect(adaCells?.[1]).toHaveAttribute('data-label', 'Amount');
+
+    const graceCells = rows[1]?.querySelectorAll('td');
+    expect(graceCells?.[0]).toHaveAttribute('data-label', 'Identity');
+    expect(graceCells?.[1]).toHaveAttribute('data-label', 'Amount');
+  });
 });

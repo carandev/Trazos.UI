@@ -9,11 +9,17 @@ using Microsoft.AspNetCore.Components.RenderTree;
 
 namespace Trazos.UI.Components;
 
-#pragma warning disable BL0006 // RenderTreeFrame / RenderTreeBuilder.GetFrames are used to inspect header text and inject stacked attributes without JS.
+// BL0006 warns against inspecting RenderTreeFrame/RenderTreeBuilder.GetFrames directly.
+// We suppress it here because TableStackedHelper only runs when Stacked != TableStackedMode.Never
+// to derive data-label text from TableHeader and inject stacked ARIA roles without JS.
+#pragma warning disable BL0006
 internal static partial class TableStackedHelper
 {
-    [GeneratedRegex(@"<th\b[^>]*>(.*?)</th>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    [GeneratedRegex(@"<th(\b[^>]*)>(.*?)</th>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
     private static partial Regex HeaderMarkupRegex();
+
+    [GeneratedRegex(@"\bcolspan\s*=\s*[""']?(\d+)[""']?", RegexOptions.IgnoreCase)]
+    private static partial Regex ColspanAttrRegex();
 
     [GeneratedRegex(@"<[^>]+>")]
     private static partial Regex HtmlTagRegex();
@@ -49,9 +55,27 @@ internal static partial class TableStackedHelper
                     int subtreeEnd = i + frame.ElementSubtreeLength;
                     if (string.Equals(frame.ElementName, "th", StringComparison.OrdinalIgnoreCase))
                     {
+                        int span = 1;
+                        int attrIdx = i + 1;
+                        while (attrIdx < subtreeEnd && frames[attrIdx].FrameType == RenderTreeFrameType.Attribute)
+                        {
+                            if (string.Equals(frames[attrIdx].AttributeName, "colspan", StringComparison.OrdinalIgnoreCase) &&
+                                int.TryParse(frames[attrIdx].AttributeValue?.ToString(), out int parsedSpan) &&
+                                parsedSpan > 1)
+                            {
+                                span = parsedSpan;
+                            }
+
+                            attrIdx++;
+                        }
+
                         var sb = new StringBuilder();
                         CollectText(frames, i + 1, subtreeEnd, sb);
                         labels.Add(NormalizeLabel(sb.ToString()));
+                        for (int s = 1; s < span; s++)
+                        {
+                            labels.Add(null);
+                        }
                     }
                     else
                     {
@@ -111,8 +135,13 @@ internal static partial class TableStackedHelper
                     var matches = HeaderMarkupRegex().Matches(frame.MarkupContent);
                     foreach (Match match in matches)
                     {
-                        var plain = WebUtility.HtmlDecode(HtmlTagRegex().Replace(match.Groups[1].Value, string.Empty));
+                        int span = ParseColspan(match.Groups[1].Value);
+                        var plain = WebUtility.HtmlDecode(HtmlTagRegex().Replace(match.Groups[2].Value, string.Empty));
                         labels.Add(NormalizeLabel(plain));
+                        for (int s = 1; s < span; s++)
+                        {
+                            labels.Add(null);
+                        }
                     }
 
                     i++;
@@ -257,15 +286,7 @@ internal static partial class TableStackedHelper
                             span = parsedSpan;
                         }
 
-                        if (attr.AttributeEventHandlerId != 0)
-                        {
-                            target.AddAttribute(seq++, attr.AttributeName, attr.AttributeValue);
-                        }
-                        else
-                        {
-                            target.AddAttribute(seq++, attr.AttributeName, attr.AttributeValue);
-                        }
-
+                        target.AddAttribute(seq++, attr.AttributeName, attr.AttributeValue);
                         attrEnd++;
                     }
 
@@ -312,6 +333,7 @@ internal static partial class TableStackedHelper
 
                     target.OpenComponent(seq++, frame.ComponentType);
                     bool hasExplicitLabel = false;
+                    int span = 1;
                     int attrEnd = i + 1;
                     while (attrEnd < subtreeEnd && frames[attrEnd].FrameType == RenderTreeFrameType.Attribute)
                     {
@@ -320,6 +342,12 @@ internal static partial class TableStackedHelper
                             string.Equals(attr.AttributeName, "data-label", StringComparison.OrdinalIgnoreCase))
                         {
                             hasExplicitLabel = attr.AttributeValue is string s && !string.IsNullOrEmpty(s);
+                        }
+                        else if (string.Equals(attr.AttributeName, "colspan", StringComparison.OrdinalIgnoreCase) &&
+                                 int.TryParse(attr.AttributeValue?.ToString(), out int parsedSpan) &&
+                                 parsedSpan > 1)
+                        {
+                            span = parsedSpan;
                         }
 
                         target.AddAttribute(seq++, attr.AttributeName, attr.AttributeValue);
@@ -337,7 +365,7 @@ internal static partial class TableStackedHelper
 
                     if (isTableCell)
                     {
-                        col++;
+                        col += span;
                     }
 
                     target.CloseComponent();
@@ -390,7 +418,7 @@ internal static partial class TableStackedHelper
                                     extra.Append('"');
                                 }
 
-                                localCol++;
+                                localCol += ParseColspan(attrs);
                             }
 
                             return extra.Length == 0 ? match.Value : $"<{tag}{attrs}{extra}>";
@@ -407,6 +435,12 @@ internal static partial class TableStackedHelper
                     break;
             }
         }
+    }
+
+    private static int ParseColspan(string attrs)
+    {
+        var match = ColspanAttrRegex().Match(attrs);
+        return match.Success && int.TryParse(match.Groups[1].Value, out int parsed) && parsed > 1 ? parsed : 1;
     }
 }
 #pragma warning restore BL0006

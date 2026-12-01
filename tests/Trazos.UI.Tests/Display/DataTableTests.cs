@@ -192,6 +192,62 @@ public class DataTableTests : BunitContext
         Assert.All(cut.FindAll("tbody td"), td => Assert.Null(td.GetAttribute("data-label")));
     }
 
+    [Fact]
+    public void Stacked_Never_keeps_exact_baseline_wrapper_class_with_and_without_Class()
+    {
+        var plain = Render<DataTable<string>>(p => p
+            .Add(x => x.Items, ["a"])
+            .Add(x => x.RowTemplate, item => b => b.AddMarkupContent(0, $"<td>{item}</td>")));
+
+        Assert.Equal("trazos-table-wrapper ", plain.Find(".trazos-table-wrapper").GetAttribute("class"));
+
+        var withClass = Render<DataTable<string>>(p => p
+            .Add(x => x.Items, ["a"])
+            .Add(x => x.Class, "x")
+            .Add(x => x.RowTemplate, item => b => b.AddMarkupContent(0, $"<td>{item}</td>")));
+
+        Assert.Equal("trazos-table-wrapper x", withClass.Find(".trazos-table-wrapper").GetAttribute("class"));
+    }
+
+    [Fact]
+    public void Stacked_mode_respects_colspan_on_headers_cells_and_TableCell()
+    {
+        var cut = Render<DataTable<string>>(p => p
+            .Add(x => x.Stacked, TableStackedMode.Always)
+            .Add(x => x.Items, ["Ada", "Grace"])
+            .Add(x => x.TableHeader, b => b.AddMarkupContent(0, "<th colspan=\"2\">Identity</th><th>Amount</th>"))
+            .Add(x => x.RowTemplate, item => b =>
+            {
+                if (item == "Ada")
+                {
+                    b.AddMarkupContent(0, "<td colspan=\"2\">Ada</td>");
+                    b.OpenComponent<TableCell>(1);
+                    b.AddAttribute(2, "Numeric", true);
+                    b.AddAttribute(3, "ChildContent", (Microsoft.AspNetCore.Components.RenderFragment)(cb => cb.AddContent(0, "100")));
+                    b.CloseComponent();
+                }
+                else
+                {
+                    b.OpenComponent<TableCell>(0);
+                    b.AddAttribute(1, "colspan", "2");
+                    b.AddAttribute(2, "ChildContent", (Microsoft.AspNetCore.Components.RenderFragment)(cb => cb.AddContent(0, "Grace")));
+                    b.CloseComponent();
+                    b.OpenElement(3, "td");
+                    b.AddContent(4, "200");
+                    b.CloseElement();
+                }
+            }));
+
+        var rows = cut.FindAll("tbody tr.trazos-table-row");
+        var adaCells = rows[0].QuerySelectorAll("td");
+        Assert.Equal("Identity", adaCells[0].GetAttribute("data-label"));
+        Assert.Equal("Amount", adaCells[1].GetAttribute("data-label"));
+
+        var graceCells = rows[1].QuerySelectorAll("td");
+        Assert.Equal("Identity", graceCells[0].GetAttribute("data-label"));
+        Assert.Equal("Amount", graceCells[1].GetAttribute("data-label"));
+    }
+
     [Theory]
     [InlineData(TableStackedMode.Always, "trazos-table-stacked-always")]
     [InlineData(TableStackedMode.BelowBreakpoint, "trazos-table-stacked-breakpoint")]

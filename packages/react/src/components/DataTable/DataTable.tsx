@@ -81,12 +81,16 @@ function extractHeaderLabels(header: ReactNode): (string | undefined)[] {
   const labels: (string | undefined)[] = [];
   const walk = (node: ReactNode) => {
     for (const child of Children.toArray(node)) {
-      if (!isValidElement<{ children?: ReactNode }>(child)) continue;
+      if (!isValidElement<{ children?: ReactNode; colSpan?: number }>(child)) continue;
       if (child.type === Fragment) {
         walk(child.props.children);
       } else if (child.type === 'th' || child.type === SortHeader) {
         const text = extractTextContent(child.props.children).trim();
+        const span = child.props.colSpan && child.props.colSpan > 1 ? child.props.colSpan : 1;
         labels.push(text.length > 0 ? text : undefined);
+        for (let s = 1; s < span; s++) {
+          labels.push(undefined);
+        }
       }
     }
   };

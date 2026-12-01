@@ -126,6 +126,10 @@ public partial class DataTable<TItem> : IDataTableSortContext
         _ => string.Empty,
     };
 
+    private string WrapperClass => IsStacked
+        ? $"trazos-table-wrapper {StackedClass} {Class}"
+        : $"trazos-table-wrapper {Class}";
+
     private RenderFragment? RenderHeader()
         => TableHeader is null ? null
         : IsStacked ? TableStackedHelper.WithStackedHeaderRoles(TableHeader)
