@@ -31,4 +31,12 @@ describe('DataTable stylesheet', () => {
   it('keeps the actions column on one line', () => {
     expect(rule(dataTableCss, '.trazos-table-body .trazos-table-actions')).toContain('white-space: nowrap');
   });
+
+  it('configures container queries and data-label rendering for stacked mode', () => {
+    const auto = rule(dataTableCss, '.trazos-table-wrapper.trazos-table-stacked-auto');
+    expect(auto).toContain('container-type: inline-size');
+    expect(dataTableCss).toContain('@container');
+    expect(dataTableCss).toContain('@media');
+    expect(dataTableCss).toContain('attr(data-label)');
+  });
 });

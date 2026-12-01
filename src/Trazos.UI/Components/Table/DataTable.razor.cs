@@ -56,6 +56,13 @@ public partial class DataTable<TItem> : IDataTableSortContext
     [Parameter]
     public bool StickyLastColumn { get; set; }
 
+    /// <summary>
+    /// Stacks each row into a label/value card for narrow containers and phones.
+    /// Defaults to <see cref="TableStackedMode.Never"/>.
+    /// </summary>
+    [Parameter]
+    public TableStackedMode Stacked { get; set; } = TableStackedMode.Never;
+
     /// <summary>Footer cells, such as a totals row.</summary>
     [Parameter]
     public RenderFragment? TableFooter { get; set; }
@@ -108,6 +115,36 @@ public partial class DataTable<TItem> : IDataTableSortContext
     public Func<TItem, string>? RowAriaLabel { get; set; }
 
     private bool IsInteractive => OnRowClick.HasDelegate;
+
+    private bool IsStacked => Stacked != TableStackedMode.Never;
+
+    private string StackedClass => Stacked switch
+    {
+        TableStackedMode.Always => "trazos-table-stacked trazos-table-stacked-always",
+        TableStackedMode.BelowBreakpoint => "trazos-table-stacked trazos-table-stacked-breakpoint",
+        TableStackedMode.Auto => "trazos-table-stacked trazos-table-stacked-auto",
+        _ => string.Empty,
+    };
+
+    private RenderFragment? RenderHeader()
+        => TableHeader is null ? null
+        : IsStacked ? TableStackedHelper.WithStackedHeaderRoles(TableHeader)
+        : TableHeader;
+
+    private RenderFragment RenderRow(TItem item, IReadOnlyList<string?> labels)
+        => IsStacked
+            ? TableStackedHelper.WithStackedRowAttributes(RowTemplate(item), labels, injectDataLabel: true)
+            : RowTemplate(item);
+
+    private RenderFragment RenderFooterCells(RenderFragment footer)
+        => IsStacked
+            ? TableStackedHelper.WithStackedRowAttributes(footer, Array.Empty<string?>(), injectDataLabel: false)
+            : footer;
+
+    private RenderFragment? RenderFooterRows(RenderFragment? footerRows)
+        => footerRows is null ? null
+        : IsStacked ? TableStackedHelper.WithStackedRowAttributes(footerRows, Array.Empty<string?>(), injectDataLabel: false)
+        : footerRows;
 
     async Task IDataTableSortContext.ToggleSortAsync(string field)
     {

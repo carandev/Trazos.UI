@@ -1,8 +1,11 @@
 @namespace Trazos.UI.Components
 
-<td class="@CssClass" @attributes="AdditionalAttributes">@ChildContent</td>
+<td class="@CssClass" data-label="@EffectiveLabel" role="@(IsStacked ? "cell" : null)" @attributes="AdditionalAttributes">@ChildContent</td>
 
 @code {
+    [CascadingParameter(Name = "TrazosTableStacked")]
+    private bool IsStacked { get; set; }
+
     /// <summary>Alignment of the cell.</summary>
     [Parameter]
     public TableAlign Align { get; set; } = TableAlign.Start;
@@ -14,6 +17,13 @@
     [Parameter]
     public bool Numeric { get; set; }
 
+    /// <summary>
+    /// Explicit column label shown in stacked mode (<c>data-label</c>).
+    /// Overrides the label derived from <see cref="DataTable{TItem}.TableHeader"/>.
+    /// </summary>
+    [Parameter]
+    public string? Label { get; set; }
+
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -24,6 +34,8 @@
     /// <summary>Extra HTML attributes of the cell.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string? EffectiveLabel => IsStacked && !string.IsNullOrEmpty(Label) ? Label : null;
 
     private string CssClass => string.Join(" ", new[] { AlignClass, Numeric ? "trazos-cell-numeric" : null, Class }
         .Where(value => !string.IsNullOrEmpty(value)));

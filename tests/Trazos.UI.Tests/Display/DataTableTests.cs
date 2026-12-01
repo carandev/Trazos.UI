@@ -179,4 +179,66 @@ public class DataTableTests : BunitContext
         Assert.Equal(2, footerCells.Count);
         Assert.Contains("trazos-table-sticky-last", footerCells[1].ClassList);
     }
+
+    [Fact]
+    public void Stacked_Never_keeps_default_markup_without_data_labels_or_explicit_roles()
+    {
+        var cut = Render<StackedTable>(p => p.Add(x => x.Stacked, TableStackedMode.Never));
+
+        var wrapper = cut.Find(".trazos-table-wrapper");
+        Assert.DoesNotContain("trazos-table-stacked", wrapper.ClassList);
+        Assert.Null(cut.Find("table.trazos-table").GetAttribute("role"));
+        Assert.Null(cut.Find("tbody tr").GetAttribute("role"));
+        Assert.All(cut.FindAll("tbody td"), td => Assert.Null(td.GetAttribute("data-label")));
+    }
+
+    [Theory]
+    [InlineData(TableStackedMode.Always, "trazos-table-stacked-always")]
+    [InlineData(TableStackedMode.BelowBreakpoint, "trazos-table-stacked-breakpoint")]
+    [InlineData(TableStackedMode.Auto, "trazos-table-stacked-auto")]
+    public void Stacked_modes_add_classes_explicit_roles_and_data_labels(TableStackedMode mode, string expectedClass)
+    {
+        var cut = Render<StackedTable>(p => p.Add(x => x.Stacked, mode));
+
+        var wrapper = cut.Find(".trazos-table-wrapper");
+        Assert.Contains("trazos-table-stacked", wrapper.ClassList);
+        Assert.Contains(expectedClass, wrapper.ClassList);
+
+        Assert.Equal("table", cut.Find("table.trazos-table").GetAttribute("role"));
+        Assert.Equal("rowgroup", cut.Find("thead.trazos-table-head").GetAttribute("role"));
+        Assert.Equal("rowgroup", cut.Find("tbody.trazos-table-body").GetAttribute("role"));
+        Assert.Equal("rowgroup", cut.Find("tfoot.trazos-table-foot").GetAttribute("role"));
+        Assert.Equal("columnheader", cut.Find("th.trazos-sort-header").GetAttribute("role"));
+
+        var firstRow = cut.FindAll("tbody tr.trazos-table-row")[0];
+        Assert.Equal("row", firstRow.GetAttribute("role"));
+
+        var cells = firstRow.QuerySelectorAll("td");
+        Assert.Equal(4, cells.Length);
+        Assert.Equal("Name", cells[0].GetAttribute("data-label"));
+        Assert.Equal("cell", cells[0].GetAttribute("role"));
+        Assert.Equal("Amount", cells[1].GetAttribute("data-label"));
+        Assert.Contains("trazos-cell-numeric", cells[1].ClassList);
+        // Explicit TableCell Label overrides the derived header text.
+        Assert.Equal("State", cells[2].GetAttribute("data-label"));
+        // RowActions stays last and does not receive a data-label.
+        Assert.Contains("trazos-table-actions", cells[3].ClassList);
+        Assert.Null(cells[3].GetAttribute("data-label"));
+
+        // Footer rows keep explicit row role when stacked.
+        var footerRows = cut.FindAll("tfoot.trazos-table-foot > tr");
+        Assert.Equal(2, footerRows.Count);
+        Assert.All(footerRows, tr => Assert.Equal("row", tr.GetAttribute("role")));
+    }
+
+    [Fact]
+    public void Stacked_CSS_includes_container_query_and_breakpoint_rules()
+    {
+        var css = File.ReadAllText(RepoPaths.File("src/Trazos.UI/Components/Table/DataTable.razor.css"));
+
+        Assert.Contains("container-type: inline-size", css);
+        Assert.Contains("@container", css);
+        Assert.Contains("@media", css);
+        Assert.Contains("attr(data-label)", css);
+    }
 }

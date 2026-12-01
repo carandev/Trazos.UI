@@ -178,6 +178,36 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("Stacked mode for narrow containers and phones", "Modo apilado para contenedores angostos y celulares")"
+               Description="@F.Pick(L.T("Set Stacked=\"TableStackedMode.Auto\" to switch each row into label/value pairs via a container query when the wrapper is 35rem or narrower (or Always / BelowBreakpoint). Labels are derived from TableHeader and can be overridden with TableCell Label.", "Usa Stacked=\"TableStackedMode.Auto\" para convertir cada fila en pares etiqueta/valor mediante una consulta de contenedor cuando el ancho es de 35rem o menor (o Always / BelowBreakpoint). Las etiquetas se toman de TableHeader y se pueden sobrescribir con TableCell Label."), L.T("Set stacked=\"auto\" to switch each row into label/value pairs via a container query when the wrapper is 35rem or narrower (or 'always' / 'below-breakpoint'). Labels are derived from tableHeader and can be overridden with TableCell label.", "Usa stacked=\"auto\" para convertir cada fila en pares etiqueta/valor mediante una consulta de contenedor cuando el ancho es de 35rem o menor (o 'always' / 'below-breakpoint'). Las etiquetas se toman de tableHeader y se pueden sobrescribir con TableCell label."))"
+               Code="@StackedCode" React="data-table/stacked">
+        <div class="docs-stack">
+            <div style="max-width: 360px; width: 100%;">
+                <DataTable TItem="Payslip" Items="PageItems.Take(3)" Stacked="TableStackedMode.Auto"
+                           Sort="_sort" SortChanged="s => _sort = s"
+                           ActionsLabel="@L.T("Actions", "Acciones")" AriaLabel="@L.T("Order detail", "Detalle del pedido")">
+                    <TableHeader>
+                        <SortHeader Field="name">@L.T("Employee", "Empleado")</SortHeader>
+                        <SortHeader Field="net" Numeric="true">@L.T("Net pay", "Neto a pagar")</SortHeader>
+                    </TableHeader>
+                    <RowTemplate Context="slip">
+                        <td>@slip.Name</td>
+                        <TableCell Numeric="true">@slip.Net.ToString("N0")</TableCell>
+                    </RowTemplate>
+                    <RowActions Context="slip">
+                        <RowActions Items="@PayslipActions(slip)"
+                                    Label="@L.T($"Actions of {slip.Name}", $"Acciones de {slip.Name}")"
+                                    OnSelect="@(item => _opened = item.Text)" />
+                    </RowActions>
+                    <TableFooter>
+                        <td>@L.T("Total", "Total")</td>
+                        <TableCell Numeric="true">@PageItems.Take(3).Sum(x => x.Net).ToString("N0")</TableCell>
+                    </TableFooter>
+                </DataTable>
+            </div>
+        </div>
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
 
     <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
@@ -559,6 +589,7 @@
     [
         new("align", "'start' | 'center' | 'end'", "'start'", L.T("Alignment of the cell.", "Alineación de la celda.")),
         new("numeric", "boolean", "false", L.T("Right-aligns the cell and uses tabular figures, for amounts.", "Alinea la celda a la derecha y usa cifras tabulares, para montos.")),
+        new("label", "string", null, L.T("Explicit column label shown in stacked mode (data-label).", "Etiqueta explícita de columna mostrada en modo apilado (data-label).")),
         new("children", "ReactNode", null, L.T("Content of the cell.", "Contenido de la celda.")),
         new("className", "string", null, L.T("Extra CSS classes on the cell.", "Clases CSS adicionales en la celda.")),
         new("...rest", "ComponentPropsWithRef<'td'>", null, L.T("Any other attribute of the cell, including ref.", "Cualquier otro atributo de la celda, incluido ref.")),
@@ -605,6 +636,26 @@
         </DataTable>
         """;
 
+    private const string StackedCode = """
+        <div style="max-width: 360px;">
+            <DataTable TItem="Payslip" Items="PageItems" Stacked="TableStackedMode.Auto"
+                       Sort="_sort" SortChanged="s => _sort = s">
+                <TableHeader>
+                    <SortHeader Field="name">Employee</SortHeader>
+                    <SortHeader Field="net" Numeric="true">Net pay</SortHeader>
+                </TableHeader>
+                <RowTemplate Context="slip">
+                    <td>@slip.Name</td>
+                    <TableCell Numeric="true">@slip.Net.ToString("N0")</TableCell>
+                </RowTemplate>
+                <TableFooter>
+                    <td>Total</td>
+                    <TableCell Numeric="true">@PageItems.Sum(x => x.Net).ToString("N0")</TableCell>
+                </TableFooter>
+            </DataTable>
+        </div>
+        """;
+
     private const string EmptyCode = """
         <DataTable TItem="Person" Items="_people">
             <TableHeader>…</TableHeader>
@@ -636,7 +687,8 @@
         new("Pagination", "RenderFragment?", null, L.T("Content below the table, normally a Pagination.", "Contenido debajo de la tabla, normalmente un Pagination.")),
         new("AriaLabel", "string?", null, L.T("Accessible name of the table.", "Nombre accesible de la tabla.")),
         new("SortHeader", "Field, Align, Numeric", null, L.T("Sortable <th> with aria-sort. Align: Start, Center or End. Numeric right-aligns the column and uses tabular figures.", "<th> ordenable con aria-sort. Align: Start, Center o End. Numeric alinea la columna a la derecha y usa cifras tabulares.")),
-        new("TableCell", "Align, Numeric", null, L.T("Cell of a row with the alignment of its column. Numeric right-aligns it and uses tabular figures.", "Celda de una fila con la alineación de su columna. Numeric la alinea a la derecha y usa cifras tabulares.")),
+        new("TableCell", "Align, Numeric, Label", null, L.T("Cell of a row with the alignment of its column. Numeric right-aligns it and uses tabular figures; Label overrides the stacked data-label.", "Celda de una fila con la alineación de su columna. Numeric la alinea a la derecha y usa cifras tabulares; Label sobrescribe el data-label en modo apilado.")),
+        new("Stacked", "TableStackedMode", "Never", L.T("Stacks rows into label/value pairs: Never, Always, BelowBreakpoint (<=40rem viewport), or Auto (<=35rem container).", "Apila las filas en pares etiqueta/valor: Never, Always, BelowBreakpoint (<=40rem viewport) o Auto (<=35rem contenedor).")),
         new("trazos-cell-numeric / -end / -center", "CSS class", null, L.T("Alignment for th and td. numeric also uses tabular figures.", "Alineación para th y td. numeric además usa cifras tabulares.")),
         new("Class", "string?", null, L.T("Extra CSS classes on the wrapper.", "Clases CSS adicionales en el contenedor.")),
     ];
@@ -661,6 +713,7 @@
         new("rowActions", "(item: T) => ReactNode", null, L.T("Buttons in a last column. Their clicks and keys do not call onRowClick.", "Botones en una última columna. Sus clics y teclas no llaman a onRowClick.")),
         new("actionsLabel", "string", "'Actions'", L.T("Screen-reader name of the actions column.", "Nombre para lectores de pantalla de la columna de acciones.")),
         new("stickyLastColumn", "boolean", "false", L.T("Keeps the last column (the row actions) visible while the table scrolls sideways.", "Mantiene visible la última columna (las acciones de la fila) mientras la tabla se desplaza en horizontal.")),
+        new("stacked", "'never' | 'always' | 'below-breakpoint' | 'auto'", "'never'", L.T("Stacks rows into label/value pairs: 'never', 'always', 'below-breakpoint' (<=40rem viewport), or 'auto' (<=35rem container).", "Apila las filas en pares etiqueta/valor: 'never', 'always', 'below-breakpoint' (<=40rem viewport) o 'auto' (<=35rem contenedor).")),
         new("pagination", "ReactNode", null, L.T("Content below the table, normally a Pagination.", "Contenido debajo de la tabla, normalmente un Pagination.")),
         new("ariaLabel", "string", null, L.T("Accessible name of the <table>.", "Nombre accesible de la <table>.")),
         new("trazos-cell-numeric / -end / -center", "CSS class", null, L.T("Alignment for th and td. numeric also uses tabular figures.", "Alineación para th y td. numeric además usa cifras tabulares.")),

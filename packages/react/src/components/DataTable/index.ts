@@ -4,4 +4,4 @@ export { SortHeader } from './SortHeader';
 export type { SortHeaderProps } from './SortHeader';
 export { TableCell } from './TableCell';
 export type { TableCellProps } from './TableCell';
-export type { TableAlign, TableSort } from './sortContext';
+export type { TableAlign, TableSort, TableStackedMode } from './sortContext';
