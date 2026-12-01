@@ -130,6 +130,7 @@ export function DropdownMenu({
     (item.loading ?? false) || loadingKey === itemLoadingKey(item, index);
   const hasDisabledReason = (item: DropdownMenuItem): boolean =>
     Boolean(item.disabled && item.disabledReason?.trim());
+  const isTriggerBusy = !isOpen && loadingKey !== null;
 
   const visibleItems = useMemo(() => {
     const needle = filter.trim().toLocaleLowerCase();
@@ -168,7 +169,7 @@ export function DropdownMenu({
 
   const open = useCallback(
     (active: number) => {
-      if (disabled || openRef.current) return;
+      if (disabled || loadingKey !== null || openRef.current) return;
       if (!visibleItems.some((item) => !item.isSeparator)) return;
       openRef.current = true;
       setIsOpen(true);
@@ -177,7 +178,7 @@ export function DropdownMenu({
       onOpenChange?.(true);
     },
     // The entries are read when the menu opens, not when it is rendered.
-    [disabled, showFilter, onOpenChange, visibleItems],
+    [disabled, loadingKey, showFilter, onOpenChange, visibleItems],
   );
 
   const close = useCallback(
@@ -306,7 +307,7 @@ export function DropdownMenu({
   };
 
   const handleTriggerClick = () => {
-    if (disabled) return;
+    if (disabled || isTriggerBusy) return;
     if (isOpen) {
       close();
       return;
@@ -315,7 +316,7 @@ export function DropdownMenu({
   };
 
   const handleTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (disabled) return;
+    if (disabled || isTriggerBusy) return;
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
@@ -517,25 +518,40 @@ export function DropdownMenu({
       <button
         type="button"
         id={triggerId}
-        className="trazos-menu-trigger"
+        className={cx('trazos-menu-trigger', isTriggerBusy && 'trazos-menu-trigger-busy')}
         aria-haspopup={role}
         aria-expanded={isOpen}
         aria-controls={listId}
         aria-label={label}
         aria-labelledby={labelledBy}
-        disabled={disabled}
+        aria-busy={isTriggerBusy || undefined}
+        disabled={disabled || isTriggerBusy}
         ref={triggerRef}
         onClick={handleTriggerClick}
         onKeyDown={handleTriggerKeyDown}
       >
-        {trigger ?? (
+        {trigger != null ? (
+          isTriggerBusy ? (
+            <span className="trazos-menu-trigger-spinner" aria-hidden="true">
+              <LoadingSpinner />
+            </span>
+          ) : (
+            trigger
+          )
+        ) : (
           <>
             <span className="trazos-menu-trigger-text">{text}</span>
-            <span className="trazos-menu-trigger-arrow" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-              </svg>
-            </span>
+            {isTriggerBusy ? (
+              <span className="trazos-menu-trigger-spinner" aria-hidden="true">
+                <LoadingSpinner />
+              </span>
+            ) : (
+              <span className="trazos-menu-trigger-arrow" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                </svg>
+              </span>
+            )}
           </>
         )}
       </button>

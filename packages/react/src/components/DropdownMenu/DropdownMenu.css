@@ -40,6 +40,10 @@
   opacity: 0.6;
 }
 
+.trazos-menu-trigger-busy:disabled {
+  cursor: wait;
+}
+
 .trazos-menu-trigger-text {
   white-space: nowrap;
 }
@@ -153,7 +157,8 @@
   white-space: normal;
 }
 
-.trazos-menu-item-spinner {
+.trazos-menu-item-spinner,
+.trazos-menu-trigger-spinner {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -163,7 +168,8 @@
   flex-shrink: 0;
 }
 
-.trazos-menu-item-spinner > * {
+.trazos-menu-item-spinner > *,
+.trazos-menu-trigger-spinner > * {
   transform: scale(0.35);
   flex-shrink: 0;
 }
