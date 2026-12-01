@@ -107,4 +107,100 @@ describe('Card', () => {
     expect(getComputedStyle(body).display).toBe('flex');
     expect(getComputedStyle(body).flexGrow).toBe('1');
   });
+
+  it('keeps plain cards non-focusable with no role or aria-pressed', () => {
+    const { container } = render(<Card>Plain</Card>);
+    const card = container.firstElementChild;
+    expect(card).not.toBeNull();
+    expect(card).not.toHaveAttribute('role');
+    expect(card).not.toHaveAttribute('tabindex');
+    expect(card).not.toHaveAttribute('aria-pressed');
+    expect(card).not.toHaveAttribute('aria-disabled');
+    expect(card).not.toHaveClass('trazos-card-clickable');
+  });
+
+  it('adds role="button" and tabIndex=0 when onClick is provided', () => {
+    render(<Card onClick={() => {}}>Clickable</Card>);
+    const card = screen.getByRole('button', { name: 'Clickable' });
+    expect(card).toHaveAttribute('tabindex', '0');
+    expect(card).toHaveClass('trazos-card-clickable');
+  });
+
+  it('activates onClick once on Enter (keydown) and Space (keyup) and prevents Space scroll', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(<Card onClick={onClick}>Action</Card>);
+    const card = screen.getByRole('button', { name: 'Action' });
+    card.focus();
+
+    await user.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    const spaceDown = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+    card.dispatchEvent(spaceDown);
+    expect(spaceDown.defaultPrevented).toBe(true);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    await user.keyboard(' ');
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it('sets aria-pressed and selected class when selectable', () => {
+    const { rerender } = render(
+      <Card selectable selected={false}>
+        Item
+      </Card>,
+    );
+    const card = screen.getByRole('button', { name: 'Item' });
+    expect(card).toHaveAttribute('aria-pressed', 'false');
+    expect(card).toHaveAttribute('tabindex', '0');
+    expect(card).not.toHaveClass('trazos-card-selected');
+
+    rerender(
+      <Card selectable selected>
+        Item
+      </Card>,
+    );
+    expect(card).toHaveAttribute('aria-pressed', 'true');
+    expect(card).toHaveClass('trazos-card-selected');
+  });
+
+  it('renders badge slot in .trazos-card-badge', () => {
+    const { container } = render(<Card badge={<span>3</span>}>Item</Card>);
+    const badge = container.querySelector('.trazos-card-badge');
+    expect(badge).toHaveTextContent('3');
+  });
+
+  it('sets aria-disabled, omits tabIndex, and ignores click and keyboard when disabled', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <Card onClick={onClick} disabled>
+        Disabled
+      </Card>,
+    );
+    const card = screen.getByRole('button', { name: 'Disabled' });
+    expect(card).toHaveAttribute('aria-disabled', 'true');
+    expect(card).not.toHaveAttribute('tabindex');
+    expect(card).toHaveClass('trazos-card-disabled');
+
+    await user.click(card);
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    card.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('has no accessibility violations when selectable, badged, or disabled', async () => {
+    const { container } = render(
+      <div>
+        <Card selectable selected badge={<span aria-label="2 selected">2</span>} onClick={() => {}}>
+          <h3>Taco</h3>
+        </Card>
+        <Card selectable disabled onClick={() => {}}>
+          <h3>Sold out</h3>
+        </Card>
+      </div>,
+    );
+    await expectNoA11yViolations(container);
+  });
 });

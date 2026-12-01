@@ -3,6 +3,7 @@
    ======================================== */
 
 .trazos-card-box {
+    position: relative;
     background: var(--trazos-surface);
     border: 1.5px solid var(--trazos-border);
     border-radius: 20px 24px 18px 22px / 22px 18px 24px 20px;
@@ -45,10 +46,54 @@
 .trazos-card-interactive {
     cursor: pointer;
 }
-.trazos-card-interactive:hover {
+.trazos-card-interactive:hover,
+.trazos-card-clickable:hover {
     border-color: var(--trazos-border-highlight);
     transform: translateY(-2px);
     box-shadow: 3px 5px 0px rgb(var(--trazos-shadow-rgb) / calc(0.07 * var(--trazos-shadow-strength))), 0 10px 25px -5px rgb(var(--trazos-shadow-warm-rgb) / calc(0.08 * var(--trazos-shadow-strength)));
+}
+
+.trazos-card-clickable {
+    cursor: pointer;
+}
+
+.trazos-card-clickable:focus-visible,
+.trazos-card-interactive:focus-visible {
+    outline: 2px solid var(--trazos-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--trazos-focus-ring);
+}
+
+.trazos-card-selected {
+    border-color: var(--trazos-olive);
+    box-shadow: 0 0 0 3px var(--trazos-olive-ring);
+}
+
+.trazos-card-disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.trazos-card-disabled:hover {
+    transform: none;
+}
+
+.trazos-card-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trazos-card-box {
+        transition: none;
+    }
+
+    .trazos-card-interactive:hover,
+    .trazos-card-clickable:hover {
+        transform: none;
+    }
 }
 
 /* The background shows behind an image that failed to load. */

@@ -1,8 +1,21 @@
 @namespace Trazos.UI.Components
 
-<div class="trazos-card-box trazos-card-@VariantClass @(Fill ? "trazos-card-fill" : null) @Class"
-     @onclick="OnClick"
+<div class="trazos-card-box trazos-card-@VariantClass @(Fill ? "trazos-card-fill" : null) @(IsInteractive ? "trazos-card-clickable" : null) @(Selected ? "trazos-card-selected" : null) @(Disabled ? "trazos-card-disabled" : null) @Class"
+     role="@(HasAction ? "button" : null)"
+     tabindex="@(IsInteractive ? "0" : null)"
+     aria-pressed="@AriaPressed"
+     aria-disabled="@AriaDisabled"
+     @onclick="HandleClickAsync"
+     @onkeydown="HandleKeyDownAsync"
+     @onkeyup="HandleKeyUpAsync"
      @attributes="AdditionalAttributes">
+    @if (Badge != null)
+    {
+        <div class="trazos-card-badge">
+            @Badge
+        </div>
+    }
+
     @if (Media != null)
     {
         <div class="trazos-card-media">

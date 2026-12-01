@@ -353,3 +353,29 @@ export function focusFirstInvalid(formId) {
         : invalid.querySelector('input, select, textarea, button, [tabindex]');
     target?.focus();
 }
+
+/* Clickable cards --------------------------------------------------------- */
+
+let cardSpaceGuardRegistered = false;
+
+/**
+ * Prevents Space from scrolling the page when a clickable Card (role="button") is focused.
+ * Registered once on document in capture phase; safe to call repeatedly.
+ */
+export function registerCardSpaceGuard() {
+    if (cardSpaceGuardRegistered || typeof document === 'undefined') return;
+    cardSpaceGuardRegistered = true;
+    document.addEventListener(
+        'keydown',
+        (event) => {
+            if (event.key !== ' ' && event.key !== 'Spacebar') return;
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+            if (target.matches('input, textarea, select, [contenteditable]')) return;
+            const card = target.closest('.trazos-card-clickable[role="button"]');
+            if (card === null || card.getAttribute('aria-disabled') === 'true') return;
+            event.preventDefault();
+        },
+        true,
+    );
+}
