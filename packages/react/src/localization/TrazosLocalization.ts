@@ -171,6 +171,26 @@ export interface TrazosLocalization {
   /** Default cancel button text for `useConfirmDelete`. */
   confirmCancelButtonText: string;
 
+  // ConfirmDialog and PromptDialog defaults
+  /** Default title for `useConfirm`. */
+  confirmDialogTitle: string;
+  /** Default confirm button text for `useConfirm`. */
+  confirmDialogConfirmText: string;
+  /** Default cancel button text for `useConfirm`. */
+  confirmDialogCancelText: string;
+  /** Default title for `usePrompt`. */
+  promptDialogTitle: string;
+  /** Default field label for `usePrompt`. */
+  promptDialogInputLabel: string;
+  /** Default confirm button text for `usePrompt`. */
+  promptDialogConfirmText: string;
+  /** Default cancel button text for `usePrompt`. */
+  promptDialogCancelText: string;
+  /** Default required validation message for `usePrompt`. */
+  promptDialogRequiredMessage: string;
+  /** Default minimum-length validation message for `usePrompt`. `{0}` is `minLength`. */
+  promptDialogMinLengthMessage: string;
+
   // Forms
   /** Heading of the validation summary of `TrazosForm`. */
   formErrorSummaryLabel: string;
@@ -265,6 +285,16 @@ export const localizationDefault: TrazosLocalization = {
   confirmDeleteMessageFormat: 'This will permanently delete {0}. This action cannot be undone.',
   confirmDeleteButtonText: 'Delete',
   confirmCancelButtonText: 'Cancel',
+
+  confirmDialogTitle: 'Confirmar acción',
+  confirmDialogConfirmText: 'Confirmar',
+  confirmDialogCancelText: 'Cancelar',
+  promptDialogTitle: 'Confirm action',
+  promptDialogInputLabel: 'Reason',
+  promptDialogConfirmText: 'Confirm',
+  promptDialogCancelText: 'Cancel',
+  promptDialogRequiredMessage: 'This field is required.',
+  promptDialogMinLengthMessage: 'Write at least {0} characters.',
 };
 
 /** Every text in English. */
@@ -284,6 +314,9 @@ export const localizationEn: TrazosLocalization = {
   drawerCloseLabel: 'Close menu',
   modalCloseLabel: 'Close',
   whatsAppTitle: 'Send a WhatsApp message',
+  confirmDialogTitle: 'Confirm action',
+  confirmDialogConfirmText: 'Confirm',
+  confirmDialogCancelText: 'Cancel',
 };
 
 /** Every text in neutral Spanish. */
@@ -339,4 +372,10 @@ export const localizationEs: TrazosLocalization = {
   confirmDeleteMessageFormat: 'Esto eliminará permanentemente {0}. Esta acción no se puede deshacer.',
   confirmDeleteButtonText: 'Eliminar',
   confirmCancelButtonText: 'Cancelar',
+  promptDialogTitle: 'Confirmar acción',
+  promptDialogInputLabel: 'Motivo',
+  promptDialogConfirmText: 'Confirmar',
+  promptDialogCancelText: 'Cancelar',
+  promptDialogRequiredMessage: 'Este campo es obligatorio.',
+  promptDialogMinLengthMessage: 'Escribe al menos {0} caracteres.',
 };

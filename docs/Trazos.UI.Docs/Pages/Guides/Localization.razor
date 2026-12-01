@@ -155,15 +155,15 @@
             </Tr>
     </p>
 
-    <h2 class="docs-h2">@L.T("The dialogs keep their own texts", "Los diálogos conservan sus textos")</h2>
+    <h2 class="docs-h2">@L.T("Dialogs follow the preset too", "Los diálogos también siguen el preajuste")</h2>
     <p>
         <Tr>
-            <En>The confirm and prompt dialogs are the one place that is not localized: their titles and buttons are compile-time defaults of the dialog options
-                (<code>Confirmar</code>, <code>Cancelar</code>, <code>Confirm action</code>, <code>Reason</code>), and changing them would break the public signature of the service.
-                Pass the text in the call when you need another wording.</En>
-                <Es>Los diálogos de confirmación y de pregunta son el único lugar que no se localiza: sus títulos y botones son valores por defecto de las opciones
-                del diálogo fijados en compilación (<code>Confirmar</code>, <code>Cancelar</code>, <code>Confirm action</code>, <code>Reason</code>), y cambiarlos rompería la firma pública del servicio.
-                Pasa el texto en la llamada cuando necesites otra redacción.</Es>
+            <En>When you omit the title, button labels, field label, or validation messages on confirm and prompt dialogs, they come from
+                <code>TrazosLocalization</code> (<code>ConfirmDialog*</code>, <code>PromptDialog*</code>, and <code>ConfirmDelete*</code>).
+                Without a preset, each dialog keeps the text it shipped with; any text you pass in the call wins over the preset.</En>
+            <Es>Cuando omites el título, los textos de los botones, la etiqueta del campo o los mensajes de validación en los diálogos de confirmación y de pregunta, salen de
+                <code>TrazosLocalization</code> (<code>ConfirmDialog*</code>, <code>PromptDialog*</code> y <code>ConfirmDelete*</code>).
+                Sin preajuste, cada diálogo conserva el texto con el que salió; cualquier texto que pases en la llamada gana sobre el preajuste.</Es>
         </Tr>
     </p>
     <CodeBlock Language="@DialogLanguage" Code="@DialogCode" />

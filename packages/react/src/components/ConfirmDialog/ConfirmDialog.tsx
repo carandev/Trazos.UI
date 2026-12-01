@@ -297,6 +297,7 @@ function withoutUndefined<O extends object>(options: O): Partial<O> {
  * `IPromptDialogService`) to its descendants.
  */
 export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) {
+  const { localization } = useTrazosLocalization();
   const [pending, setPending] = useState<Pending | null>(null);
   const pendingRef = useRef<Pending | null>(null);
   const confirmId = useRef(0);
@@ -311,20 +312,32 @@ export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) 
     current?.resolve(result);
   }, []);
 
-  const prompt = useCallback<PromptFn>((options) => {
-    // A newer prompt replaces the open one; the replaced one resolves cancelled.
-    promptRef.current?.resolve(cancelled);
-    return new Promise<PromptResult>((resolve) => {
-      promptId.current += 1;
-      const next: PendingPrompt = {
-        id: promptId.current,
-        options: { ...promptDialogDefaults, ...withoutUndefined(options), message: options.message },
-        resolve,
-      };
-      promptRef.current = next;
-      setPendingPrompt(next);
-    });
-  }, []);
+  const prompt = useCallback<PromptFn>(
+    (options) => {
+      // A newer prompt replaces the open one; the replaced one resolves cancelled.
+      promptRef.current?.resolve(cancelled);
+      return new Promise<PromptResult>((resolve) => {
+        promptId.current += 1;
+        const localizedDefaults: Omit<ResolvedPrompt, 'message'> = {
+          ...promptDialogDefaults,
+          title: localization.promptDialogTitle,
+          inputLabel: localization.promptDialogInputLabel,
+          confirmText: localization.promptDialogConfirmText,
+          cancelText: localization.promptDialogCancelText,
+          requiredMessage: localization.promptDialogRequiredMessage,
+          minLengthMessage: localization.promptDialogMinLengthMessage,
+        };
+        const next: PendingPrompt = {
+          id: promptId.current,
+          options: { ...localizedDefaults, ...withoutUndefined(options), message: options.message },
+          resolve,
+        };
+        promptRef.current = next;
+        setPendingPrompt(next);
+      });
+    },
+    [localization],
+  );
 
   const settle = useCallback((value: boolean) => {
     const current = pendingRef.current;
@@ -345,9 +358,9 @@ export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) 
           id: confirmId.current,
           options: {
             message: options.message,
-            title: options.title ?? confirmDialogDefaults.title,
-            confirmText: options.confirmText ?? confirmDialogDefaults.confirmText,
-            cancelText: options.cancelText ?? confirmDialogDefaults.cancelText,
+            title: options.title ?? localization.confirmDialogTitle,
+            confirmText: options.confirmText ?? localization.confirmDialogConfirmText,
+            cancelText: options.cancelText ?? localization.confirmDialogCancelText,
             confirmVariant: options.confirmVariant ?? confirmDialogDefaults.confirmVariant,
             size: options.size ?? confirmDialogDefaults.size,
             requireText: options.requireText,
@@ -359,7 +372,7 @@ export function ConfirmDialogProvider({ children }: ConfirmDialogProviderProps) 
         setPending(next);
       });
     },
-    [],
+    [localization],
   );
 
   // Never leave a caller awaiting forever when the provider goes away.

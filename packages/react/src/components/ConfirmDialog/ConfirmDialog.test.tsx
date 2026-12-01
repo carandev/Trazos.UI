@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { TrazosLocalizationProvider, localizationEs } from '../../localization';
+import { TrazosLocalizationProvider, localizationEn, localizationEs } from '../../localization';
 import { ConfirmDialogProvider, useConfirm, useConfirmDelete, usePrompt } from './index';
 import type {
   ConfirmDeleteOverrides,
@@ -302,6 +302,73 @@ describe('prompt dialog', () => {
     await open();
     await user.click(screen.getByRole('button', { name: 'Reject' }));
     await expectNoA11yViolations(container);
+  });
+
+  it('uses Spanish localization defaults for prompt when omitted and lets explicit options win', async () => {
+    const user = userEvent.setup();
+    const onResult = vi.fn<(r: PromptResult) => void>();
+    render(
+      <TrazosLocalizationProvider localization={localizationEs}>
+        <ConfirmDialogProvider>
+          <PromptAsker options={{ message: 'La nómina volverá a borrador.', minLength: 5 }} onResult={onResult} />
+        </ConfirmDialogProvider>
+      </TrazosLocalizationProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Prompt' }));
+    expect(screen.getByRole('dialog', { name: 'Confirmar acción' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /Motivo/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
+    const confirmBtn = screen.getByRole('button', { name: 'Confirmar' });
+
+    await user.click(confirmBtn);
+    expect(screen.getByRole('alert')).toHaveTextContent('Este campo es obligatorio.');
+
+    await user.type(screen.getByRole('textbox', { name: /Motivo/ }), 'abc');
+    await user.click(confirmBtn);
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe al menos 5 caracteres.');
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(onResult).toHaveBeenCalledWith({ confirmed: false, text: null });
+  });
+
+  it('lets explicit prompt options win over Spanish localization', async () => {
+    const user = userEvent.setup();
+    const onResult = vi.fn<(r: PromptResult) => void>();
+    render(
+      <TrazosLocalizationProvider localization={localizationEs}>
+        <ConfirmDialogProvider>
+          <PromptAsker
+            options={{ message: '¿Por qué?', confirmText: 'Rechazar', cancelText: 'Volver' }}
+            onResult={onResult}
+          />
+        </ConfirmDialogProvider>
+      </TrazosLocalizationProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Prompt' }));
+    expect(screen.getByRole('dialog', { name: 'Confirmar acción' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rechazar' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Volver' }));
+    expect(onResult).toHaveBeenCalledWith({ confirmed: false, text: null });
+  });
+
+  it('uses English localization defaults for confirm when omitted', async () => {
+    const user = userEvent.setup();
+    render(
+      <TrazosLocalizationProvider localization={localizationEn}>
+        <ConfirmDialogProvider>
+          <Asker request={{ kind: 'message', message: 'Remove it?' }} />
+        </ConfirmDialogProvider>
+      </TrazosLocalizationProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(screen.getByRole('dialog', { name: 'Confirm action' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeInTheDocument();
   });
 });
 
