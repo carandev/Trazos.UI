@@ -1,0 +1,37 @@
+<DataTable TItem="Row" Items="Items" Stacked="Stacked" Sort="Sort" SortChanged="s => Sort = s"
+           StickyLastColumn="true" ActionsLabel="Actions">
+    <TableHeader>
+        <SortHeader Field="name">Name</SortHeader>
+        <SortHeader Field="amount" Numeric="true">Amount</SortHeader>
+        <th>Status</th>
+    </TableHeader>
+    <RowTemplate>
+        <td>@context.Name</td>
+        <TableCell Numeric="true">@context.Amount</TableCell>
+        <TableCell Label="State">@context.Status</TableCell>
+    </RowTemplate>
+    <RowActions>
+        <button type="button" class="edit">Edit</button>
+    </RowActions>
+    <TableFooter>
+        <td>Total</td>
+        <TableCell Numeric="true">300</TableCell>
+        <td></td>
+    </TableFooter>
+    <TableFooterRows>
+        <tr>
+            <td>Pending</td>
+            <TableCell Numeric="true">100</TableCell>
+            <td></td>
+        </tr>
+    </TableFooterRows>
+</DataTable>
+
+@code {
+    public sealed record Row(string Name, int Amount, string Status);
+
+    [Parameter] public TableStackedMode Stacked { get; set; } = TableStackedMode.Always;
+    [Parameter] public IReadOnlyList<Row> Items { get; set; } = [new("Ada", 100, "Paid"), new("Grace", 200, "Open")];
+
+    public TableSort? Sort { get; set; }
+}

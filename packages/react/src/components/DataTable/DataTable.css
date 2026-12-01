@@ -177,3 +177,426 @@
 .trazos-table-loading-row td {
     padding: 1.25rem;
 }
+
+/* ========================================
+   STACKED (LABEL / VALUE) MODE
+   ======================================== */
+
+.trazos-table-wrapper.trazos-table-stacked-auto {
+    container-type: inline-size;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-container {
+    overflow-x: visible;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table,
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body,
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-foot {
+    display: block;
+    width: 100%;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-head:has(.trazos-sort-header) {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    display: block;
+    border-bottom: 1.5px solid var(--trazos-border-soft);
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-head tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.625rem 1rem;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-head th {
+    padding: 0.25rem 0;
+    white-space: normal;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-head .trazos-table-actions-head {
+    display: none;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-row {
+    display: block;
+    padding: 0.75rem 1rem;
+    border-bottom: 1.5px solid var(--trazos-border-soft);
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-row:last-child {
+    border-bottom: none;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.375rem 0;
+    border-bottom: 1px solid var(--trazos-divider);
+    text-align: right;
+    white-space: normal;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body td:last-child {
+    border-bottom: none;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body td[data-label]::before {
+    content: attr(data-label);
+    font-family: var(--trazos-font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--trazos-text-light);
+    text-align: left;
+    flex-shrink: 0;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body .trazos-table-actions {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    position: static;
+    box-shadow: none;
+    background: transparent;
+    padding: 0.625rem 0 0;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--trazos-divider);
+    border-bottom: none;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body tr:has(.trazos-table-empty),
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-loading-row {
+    display: block;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-empty,
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-loading-row td {
+    display: block;
+    text-align: center;
+    border-bottom: none;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-foot tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.375rem 1rem;
+    padding: 0.75rem 1rem;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-foot tr + tr {
+    border-top: 1px solid var(--trazos-divider);
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-foot td,
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-foot th {
+    padding: 0;
+    border-top: none;
+    position: static;
+    box-shadow: none;
+    background: transparent;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-foot td:empty {
+    display: none;
+}
+
+@media (max-width: 40rem) {
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-container {
+        overflow-x: visible;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table,
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body,
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-foot {
+        display: block;
+        width: 100%;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-head {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-head:has(.trazos-sort-header) {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
+        white-space: normal;
+        display: block;
+        border-bottom: 1.5px solid var(--trazos-border-soft);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-head tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.75rem;
+        padding: 0.625rem 1rem;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-head th {
+        padding: 0.25rem 0;
+        white-space: normal;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-head .trazos-table-actions-head {
+        display: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-row {
+        display: block;
+        padding: 0.75rem 1rem;
+        border-bottom: 1.5px solid var(--trazos-border-soft);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-row:last-child {
+        border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body td {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.375rem 0;
+        border-bottom: 1px solid var(--trazos-divider);
+        text-align: right;
+        white-space: normal;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body td:last-child {
+        border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body td[data-label]::before {
+        content: attr(data-label);
+        font-family: var(--trazos-font-display);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--trazos-text-light);
+        text-align: left;
+        flex-shrink: 0;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body .trazos-table-actions {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+        position: static;
+        box-shadow: none;
+        background: transparent;
+        padding: 0.625rem 0 0;
+        margin-top: 0.25rem;
+        border-top: 1px solid var(--trazos-divider);
+        border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body tr:has(.trazos-table-empty),
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-loading-row {
+        display: block;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-empty,
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-loading-row td {
+        display: block;
+        text-align: center;
+        border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-foot tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.375rem 1rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-foot tr + tr {
+        border-top: 1px solid var(--trazos-divider);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-foot td,
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-foot th {
+        padding: 0;
+        border-top: none;
+        position: static;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-foot td:empty {
+        display: none;
+    }
+}
+
+@container (max-width: 35rem) {
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-container {
+        overflow-x: visible;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table,
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body,
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-foot {
+        display: block;
+        width: 100%;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head:has(.trazos-sort-header) {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
+        white-space: normal;
+        display: block;
+        border-bottom: 1.5px solid var(--trazos-border-soft);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.75rem;
+        padding: 0.625rem 1rem;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head th {
+        padding: 0.25rem 0;
+        white-space: normal;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head .trazos-table-actions-head {
+        display: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row {
+        display: block;
+        padding: 0.75rem 1rem;
+        border-bottom: 1.5px solid var(--trazos-border-soft);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row:last-child {
+        border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.375rem 0;
+        border-bottom: 1px solid var(--trazos-divider);
+        text-align: right;
+        white-space: normal;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td:last-child {
+        border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td[data-label]::before {
+        content: attr(data-label);
+        font-family: var(--trazos-font-display);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--trazos-text-light);
+        text-align: left;
+        flex-shrink: 0;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body .trazos-table-actions {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+        position: static;
+        box-shadow: none;
+        background: transparent;
+        padding: 0.625rem 0 0;
+        margin-top: 0.25rem;
+        border-top: 1px solid var(--trazos-divider);
+        border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body tr:has(.trazos-table-empty),
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-loading-row {
+        display: block;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-empty,
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-loading-row td {
+        display: block;
+        text-align: center;
+        border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-foot tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.375rem 1rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-foot tr + tr {
+        border-top: 1px solid var(--trazos-divider);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-foot td,
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-foot th {
+        padding: 0;
+        border-top: none;
+        position: static;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-foot td:empty {
+        display: none;
+    }
+}

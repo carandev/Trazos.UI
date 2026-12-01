@@ -156,6 +156,18 @@ public sealed class TrazosLocalization
     /// <summary>Default cancel button text for ConfirmDeleteAsync.</summary>
     public string ConfirmCancelButtonText { get; set; } = "Cancel";
 
+    // ConfirmDialog and PromptDialog defaults
+    public string ConfirmDialogTitle { get; set; } = "Confirmar acción";
+    public string ConfirmDialogConfirmText { get; set; } = "Confirmar";
+    public string ConfirmDialogCancelText { get; set; } = "Cancelar";
+    public string PromptDialogTitle { get; set; } = "Confirm action";
+    public string PromptDialogInputLabel { get; set; } = "Reason";
+    public string PromptDialogConfirmText { get; set; } = "Confirm";
+    public string PromptDialogCancelText { get; set; } = "Cancel";
+    public string PromptDialogRequiredMessage { get; set; } = "This field is required.";
+    /// <summary>Shown when the prompt text is shorter than MinLength. {0} = MinLength.</summary>
+    public string PromptDialogMinLengthMessage { get; set; } = "Write at least {0} characters.";
+
     /// <summary>
     /// The texts Trazos UI shipped with (mostly English, a few Spanish). Used when the app does not
     /// configure a localization, so existing apps see no change.
@@ -179,6 +191,9 @@ public sealed class TrazosLocalization
         DrawerCloseLabel = "Close menu",
         ModalCloseLabel = "Close",
         WhatsAppTitle = "Send a WhatsApp message",
+        ConfirmDialogTitle = "Confirm action",
+        ConfirmDialogConfirmText = "Confirm",
+        ConfirmDialogCancelText = "Cancel",
     };
 
     /// <summary>Every text in neutral Spanish.</summary>
@@ -234,6 +249,12 @@ public sealed class TrazosLocalization
         ConfirmDeleteMessageFormat = "Esto eliminará permanentemente {0}. Esta acción no se puede deshacer.",
         ConfirmDeleteButtonText = "Eliminar",
         ConfirmCancelButtonText = "Cancelar",
+        PromptDialogTitle = "Confirmar acción",
+        PromptDialogInputLabel = "Motivo",
+        PromptDialogConfirmText = "Confirmar",
+        PromptDialogCancelText = "Cancelar",
+        PromptDialogRequiredMessage = "Este campo es obligatorio.",
+        PromptDialogMinLengthMessage = "Escribe al menos {0} caracteres.",
     };
 
     /// <summary>

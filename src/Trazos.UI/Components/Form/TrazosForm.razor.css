@@ -1,4 +1,10 @@
-.trazos-form {
+/* display: contents keeps the wrapper out of layout (e.g. Modal flex/grid parents) while giving
+   TrazosForm a scoped HTML element so ::deep reaches the <form> rendered by EditForm (issue #49). */
+.trazos-form-root {
+    display: contents;
+}
+
+.trazos-form-root ::deep .trazos-form {
     display: flex;
     flex-direction: column;
     gap: 1rem;

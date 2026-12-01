@@ -22,7 +22,7 @@ namespace Trazos.UI.Components;
 /// parameters straight through and lets <see cref="EditForm"/> enforce those invariants itself.
 /// </para>
 /// </summary>
-public partial class TrazosForm
+public partial class TrazosForm : IDisposable
 {
     /// <summary>Forwarded to <see cref="EditForm.Model"/>.</summary>
     [Parameter]
@@ -72,7 +72,11 @@ public partial class TrazosForm
 
     private EditContext? _ownedEditContext;
     private object? _ownedModel;
+    private EditContext? _subscribedEditContext;
     private bool _focusPending;
+    private bool _isRendering;
+    private bool _renderPending;
+    private bool _disposed;
 
     private EditContext? EffectiveEditContext =>
         EditContext ?? _ownedEditContext;
@@ -84,10 +88,8 @@ public partial class TrazosForm
         {
             _ownedEditContext = null;
             _ownedModel = null;
-            return;
         }
-
-        if (Model is not null && !ReferenceEquals(Model, _ownedModel))
+        else if (Model is not null && !ReferenceEquals(Model, _ownedModel))
         {
             _ownedModel = Model;
             _ownedEditContext = new EditContext(Model);
@@ -96,6 +98,79 @@ public partial class TrazosForm
         {
             _ownedModel = null;
             _ownedEditContext = null;
+        }
+
+        var effective = EffectiveEditContext;
+        if (!ReferenceEquals(effective, _subscribedEditContext))
+        {
+            DetachEditContext();
+            if (effective is not null)
+            {
+                effective.OnValidationStateChanged += HandleValidationStateChanged;
+                _subscribedEditContext = effective;
+            }
+        }
+    }
+
+    private void BeginRender()
+    {
+        _isRendering = true;
+        _renderPending = false;
+    }
+
+    private void HandleValidationStateChanged(object? sender, ValidationStateChangedEventArgs e)
+    {
+        if (_disposed || _isRendering || _renderPending)
+        {
+            return;
+        }
+
+        _renderPending = true;
+        _ = InvokeAsync(() =>
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    /// <inheritdoc />
+    protected override void OnAfterRender(bool firstRender)
+    {
+        _isRendering = false;
+    }
+
+    private void DetachEditContext()
+    {
+        if (_subscribedEditContext is not null)
+        {
+            _subscribedEditContext.OnValidationStateChanged -= HandleValidationStateChanged;
+            _subscribedEditContext = null;
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Releases the subscription to the edit context.</summary>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        if (disposing)
+        {
+            DetachEditContext();
         }
     }
 

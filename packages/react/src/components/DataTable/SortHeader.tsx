@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import type { ComponentPropsWithRef } from 'react';
 import { cx } from '../../internal/cx';
-import { DataTableSortContext } from './sortContext';
+import { DataTableSortContext, DataTableStackedContext } from './sortContext';
 import type { TableAlign } from './sortContext';
 import './SortHeader.css';
 
@@ -28,11 +28,13 @@ const alignClass: Record<TableAlign, string | undefined> = {
  */
 export function SortHeader({ field, align = 'start', numeric = false, className, children, ...rest }: SortHeaderProps) {
   const table = useContext(DataTableSortContext);
+  const isStacked = useContext(DataTableStackedContext);
   const sort = table?.sort;
   const state = sort != null && sort.field === field ? (sort.descending ? 'descending' : 'ascending') : 'none';
 
   return (
     <th
+      role={isStacked ? 'columnheader' : undefined}
       {...rest}
       className={cx('trazos-sort-header', alignClass[align], numeric && 'trazos-cell-numeric', className)}
       aria-sort={state}

@@ -2,21 +2,22 @@
 @typeparam TItem
 
 <CascadingValue TValue="IDataTableSortContext" Value="this" IsFixed="true">
-<div class="trazos-table-wrapper @Class">
+<CascadingValue Name="TrazosTableStacked" Value="IsStacked">
+<div class="@WrapperClass">
     @if (Toolbar != null)
     {
         <div class="trazos-table-toolbar">@Toolbar</div>
     }
     <div class="trazos-table-container">
-        <table class="trazos-table" aria-label="@AriaLabel">
+        <table class="trazos-table" role="@(IsStacked ? "table" : null)" aria-label="@AriaLabel">
             @if (TableHeader != null)
             {
-                <thead class="trazos-table-head">
-                    <tr>
-                        @TableHeader
+                <thead class="trazos-table-head" role="@(IsStacked ? "rowgroup" : null)">
+                    <tr role="@(IsStacked ? "row" : null)">
+                        @RenderHeader()
                         @if (RowActions != null)
                         {
-                            <th class="trazos-table-actions-head @(StickyLastColumn ? "trazos-table-sticky-last" : "")" scope="col">
+                            <th class="trazos-table-actions-head @(StickyLastColumn ? "trazos-table-sticky-last" : "")" scope="col" role="@(IsStacked ? "columnheader" : null)">
                                 <VisuallyHidden>@ActionsLabel</VisuallyHidden>
                             </th>
                         }
@@ -24,13 +25,13 @@
                 </thead>
             }
 
-            <tbody class="trazos-table-body">
+            <tbody class="trazos-table-body" role="@(IsStacked ? "rowgroup" : null)">
                 @if (Loading)
                 {
                     @for (int i = 0; i < LoadingRows; i++)
                     {
-                        <tr class="trazos-table-loading-row">
-                            <td colspan="100">
+                        <tr class="trazos-table-loading-row" role="@(IsStacked ? "row" : null)">
+                            <td colspan="100" role="@(IsStacked ? "cell" : null)">
                                 <Skeleton Variant="SkeletonVariant.Text" Height="1.25rem" />
                             </td>
                         </tr>
@@ -38,8 +39,8 @@
                 }
                 else if (Items == null || !Items.Any())
                 {
-                    <tr>
-                        <td colspan="100" class="trazos-table-empty">
+                    <tr role="@(IsStacked ? "row" : null)">
+                        <td colspan="100" class="trazos-table-empty" role="@(IsStacked ? "cell" : null)">
                             @if (EmptyContent != null)
                             {
                                 @EmptyContent
@@ -53,17 +54,19 @@
                 }
                 else
                 {
+                    var labels = IsStacked ? TableStackedHelper.ExtractHeaderLabels(TableHeader) : Array.Empty<string?>();
                     @foreach (var item in Items)
                     {
                         <tr class="trazos-table-row @(IsInteractive ? "interactive" : "")"
+                            role="@(IsStacked ? "row" : null)"
                             tabindex="@(IsInteractive ? "0" : null)"
                             aria-label="@(IsInteractive ? RowAriaLabel?.Invoke(item) : null)"
                             @onclick="() => HandleRowClick(item)"
                             @onkeydown="e => HandleRowKeyDown(e, item)">
-                            @RowTemplate(item)
+                            @RenderRow(item, labels)
                             @if (RowActions != null)
                             {
-                                <td class="trazos-table-actions @(StickyLastColumn ? "trazos-table-sticky-last" : "")" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                                <td class="trazos-table-actions @(StickyLastColumn ? "trazos-table-sticky-last" : "")" role="@(IsStacked ? "cell" : null)" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
                                     <div class="trazos-table-actions-inner">@RowActions(item)</div>
                                 </td>
                             }
@@ -74,18 +77,18 @@
 
             @if (TableFooter != null || TableFooterRows != null)
             {
-                <tfoot class="trazos-table-foot">
+                <tfoot class="trazos-table-foot" role="@(IsStacked ? "rowgroup" : null)">
                     @if (TableFooter != null)
                     {
-                        <tr>
-                            @TableFooter
+                        <tr role="@(IsStacked ? "row" : null)">
+                            @RenderFooterCells(TableFooter)
                             @if (RowActions != null)
                             {
-                                <td class="@(StickyLastColumn ? "trazos-table-sticky-last" : null)"></td>
+                                <td class="@(StickyLastColumn ? "trazos-table-sticky-last" : null)" role="@(IsStacked ? "cell" : null)"></td>
                             }
                         </tr>
                     }
-                    @TableFooterRows
+                    @RenderFooterRows(TableFooterRows)
                 </tfoot>
             }
         </table>
@@ -95,4 +98,5 @@
         <div class="trazos-table-pagination">@Pagination</div>
     }
 </div>
+</CascadingValue>
 </CascadingValue>

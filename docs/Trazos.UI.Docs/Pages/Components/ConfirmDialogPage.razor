@@ -159,11 +159,11 @@
 
     private IReadOnlyList<ApiParam> PromptParams =>
     [
-        new("Message, Title", "string", null, L.T("Explanation and dialog title.", "Explicación y título del diálogo.")),
-        new("InputLabel, Placeholder, InitialText", "string?", "\"Reason\"", L.T("Text field label, placeholder and starting text.", "Etiqueta, marcador y texto inicial del campo.")),
-        new("ConfirmText, CancelText, ConfirmVariant", "", "\"Confirm\", \"Cancel\", Primary", L.T("Buttons.", "Botones.")),
+        new("Message, Title", "string", null, L.T("Explanation and dialog title. Omitted Title uses TrazosLocalization.PromptDialogTitle.", "Explicación y título del diálogo. Si se omite Title, usa TrazosLocalization.PromptDialogTitle.")),
+        new("InputLabel, Placeholder, InitialText", "string?", "\"Reason\"", L.T("Text field label, placeholder and starting text. Omitted InputLabel uses TrazosLocalization.PromptDialogInputLabel.", "Etiqueta, marcador y texto inicial del campo. Si se omite InputLabel, usa TrazosLocalization.PromptDialogInputLabel.")),
+        new("ConfirmText, CancelText, ConfirmVariant", "", "\"Confirm\", \"Cancel\", Primary", L.T("Buttons. Omitted texts use TrazosLocalization.PromptDialogConfirmText and PromptDialogCancelText.", "Botones. Si se omiten, usan TrazosLocalization.PromptDialogConfirmText y PromptDialogCancelText.")),
         new("Required, MinLength, MaxLength", "bool, int, int", "true, 0, 500", L.T("Checks run on confirm; the text is trimmed.", "Las validaciones corren al confirmar; el texto se recorta.")),
-        new("RequiredMessage, MinLengthMessage", "string", L.T("English", "inglés"), L.T("Error texts. {0} is MinLength.", "Textos de error. {0} es MinLength.")),
+        new("RequiredMessage, MinLengthMessage", "string", L.T("English", "inglés"), L.T("Error texts. {0} is MinLength. Omitted texts use TrazosLocalization.", "Textos de error. {0} es MinLength. Si se omiten, usan TrazosLocalization.")),
         new(L.T("Result", "Resultado"), "PromptResult(Confirmed, Text)", null, L.T("Text is null when cancelled.", "Text es null al cancelar.")),
     ];
     private const string FlowCode = """
@@ -344,9 +344,9 @@
     private IReadOnlyList<ApiParam> OptionParams =>
     [
         new("Message", "string", "required", L.T("Question or explanation.", "Pregunta o explicación.")),
-        new("Title", "string", "\"Confirmar acción\"", L.T("Dialog title.", "Título del diálogo.")),
-        new("ConfirmText", "string", "\"Confirmar\"", L.T("Label of the confirm button.", "Texto del botón de confirmar.")),
-        new("CancelText", "string", "\"Cancelar\"", L.T("Label of the cancel button.", "Texto del botón de cancelar.")),
+        new("Title", "string", "\"Confirmar acción\"", L.T("Dialog title. Uses TrazosLocalization.ConfirmDialogTitle when omitted.", "Título del diálogo. Usa TrazosLocalization.ConfirmDialogTitle si se omite.")),
+        new("ConfirmText", "string", "\"Confirmar\"", L.T("Label of the confirm button. Uses TrazosLocalization.ConfirmDialogConfirmText when omitted.", "Texto del botón de confirmar. Usa TrazosLocalization.ConfirmDialogConfirmText si se omite.")),
+        new("CancelText", "string", "\"Cancelar\"", L.T("Label of the cancel button. Uses TrazosLocalization.ConfirmDialogCancelText when omitted.", "Texto del botón de cancelar. Usa TrazosLocalization.ConfirmDialogCancelText si se omite.")),
         new("ConfirmVariant", "ButtonVariant", "Primary", L.T("Use Wine for destructive actions.", "Usa Wine para acciones destructivas.")),
         new("Size", "string", "\"small\"", L.T("Modal size.", "Tamaño del modal.")),
         new("RequiredText", "string?", "null", L.T("Init-only property: when set, disables the confirm button until the user types this exact text.", "Propiedad init: si se indica, deshabilita el botón de confirmar hasta que se escriba este texto exacto.")),
@@ -373,9 +373,9 @@
     private IReadOnlyList<ApiParam> ReactOptionParams =>
     [
         new("message", "string", "required", L.T("Question or explanation.", "Pregunta o explicación.")),
-        new("title", "string", "'Confirmar acción'", L.T("Dialog title.", "Título del diálogo.")),
-        new("confirmText", "string", "'Confirmar'", L.T("Label of the confirm button.", "Texto del botón de confirmar.")),
-        new("cancelText", "string", "'Cancelar'", L.T("Label of the cancel button.", "Texto del botón de cancelar.")),
+        new("title", "string", "'Confirmar acción'", L.T("Dialog title. Uses TrazosLocalization.confirmDialogTitle when omitted.", "Título del diálogo. Usa TrazosLocalization.confirmDialogTitle si se omite.")),
+        new("confirmText", "string", "'Confirmar'", L.T("Label of the confirm button. Uses TrazosLocalization.confirmDialogConfirmText when omitted.", "Texto del botón de confirmar. Usa TrazosLocalization.confirmDialogConfirmText si se omite.")),
+        new("cancelText", "string", "'Cancelar'", L.T("Label of the cancel button. Uses TrazosLocalization.confirmDialogCancelText when omitted.", "Texto del botón de cancelar. Usa TrazosLocalization.confirmDialogCancelText si se omite.")),
         new("confirmVariant", "ButtonVariant", "'primary'", L.T("Use 'wine' for destructive actions.", "Usa 'wine' para acciones destructivas.")),
         new("size", "ModalSize", "'small'", L.T("Modal size.", "Tamaño del modal.")),
         new("requireText", "string", "undefined", L.T("When set, disables the confirm button until the user types this exact text.", "Si se indica, deshabilita el botón de confirmar hasta que se escriba este texto exacto.")),

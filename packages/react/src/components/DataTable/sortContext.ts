@@ -9,6 +9,9 @@ export interface TableSort {
 /** Horizontal alignment of a table column (Razor `TableAlign`). */
 export type TableAlign = 'start' | 'center' | 'end';
 
+/** When a `DataTable` stacks each row into label/value pairs (Razor `TableStackedMode`). */
+export type TableStackedMode = 'never' | 'always' | 'below-breakpoint' | 'auto';
+
 /** What a `SortHeader` needs from the table around it. */
 export interface DataTableSortContextValue {
   sort: TableSort | null;
@@ -16,3 +19,4 @@ export interface DataTableSortContextValue {
 }
 
 export const DataTableSortContext = createContext<DataTableSortContextValue | null>(null);
+export const DataTableStackedContext = createContext<boolean>(false);

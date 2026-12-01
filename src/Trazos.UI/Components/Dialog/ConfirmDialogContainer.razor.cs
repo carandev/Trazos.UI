@@ -9,6 +9,9 @@ namespace Trazos.UI.Components;
 
 public partial class ConfirmDialogContainer : IDisposable
 {
+    private static readonly ConfirmDialogOptions ConfirmDefaults = new(string.Empty);
+    private static readonly PromptDialogOptions PromptDefaults = new(string.Empty);
+
     private bool _isOpen;
     private ConfirmDialogOptions? _currentOptions;
     private TaskCompletionSource<bool>? _tcs;
@@ -67,11 +70,11 @@ public partial class ConfirmDialogContainer : IDisposable
         var trimmed = text?.Trim() ?? string.Empty;
         if (trimmed.Length == 0)
         {
-            return _prompt.Required ? _prompt.RequiredMessage : null;
+            return _prompt.Required ? PromptRequiredMessage : null;
         }
 
         return _prompt.MinLength > 0 && trimmed.Length < _prompt.MinLength
-            ? string.Format(System.Globalization.CultureInfo.CurrentCulture, _prompt.MinLengthMessage, _prompt.MinLength)
+            ? string.Format(System.Globalization.CultureInfo.CurrentCulture, PromptMinLengthMessage, _prompt.MinLength)
             : null;
     }
 
@@ -94,6 +97,18 @@ public partial class ConfirmDialogContainer : IDisposable
         _promptTcs?.TrySetResult(PromptResult.Cancelled);
     }
 
+    private string ResolveDialogText(string? value, string builtInDefault, Func<TrazosLocalization, string> selector) =>
+        string.Equals(value, builtInDefault, StringComparison.Ordinal)
+            ? selector(TrazosLocalization.Resolve(ServiceProvider))
+            : value ?? string.Empty;
+
+    private string PromptTitle => ResolveDialogText(_prompt?.Title, PromptDefaults.Title, l => l.PromptDialogTitle);
+    private string PromptInputLabel => ResolveDialogText(_prompt?.InputLabel, PromptDefaults.InputLabel, l => l.PromptDialogInputLabel);
+    private string PromptConfirmText => ResolveDialogText(_prompt?.ConfirmText, PromptDefaults.ConfirmText, l => l.PromptDialogConfirmText);
+    private string PromptCancelText => ResolveDialogText(_prompt?.CancelText, PromptDefaults.CancelText, l => l.PromptDialogCancelText);
+    private string PromptRequiredMessage => ResolveDialogText(_prompt?.RequiredMessage, PromptDefaults.RequiredMessage, l => l.PromptDialogRequiredMessage);
+    private string PromptMinLengthMessage => ResolveDialogText(_prompt?.MinLengthMessage, PromptDefaults.MinLengthMessage, l => l.PromptDialogMinLengthMessage);
+
     private bool RequiresTypedConfirmation => !string.IsNullOrEmpty(_currentOptions?.RequiredText);
 
     private bool CanConfirm =>
@@ -101,11 +116,11 @@ public partial class ConfirmDialogContainer : IDisposable
         string.Equals(_confirmInputText?.Trim(), _currentOptions!.RequiredText!.Trim(), StringComparison.Ordinal);
 
     private string ConfirmTitle =>
-        !string.IsNullOrEmpty(_currentOptions?.Title)
-            ? _currentOptions.Title
-            : RequiresTypedConfirmation
+        string.IsNullOrEmpty(_currentOptions?.Title)
+            ? RequiresTypedConfirmation
                 ? string.Format(CultureInfo.CurrentCulture, TrazosLocalization.Resolve(ServiceProvider).ConfirmDeleteTitleFormat, _currentOptions?.RequiredText)
-                : string.Empty;
+                : string.Empty
+            : ResolveDialogText(_currentOptions.Title, ConfirmDefaults.Title, l => l.ConfirmDialogTitle);
 
     private string ConfirmMessage =>
         !string.IsNullOrEmpty(_currentOptions?.Message)
@@ -115,18 +130,18 @@ public partial class ConfirmDialogContainer : IDisposable
                 : string.Empty;
 
     private string ConfirmButtonText =>
-        !string.IsNullOrEmpty(_currentOptions?.ConfirmText)
-            ? _currentOptions.ConfirmText
-            : RequiresTypedConfirmation
+        string.IsNullOrEmpty(_currentOptions?.ConfirmText)
+            ? RequiresTypedConfirmation
                 ? TrazosLocalization.Resolve(ServiceProvider).ConfirmDeleteButtonText
-                : string.Empty;
+                : string.Empty
+            : ResolveDialogText(_currentOptions.ConfirmText, ConfirmDefaults.ConfirmText, l => l.ConfirmDialogConfirmText);
 
     private string CancelButtonText =>
-        !string.IsNullOrEmpty(_currentOptions?.CancelText)
-            ? _currentOptions.CancelText
-            : RequiresTypedConfirmation
+        string.IsNullOrEmpty(_currentOptions?.CancelText)
+            ? RequiresTypedConfirmation
                 ? TrazosLocalization.Resolve(ServiceProvider).ConfirmCancelButtonText
-                : string.Empty;
+                : string.Empty
+            : ResolveDialogText(_currentOptions.CancelText, ConfirmDefaults.CancelText, l => l.ConfirmDialogCancelText);
 
     private string ConfirmInputLabel
     {

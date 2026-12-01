@@ -49,4 +49,55 @@ public class ConfirmDialogTests : BunitContext
         var result = await pending;
         Assert.False(result.Confirmed);
     }
+
+    [Fact]
+    public async Task Default_preset_keeps_shipped_confirm_texts()
+    {
+        var cut = Render<ConfirmDialogContainer>();
+        var service = Services.GetRequiredService<IDialogService>();
+
+        Task<bool> pending = null!;
+        await cut.InvokeAsync(() => { pending = service.ConfirmAsync(new ConfirmDialogOptions(Message: "Remove it?")); });
+        cut.WaitForElement(".trazos-confirm-message");
+
+        Assert.Equal("Confirmar acción", cut.Find(".modal-title").TextContent.Trim());
+        var buttons = cut.FindAll(".modal-footer button");
+        Assert.Equal("Cancelar", buttons[0].TextContent.Trim());
+        Assert.Equal("Confirmar", buttons[1].TextContent.Trim());
+
+        buttons[0].Click();
+        Assert.False(await pending);
+    }
+
+    [Fact]
+    public async Task English_preset_localizes_default_confirm_texts_and_respects_overrides()
+    {
+        using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.Services.AddTrazosUI(o => o.Localization = TrazosLocalization.English());
+
+        var cut = ctx.Render<ConfirmDialogContainer>();
+        var service = ctx.Services.GetRequiredService<IDialogService>();
+
+        Task<bool> pending = null!;
+        await cut.InvokeAsync(() => { pending = service.ConfirmAsync(new ConfirmDialogOptions(Message: "Remove it?")); });
+        cut.WaitForElement(".trazos-confirm-message");
+
+        Assert.Equal("Confirm action", cut.Find(".modal-title").TextContent.Trim());
+        var buttons = cut.FindAll(".modal-footer button");
+        Assert.Equal("Cancel", buttons[0].TextContent.Trim());
+        Assert.Equal("Confirm", buttons[1].TextContent.Trim());
+
+        buttons[0].Click();
+        Assert.False(await pending);
+
+        await cut.InvokeAsync(() =>
+        {
+            pending = service.ConfirmAsync(new ConfirmDialogOptions(Message: "Remove it?", CancelText: "Keep"));
+        });
+        cut.WaitForElement(".trazos-confirm-message");
+        Assert.Equal("Keep", cut.FindAll(".modal-footer button")[0].TextContent.Trim());
+        cut.FindAll(".modal-footer button")[0].Click();
+        Assert.False(await pending);
+    }
 }

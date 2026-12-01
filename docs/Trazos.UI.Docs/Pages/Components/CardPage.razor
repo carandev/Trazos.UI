@@ -30,11 +30,38 @@
         </Card>
     </DemoBlock>
 
-    <DemoBlock Title="@L.T("Clickable", "Clicable")" Description="@F.Pick(L.T("Interactive lifts on hover. Pair it with OnClick.", "Interactive se eleva al pasar el cursor. Combínalo con OnClick."), L.T("The interactive variant lifts on hover. Pair it with onClick.", "La variante interactive se eleva al pasar el cursor. Combínala con onClick."))" Code="@ClickCode" React="card/clickable">
+    <DemoBlock Title="@L.T("Clickable", "Clicable")" Description="@F.Pick(L.T("Interactive lifts on hover. Cards with OnClick or Selectable act as a button (Enter/Space) and must not contain nested buttons or links.", "Interactive se eleva al pasar el cursor. Las tarjetas con OnClick o Selectable actúan como botón (Enter/Espacio) y no deben contener botones ni enlaces."), L.T("The interactive variant lifts on hover. Cards with onClick or selectable act as a button (Enter/Space) and must not contain nested buttons or links.", "La variante interactive se eleva al pasar el cursor. Las tarjetas con onClick o selectable actúan como botón (Enter/Espacio) y no deben contener botones ni enlaces."))" Code="@ClickCode" React="card/clickable">
         <Card Variant="CardVariant.Interactive" OnClick="() => _clicks++">
             <h3 class="trazos-heading">@L.T("Click me", "Haz clic aquí")</h3>
             <p class="docs-muted"><Tr><En>Clicked @_clicks time(s).</En><Es>Clics: @(_clicks).</Es></Tr></p>
         </Card>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Selectable with badge", "Seleccionable con insignia")" Description="@L.T("Use Selectable, Selected and Badge for product pickers. Keyboard users activate with Enter or Space.", "Usa Selectable, Selected y Badge para selectores de producto. Con teclado se activan con Enter o Espacio.")" Code="@SelectableCode" React="card/selectable">
+        <div class="docs-grid-2">
+            @foreach (var item in _menuItems)
+            {
+                var count = _counts.GetValueOrDefault(item.Id);
+                <Card Selectable="true"
+                      Selected="@(count > 0)"
+                      OnClick="() => Increment(item.Id)">
+                    <Badge>
+                        @if (count > 0)
+                        {
+                            <Trazos.UI.Components.Badge Variant="BadgeVariant.Success" aria-label="@($"{count} {L.T("selected", "seleccionados")}")">@count</Trazos.UI.Components.Badge>
+                        }
+                    </Badge>
+                    <ChildContent>
+                        <h3 class="trazos-heading">@item.Name</h3>
+                        <p class="docs-muted">@item.Price</p>
+                    </ChildContent>
+                </Card>
+            }
+            <Card Selectable="true" Disabled="true">
+                <h3 class="trazos-heading">@L.T("Sold out", "Agotado")</h3>
+                <p class="docs-muted">@L.T("Unavailable", "No disponible")</p>
+            </Card>
+        </div>
     </DemoBlock>
 
     <DemoBlock Title="@L.T("Media and fill", "Media y Fill")" Description="@F.Pick(L.T("Media renders above the body without a divider. Fill lets a row stick to the bottom of an equal-height grid.", "Media se renderiza sobre el cuerpo, sin línea divisoria. Fill permite fijar una fila al fondo de una cuadrícula de igual altura."), L.T("media renders above the body without a divider. fill lets a row stick to the bottom of an equal-height grid.", "media se renderiza sobre el cuerpo, sin línea divisoria. fill permite fijar una fila al fondo de una cuadrícula de igual altura."))" Code="@MediaCode" React="card/media-fill">
@@ -62,6 +89,30 @@
 
 @code {
     private int _clicks;
+    private readonly Dictionary<string, int> _counts = new() { ["taco"] = 2 };
+
+    private static readonly (string Id, string Name, string Price)[] _menuItems =
+    [
+        ("taco", "Taco al pastor", "$12.000"),
+        ("arepa", "Arepa rellena", "$10.000"),
+        ("limonada", "Limonada", "$6.000"),
+    ];
+
+    private void Increment(string id) => _counts[id] = _counts.GetValueOrDefault(id) + 1;
+
+    private const string SelectableCode = """
+        <Card Selectable="true" Selected="@(count > 0)" OnClick="() => Add(item)">
+            <Badge>
+                @if (count > 0)
+                {
+                    <Trazos.UI.Components.Badge Variant="BadgeVariant.Success">@count</Trazos.UI.Components.Badge>
+                }
+            </Badge>
+            <ChildContent>
+                <h3 class="trazos-heading">@item.Name</h3>
+            </ChildContent>
+        </Card>
+        """;
 
     private const string VariantsCode = """
         <Card Variant="CardVariant.Default">…</Card>
@@ -114,7 +165,11 @@
         new("ChildContent", "RenderFragment?", null, L.T("Card body.", "Cuerpo de la tarjeta.")),
         new("Footer", "RenderFragment?", null, L.T("Content below the body, usually actions.", "Contenido bajo el cuerpo, normalmente acciones.")),
         new("Fill", "bool", "false", L.T("Makes the body fill the card height, so margin-top: auto pins a row to the bottom.", "Hace que el cuerpo ocupe la altura de la tarjeta, para que margin-top: auto fije una fila al fondo.")),
-        new("OnClick", "EventCallback<MouseEventArgs>", null, L.T("Raised when the card is clicked.", "Se dispara al hacer clic en la tarjeta.")),
+        new("OnClick", "EventCallback<MouseEventArgs>", null, L.T("Raised when the card is clicked or activated via Enter/Space. Do not nest interactive elements inside.", "Se dispara al hacer clic o activar con Enter/Espacio. No anides elementos interactivos dentro.")),
+        new("Selectable", "bool", "false", L.T("Enables toggle selection semantics (aria-pressed) and keyboard activation.", "Habilita semántica de selección (aria-pressed) y activación por teclado.")),
+        new("Selected", "bool", "false", L.T("Whether the card is selected (sets aria-pressed=\"true\").", "Indica si la tarjeta está seleccionada (define aria-pressed=\"true\").")),
+        new("Disabled", "bool", "false", L.T("Disables click and keyboard activation (aria-disabled=\"true\").", "Deshabilita el clic y la activación por teclado (aria-disabled=\"true\").")),
+        new("Badge", "RenderFragment?", null, L.T("Optional badge content (such as a count) positioned in the top-right corner.", "Contenido opcional de insignia (por ejemplo un contador) en la esquina superior derecha.")),
         new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
         new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes.", "Atributos HTML adicionales.")),
     ];
@@ -127,7 +182,11 @@
         new("children", "ReactNode", null, L.T("Card body.", "Cuerpo de la tarjeta.")),
         new("footer", "ReactNode", null, L.T("Content below the body, usually actions.", "Contenido bajo el cuerpo, normalmente acciones.")),
         new("fill", "boolean", "false", L.T("Makes the body fill the card height, so margin-top: auto pins a row to the bottom.", "Hace que el cuerpo ocupe la altura de la tarjeta, para que margin-top: auto fije una fila al fondo.")),
-        new("onClick", "MouseEventHandler<HTMLDivElement>", null, L.T("Called when the card is clicked.", "Se llama al hacer clic en la tarjeta.")),
+        new("onClick", "MouseEventHandler<HTMLDivElement>", null, L.T("Called when the card is clicked or activated via Enter/Space. Do not nest interactive elements inside.", "Se llama al hacer clic o activar con Enter/Espacio. No anides elementos interactivos dentro.")),
+        new("selectable", "boolean", "false", L.T("Enables toggle selection semantics (aria-pressed) and keyboard activation.", "Habilita semántica de selección (aria-pressed) y activación por teclado.")),
+        new("selected", "boolean", "false", L.T("Whether the card is selected (sets aria-pressed=\"true\").", "Indica si la tarjeta está seleccionada (define aria-pressed=\"true\").")),
+        new("disabled", "boolean", "false", L.T("Disables click and keyboard activation (aria-disabled=\"true\").", "Deshabilita el clic y la activación por teclado (aria-disabled=\"true\").")),
+        new("badge", "ReactNode", null, L.T("Optional badge content (such as a count) positioned in the top-right corner.", "Contenido opcional de insignia (por ejemplo un contador) en la esquina superior derecha.")),
         new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
         new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other div attribute, including ref.", "Cualquier otro atributo de div, incluido ref.")),
     ];

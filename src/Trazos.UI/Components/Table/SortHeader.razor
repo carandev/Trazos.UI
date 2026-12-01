@@ -1,6 +1,6 @@
 @namespace Trazos.UI.Components
 
-<th class="@CssClass" aria-sort="@AriaSort" scope="col" @attributes="AdditionalAttributes">
+<th class="@CssClass" aria-sort="@AriaSort" scope="col" role="@(IsStacked ? "columnheader" : null)" @attributes="AdditionalAttributes">
     <button type="button" class="trazos-sort-button" @onclick="ToggleAsync">
         <span>@ChildContent</span>
         <svg class="trazos-sort-icon is-@State" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.25" stroke="currentColor">
@@ -19,6 +19,9 @@
 @code {
     [CascadingParameter]
     private IDataTableSortContext? Table { get; set; }
+
+    [CascadingParameter(Name = "TrazosTableStacked")]
+    private bool IsStacked { get; set; }
 
     /// <summary>Name of the column in <see cref="TableSort.Field"/>.</summary>
     [Parameter, EditorRequired]

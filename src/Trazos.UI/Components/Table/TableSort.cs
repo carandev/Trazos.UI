@@ -11,6 +11,15 @@ public enum TableAlign
     End,
 }
 
+/// <summary>When a <see cref="DataTable{TItem}"/> stacks each row into label/value pairs.</summary>
+public enum TableStackedMode
+{
+    Never,
+    Always,
+    BelowBreakpoint,
+    Auto,
+}
+
 /// <summary>What a <see cref="SortHeader"/> needs from the table around it.</summary>
 public interface IDataTableSortContext
 {

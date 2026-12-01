@@ -495,3 +495,166 @@ describe('DataTable multi-row footer', () => {
     expect(cells?.[2]).toHaveClass('trazos-table-sticky-last');
   });
 });
+
+describe('DataTable stacked mode', () => {
+  it('keeps default markup unchanged when stacked is never (default)', () => {
+    const { container } = render(
+      <DataTable
+        items={people}
+        tableHeader={
+          <>
+            <SortHeader field="id">Id</SortHeader>
+            <th>Name</th>
+          </>
+        }
+        rowTemplate={row}
+      />,
+    );
+
+    const wrapper = container.firstElementChild;
+    expect(wrapper).not.toHaveClass('trazos-table-stacked');
+    expect(container.querySelector('table')).not.toHaveAttribute('role');
+    expect(container.querySelector('tbody tr')).not.toHaveAttribute('role');
+    for (const td of container.querySelectorAll('tbody td')) {
+      expect(td).not.toHaveAttribute('data-label');
+    }
+  });
+
+  it.each([
+    ['always', 'trazos-table-stacked-always'],
+    ['below-breakpoint', 'trazos-table-stacked-breakpoint'],
+    ['auto', 'trazos-table-stacked-auto'],
+  ] as const)('adds classes, ARIA roles, and derived data-label attributes for stacked="%s"', (mode, modeClass) => {
+    const { container } = render(
+      <DataTable
+        stacked={mode}
+        items={employees}
+        tableHeader={
+          <>
+            <SortHeader field="name">Name</SortHeader>
+            <SortHeader field="salary" numeric>
+              Salary
+            </SortHeader>
+            <th>Role</th>
+          </>
+        }
+        rowTemplate={(e) => (
+          <>
+            <td>{e.name}</td>
+            <TableCell numeric>{e.salary}</TableCell>
+            <TableCell label="Position">Dev</TableCell>
+          </>
+        )}
+        rowActions={(e) => (
+          <button type="button" className="edit">
+            Edit {e.name}
+          </button>
+        )}
+        tableFooter={
+          <>
+            <td>Total</td>
+            <TableCell numeric>30</TableCell>
+            <td />
+          </>
+        }
+        tableFooterRows={
+          <tr>
+            <td>Bonus</td>
+            <TableCell numeric>5</TableCell>
+            <td />
+          </tr>
+        }
+      />,
+    );
+
+    const wrapper = container.firstElementChild;
+    expect(wrapper).toHaveClass('trazos-table-stacked', modeClass);
+    expect(container.querySelector('table')).toHaveAttribute('role', 'table');
+    expect(container.querySelector('thead')).toHaveAttribute('role', 'rowgroup');
+    expect(container.querySelector('tbody')).toHaveAttribute('role', 'rowgroup');
+    expect(container.querySelector('tfoot')).toHaveAttribute('role', 'rowgroup');
+    expect(container.querySelector('th.trazos-sort-header')).toHaveAttribute('role', 'columnheader');
+
+    const firstRow = container.querySelector('tbody tr.trazos-table-row');
+    expect(firstRow).toHaveAttribute('role', 'row');
+    const cells = firstRow?.querySelectorAll('td');
+    expect(cells).toHaveLength(4);
+    expect(cells?.[0]).toHaveAttribute('data-label', 'Name');
+    expect(cells?.[0]).toHaveAttribute('role', 'cell');
+    expect(cells?.[1]).toHaveAttribute('data-label', 'Salary');
+    expect(cells?.[1]).toHaveClass('trazos-cell-numeric');
+    expect(cells?.[2]).toHaveAttribute('data-label', 'Position');
+    expect(cells?.[3]).toHaveClass('trazos-table-actions');
+    expect(cells?.[3]).not.toHaveAttribute('data-label');
+
+    const footerRows = container.querySelectorAll('tfoot.trazos-table-foot > tr');
+    expect(footerRows).toHaveLength(2);
+    for (const tr of footerRows) {
+      expect(tr).toHaveAttribute('role', 'row');
+    }
+  });
+
+  it('has no accessibility violations in stacked mode', async () => {
+    const { container } = render(
+      <DataTable
+        stacked="always"
+        ariaLabel="Employees"
+        items={employees}
+        tableHeader={
+          <>
+            <SortHeader field="name">Name</SortHeader>
+            <SortHeader field="salary" numeric>
+              Salary
+            </SortHeader>
+          </>
+        }
+        rowTemplate={(e) => (
+          <>
+            <td>{e.name}</td>
+            <TableCell numeric>{e.salary}</TableCell>
+          </>
+        )}
+        rowActions={(e) => <button type="button">Edit {e.name}</button>}
+      />,
+    );
+
+    await expectNoA11yViolations(container);
+  });
+
+  it('respects colSpan on headers, td, and TableCell when deriving data-label', () => {
+    const { container } = render(
+      <DataTable
+        stacked="always"
+        items={['Ada', 'Grace']}
+        tableHeader={
+          <>
+            <th colSpan={2}>Identity</th>
+            <th>Amount</th>
+          </>
+        }
+        rowTemplate={(name) =>
+          name === 'Ada' ? (
+            <>
+              <td colSpan={2}>{name}</td>
+              <TableCell numeric>100</TableCell>
+            </>
+          ) : (
+            <>
+              <TableCell colSpan={2}>{name}</TableCell>
+              <td>200</td>
+            </>
+          )
+        }
+      />,
+    );
+
+    const rows = container.querySelectorAll('tbody tr.trazos-table-row');
+    const adaCells = rows[0]?.querySelectorAll('td');
+    expect(adaCells?.[0]).toHaveAttribute('data-label', 'Identity');
+    expect(adaCells?.[1]).toHaveAttribute('data-label', 'Amount');
+
+    const graceCells = rows[1]?.querySelectorAll('td');
+    expect(graceCells?.[0]).toHaveAttribute('data-label', 'Identity');
+    expect(graceCells?.[1]).toHaveAttribute('data-label', 'Amount');
+  });
+});

@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { Children, Fragment, cloneElement, isValidElement, useMemo, useState } from 'react';
 import type { ComponentPropsWithRef, Key, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
 import { useTrazosLocalization } from '../../localization';
 import { Skeleton } from '../Skeleton';
 import { VisuallyHidden } from '../VisuallyHidden';
-import { DataTableSortContext } from './sortContext';
-import type { DataTableSortContextValue, TableSort } from './sortContext';
+import { SortHeader } from './SortHeader';
+import { TableCell } from './TableCell';
+import { DataTableSortContext, DataTableStackedContext } from './sortContext';
+import type { DataTableSortContextValue, TableSort, TableStackedMode } from './sortContext';
 import './DataTable.css';
 
 export interface DataTableProps<T> extends ComponentPropsWithRef<'div'> {
@@ -23,6 +25,11 @@ export interface DataTableProps<T> extends ComponentPropsWithRef<'div'> {
    * sideways. Off by default.
    */
   stickyLastColumn?: boolean;
+  /**
+   * Stacks each row into a label/value card for narrow containers and phones.
+   * Defaults to `'never'`.
+   */
+  stacked?: TableStackedMode;
   /** Footer cells (`<td>` elements), such as a totals row, rendered inside the `<tfoot>` row. */
   tableFooter?: ReactNode;
   /** Footer rows (`<tr>` elements), such as multiple totals rows, rendered inside `<tfoot>`. */
@@ -53,6 +60,102 @@ export interface DataTableProps<T> extends ComponentPropsWithRef<'div'> {
   getRowKey?: (item: T, index: number) => Key;
 }
 
+const stackedClassMap: Record<TableStackedMode, string | undefined> = {
+  never: undefined,
+  always: 'trazos-table-stacked trazos-table-stacked-always',
+  'below-breakpoint': 'trazos-table-stacked trazos-table-stacked-breakpoint',
+  auto: 'trazos-table-stacked trazos-table-stacked-auto',
+};
+
+function extractTextContent(node: ReactNode): string {
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractTextContent).join('');
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return extractTextContent(node.props.children);
+  }
+  return '';
+}
+
+function extractHeaderLabels(header: ReactNode): (string | undefined)[] {
+  const labels: (string | undefined)[] = [];
+  const walk = (node: ReactNode) => {
+    for (const child of Children.toArray(node)) {
+      if (!isValidElement<{ children?: ReactNode; colSpan?: number }>(child)) continue;
+      if (child.type === Fragment) {
+        walk(child.props.children);
+      } else if (child.type === 'th' || child.type === SortHeader) {
+        const text = extractTextContent(child.props.children).trim();
+        const span = child.props.colSpan && child.props.colSpan > 1 ? child.props.colSpan : 1;
+        labels.push(text.length > 0 ? text : undefined);
+        for (let s = 1; s < span; s++) {
+          labels.push(undefined);
+        }
+      }
+    }
+  };
+  walk(header);
+  return labels;
+}
+
+type CellElementProps = {
+  children?: ReactNode;
+  role?: string;
+  colSpan?: number;
+  label?: string;
+  'data-label'?: string;
+};
+
+function decorateStackedNodes(
+  nodes: ReactNode,
+  labels: readonly (string | undefined)[],
+  injectDataLabel: boolean,
+): ReactNode {
+  let col = 0;
+
+  const mapNode = (node: ReactNode): ReactNode =>
+    Children.map(node, (child) => {
+      if (!isValidElement<CellElementProps>(child)) return child;
+
+      if (child.type === Fragment) {
+        return cloneElement(child, undefined, mapNode(child.props.children));
+      }
+
+      if (child.type === 'tr') {
+        const extra: Partial<CellElementProps> = {};
+        if (child.props.role == null) extra.role = 'row';
+        return cloneElement(child, extra, decorateStackedNodes(child.props.children, labels, injectDataLabel));
+      }
+
+      if (child.type === 'th') {
+        if (child.props.role != null) return child;
+        return cloneElement(child, { role: 'columnheader' });
+      }
+
+      if (child.type === 'td' || child.type === TableCell) {
+        const extra: Partial<CellElementProps> = {};
+        if (child.type === 'td' && child.props.role == null) {
+          extra.role = 'cell';
+        }
+        const label = labels[col];
+        if (
+          injectDataLabel &&
+          child.props['data-label'] == null &&
+          child.props.label == null &&
+          label != null
+        ) {
+          extra['data-label'] = label;
+        }
+        col += child.props.colSpan && child.props.colSpan > 1 ? child.props.colSpan : 1;
+        return Object.keys(extra).length > 0 ? cloneElement(child, extra) : child;
+      }
+
+      return child;
+    });
+
+  return mapNode(nodes);
+}
+
 /** True when the event started inside this row's actions cell. */
 function fromActions(event: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>): boolean {
   if (!(event.target instanceof Element)) return false;
@@ -67,6 +170,7 @@ export function DataTable<T>({
   rowActions,
   actionsLabel,
   stickyLastColumn = false,
+  stacked = 'never',
   tableFooter,
   tableFooterRows,
   toolbar,
@@ -88,8 +192,14 @@ export function DataTable<T>({
   const { localization } = useTrazosLocalization();
   const interactive = onRowClick !== undefined;
   const hasActions = rowActions !== undefined;
+  const isStacked = stacked !== 'never';
   const [innerSort, setInnerSort] = useState<TableSort | null>(defaultSort);
   const currentSort = sort === undefined ? innerSort : sort;
+
+  const headerLabels = useMemo(
+    () => (isStacked ? extractHeaderLabels(tableHeader) : []),
+    [isStacked, tableHeader],
+  );
 
   const sortContext = useMemo<DataTableSortContextValue>(
     () => ({
@@ -117,16 +227,16 @@ export function DataTable<T>({
   let body: ReactNode;
   if (loading) {
     body = Array.from({ length: Math.max(0, loadingRows) }, (_, i) => (
-      <tr key={i} className="trazos-table-loading-row">
-        <td colSpan={100}>
+      <tr key={i} className="trazos-table-loading-row" role={isStacked ? 'row' : undefined}>
+        <td colSpan={100} role={isStacked ? 'cell' : undefined}>
           <Skeleton variant="text" height="1.25rem" />
         </td>
       </tr>
     ));
   } else if (items == null || items.length === 0) {
     body = (
-      <tr>
-        <td colSpan={100} className="trazos-table-empty">
+      <tr role={isStacked ? 'row' : undefined}>
+        <td colSpan={100} className="trazos-table-empty" role={isStacked ? 'cell' : undefined}>
           {emptyContent ?? (
             <p className="trazos-table-empty-text">{emptyMessage ?? localization.tableEmptyMessage}</p>
           )}
@@ -138,6 +248,7 @@ export function DataTable<T>({
       <tr
         key={getRowKey ? getRowKey(item, index) : index}
         className={cx('trazos-table-row', interactive && 'trazos-table-row-interactive')}
+        role={isStacked ? 'row' : undefined}
         tabIndex={interactive ? 0 : undefined}
         aria-label={interactive ? rowAriaLabel?.(item) : undefined}
         onClick={
@@ -155,9 +266,12 @@ export function DataTable<T>({
             : undefined
         }
       >
-        {rowTemplate(item)}
+        {isStacked ? decorateStackedNodes(rowTemplate(item), headerLabels, true) : rowTemplate(item)}
         {hasActions && (
-          <td className={cx('trazos-table-actions', stickyLastColumn && 'trazos-table-sticky-last')}>
+          <td
+            className={cx('trazos-table-actions', stickyLastColumn && 'trazos-table-sticky-last')}
+            role={isStacked ? 'cell' : undefined}
+          >
             <div className="trazos-table-actions-inner">{rowActions(item)}</div>
           </td>
         )}
@@ -166,40 +280,48 @@ export function DataTable<T>({
   }
 
   return (
-    <div {...rest} className={cx('trazos-table-wrapper', className)}>
+    <div {...rest} className={cx('trazos-table-wrapper', stackedClassMap[stacked], className)}>
       {toolbar != null && <div className="trazos-table-toolbar">{toolbar}</div>}
       <div className="trazos-table-container">
-        <DataTableSortContext value={sortContext}>
-          <table className="trazos-table" aria-label={ariaLabel}>
-            {tableHeader != null && (
-              <thead className="trazos-table-head">
-                <tr>
-                  {tableHeader}
-                  {hasActions && (
-                    <th
-                      className={cx('trazos-table-actions-head', stickyLastColumn && 'trazos-table-sticky-last')}
-                      scope="col"
-                    >
-                      <VisuallyHidden>{actionsLabel ?? localization.tableActionsLabel}</VisuallyHidden>
-                    </th>
-                  )}
-                </tr>
-              </thead>
-            )}
-            <tbody className="trazos-table-body">{body}</tbody>
-            {(tableFooter != null || tableFooterRows != null) && (
-              <tfoot className="trazos-table-foot">
-                {tableFooter != null && (
-                  <tr>
-                    {tableFooter}
-                    {hasActions && <td className={cx(stickyLastColumn && 'trazos-table-sticky-last')} />}
+        <DataTableStackedContext value={isStacked}>
+          <DataTableSortContext value={sortContext}>
+            <table className="trazos-table" role={isStacked ? 'table' : undefined} aria-label={ariaLabel}>
+              {tableHeader != null && (
+                <thead className="trazos-table-head" role={isStacked ? 'rowgroup' : undefined}>
+                  <tr role={isStacked ? 'row' : undefined}>
+                    {isStacked ? decorateStackedNodes(tableHeader, [], false) : tableHeader}
+                    {hasActions && (
+                      <th
+                        className={cx('trazos-table-actions-head', stickyLastColumn && 'trazos-table-sticky-last')}
+                        scope="col"
+                        role={isStacked ? 'columnheader' : undefined}
+                      >
+                        <VisuallyHidden>{actionsLabel ?? localization.tableActionsLabel}</VisuallyHidden>
+                      </th>
+                    )}
                   </tr>
-                )}
-                {tableFooterRows}
-              </tfoot>
-            )}
-          </table>
-        </DataTableSortContext>
+                </thead>
+              )}
+              <tbody className="trazos-table-body" role={isStacked ? 'rowgroup' : undefined}>{body}</tbody>
+              {(tableFooter != null || tableFooterRows != null) && (
+                <tfoot className="trazos-table-foot" role={isStacked ? 'rowgroup' : undefined}>
+                  {tableFooter != null && (
+                    <tr role={isStacked ? 'row' : undefined}>
+                      {isStacked ? decorateStackedNodes(tableFooter, [], false) : tableFooter}
+                      {hasActions && (
+                        <td
+                          className={cx(stickyLastColumn && 'trazos-table-sticky-last')}
+                          role={isStacked ? 'cell' : undefined}
+                        />
+                      )}
+                    </tr>
+                  )}
+                  {isStacked ? decorateStackedNodes(tableFooterRows, [], false) : tableFooterRows}
+                </tfoot>
+              )}
+            </table>
+          </DataTableSortContext>
+        </DataTableStackedContext>
       </div>
       {pagination != null && <div className="trazos-table-pagination">{pagination}</div>}
     </div>
