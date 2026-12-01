@@ -1,0 +1,45 @@
+@namespace Trazos.UI.Components
+@inherits FormFieldBase<int>
+
+<div class="trazos-input-group trazos-qty-group @FieldStateClass @Class">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label id="@LabelId" class="@LabelClass">
+            @Label
+            @if (Required)
+            {
+                <span class="trazos-input-required" aria-hidden="true">*</span>
+            }
+        </label>
+    }
+
+    <div id="@Id"
+         role="group"
+         class="trazos-qty @(HasError ? "has-error" : "") @(Disabled ? "disabled" : "")"
+         aria-labelledby="@(!string.IsNullOrEmpty(Label) ? LabelId : null)"
+         aria-label="@(string.IsNullOrEmpty(Label) ? AriaLabel : null)"
+         aria-describedby="@DescribedBy"
+         @attributes="AdditionalAttributes">
+        <button type="button"
+                class="trazos-qty-btn trazos-qty-dec"
+                aria-label="@EffectiveDecreaseLabel"
+                disabled="@IsDecreaseDisabled"
+                @onclick="DecrementAsync">−</button>
+        <span class="trazos-qty-value" aria-live="polite" aria-atomic="true">@Value</span>
+        <button type="button"
+                class="trazos-qty-btn trazos-qty-inc"
+                aria-label="@EffectiveIncreaseLabel"
+                disabled="@IsIncreaseDisabled"
+                @onclick="IncrementAsync">+</button>
+    </div>
+
+    @if (HasHelperText)
+    {
+        <p id="@HelperId" class="trazos-input-helper">@HelperText</p>
+    }
+
+    @if (HasError)
+    {
+        <p id="@ErrorId" class="trazos-input-error" role="alert">@ErrorMessage</p>
+    }
+</div>

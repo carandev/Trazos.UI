@@ -63,6 +63,7 @@ public static class DocsNav
         [
             new("TextInput", "components/text-input"),
             new("NumberInput", "components/number-input"),
+            new("QuantityStepper", "components/quantity-stepper"),
             new("SearchInput", "components/search-input"),
             new("DateInput", "components/date-input"),
             new("DateRangeInput", "components/date-range-input"),

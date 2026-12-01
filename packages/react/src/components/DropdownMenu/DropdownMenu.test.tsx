@@ -329,6 +329,186 @@ describe('DropdownMenu', () => {
     expect(onSelect).not.toHaveBeenCalled();
     expect(screen.getByRole('menu')).toBeInTheDocument();
   });
+
+  it('marks the trigger busy with a spinner and disables it when closed via outside click while async onSelect is pending, then restores on resolve', async () => {
+    let resolveAction!: () => void;
+    const onItemSelect = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveAction = resolve;
+        }),
+    );
+    const asyncItems: DropdownMenuItem[] = [
+      { id: 'approve', text: 'Approve', onSelect: onItemSelect },
+    ];
+    render(
+      <div>
+        <button type="button">Confirm</button>
+        <DropdownMenu text="Actions" items={asyncItems} />
+      </div>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Approve' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Approve' })).toHaveAttribute('aria-busy', 'true');
+
+    // Clicking outside (e.g. a confirm dialog button) closes the menu while the handler is still running.
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveAttribute('aria-busy', 'true');
+    expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    expect(trigger).toBeEnabled();
+    expect(trigger.querySelector('.trazos-loading-spinner')).not.toBeNull();
+
+    // Clicking the busy trigger must not reopen the menu.
+    await userEvent.click(trigger);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    resolveAction();
+    await waitFor(() => expect(trigger).not.toHaveAttribute('aria-busy'));
+    expect(trigger).not.toHaveAttribute('aria-disabled');
+    expect(trigger).toBeEnabled();
+    expect(trigger.querySelector('.trazos-loading-spinner')).toBeNull();
+
+    await userEvent.click(trigger);
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+
+  it('marks the trigger busy when closed via Escape while async onSelect is pending and restores when it rejects', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      let rejectAction!: (err: Error) => void;
+      const onItemSelect = vi.fn(
+        () =>
+          new Promise<void>((_, reject) => {
+            rejectAction = reject;
+          }),
+      );
+      const asyncItems: DropdownMenuItem[] = [
+        { id: 'fail', text: 'Fail', onSelect: onItemSelect },
+      ];
+      render(<DropdownMenu text="Actions" items={asyncItems} />);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Fail' }));
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      const trigger = screen.getByRole('button', { name: 'Actions' });
+      expect(trigger).toHaveAttribute('aria-busy', 'true');
+      expect(trigger).toHaveAttribute('aria-disabled', 'true');
+      expect(trigger).toBeEnabled();
+      expect(trigger.querySelector('.trazos-loading-spinner')).not.toBeNull();
+
+      rejectAction(new Error('network down'));
+
+      await waitFor(() => expect(trigger).not.toHaveAttribute('aria-busy'));
+      expect(trigger).not.toHaveAttribute('aria-disabled');
+      expect(trigger).toBeEnabled();
+      expect(trigger.querySelector('.trazos-loading-spinner')).toBeNull();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('keeps focus on the trigger when closed via Escape while pending and restores focus lost to body without stealing focus moved elsewhere', async () => {
+    let resolveFirst!: () => void;
+    const asyncItems1: DropdownMenuItem[] = [
+      { id: 'approve', text: 'Approve', onSelect: () => new Promise<void>((r) => { resolveFirst = r; }) },
+    ];
+    const { unmount } = render(<DropdownMenu text="Actions" items={asyncItems1} />);
+    const trigger1 = screen.getByRole('button', { name: 'Actions' });
+    trigger1.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Approve' }));
+
+    await userEvent.keyboard('{Escape}');
+    expect(trigger1).toHaveFocus();
+
+    resolveFirst();
+    await waitFor(() => expect(trigger1).not.toHaveAttribute('aria-busy'));
+    expect(trigger1).toHaveFocus();
+    unmount();
+
+    // Focus moved elsewhere (e.g. confirm dialog or another control) must not be stolen.
+    let resolveSecond!: () => void;
+    const asyncItems2: DropdownMenuItem[] = [
+      { id: 'approve', text: 'Approve', onSelect: () => new Promise<void>((r) => { resolveSecond = r; }) },
+    ];
+    const { unmount: unmount2 } = render(
+      <div>
+        <button type="button">Other</button>
+        <DropdownMenu text="Actions" items={asyncItems2} />
+      </div>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Approve' }));
+    const other = screen.getByRole('button', { name: 'Other' });
+    await userEvent.click(other);
+    expect(other).toHaveFocus();
+
+    resolveSecond();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Actions' })).not.toHaveAttribute('aria-busy'),
+    );
+    expect(other).toHaveFocus();
+    unmount2();
+
+    // Focus lost to document.body while busy is restored to the trigger on completion.
+    let resolveThird!: () => void;
+    const asyncItems3: DropdownMenuItem[] = [
+      { id: 'approve', text: 'Approve', onSelect: () => new Promise<void>((r) => { resolveThird = r; }) },
+    ];
+    render(
+      <div>
+        <button type="button">Outside</button>
+        <DropdownMenu text="Actions" items={asyncItems3} />
+      </div>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Approve' }));
+    const outside = screen.getByRole('button', { name: 'Outside' });
+    await userEvent.click(outside);
+    outside.blur();
+    expect(document.activeElement).toBe(document.body);
+
+    resolveThird();
+    const trigger3 = screen.getByRole('button', { name: 'Actions' });
+    await waitFor(() => expect(trigger3).not.toHaveAttribute('aria-busy'));
+    expect(trigger3).toHaveFocus();
+  });
+
+  it('keeps custom trigger accessible name while busy when no label prop is given', async () => {
+    let resolveAction!: () => void;
+    const asyncItems: DropdownMenuItem[] = [
+      { id: 'approve', text: 'Approve', onSelect: () => new Promise<void>((r) => { resolveAction = r; }) },
+    ];
+    render(
+      <div>
+        <button type="button">Confirm</button>
+        <DropdownMenu items={asyncItems} trigger={<span>Row menu</span>} />
+      </div>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Row menu' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Approve' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    const trigger = screen.getByRole('button', { name: 'Row menu' });
+    expect(trigger).toHaveAttribute('aria-busy', 'true');
+    expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    expect(trigger.querySelector('.trazos-loading-spinner')).not.toBeNull();
+    expect(trigger.querySelector('.trazos-visually-hidden')).toHaveTextContent('Row menu');
+
+    resolveAction();
+    await waitFor(() => expect(trigger).not.toHaveAttribute('aria-busy'));
+    expect(trigger.querySelector('.trazos-visually-hidden')).toBeNull();
+  });
 });
 
 describe('RowActions', () => {
@@ -355,5 +535,45 @@ describe('RowActions', () => {
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+  });
+
+  it('shows spinner on the ⋯ trigger, sets aria-busy and disables it when closed while async action is pending, then restores', async () => {
+    let resolveAction!: () => void;
+    const onItemSelect = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveAction = resolve;
+        }),
+    );
+    const asyncItems: DropdownMenuItem[] = [
+      { id: 'delete', text: 'Delete', danger: true, onSelect: onItemSelect },
+    ];
+    render(
+      <div>
+        <button type="button">Confirm</button>
+        <RowActions items={asyncItems} />
+      </div>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    const trigger = screen.getByRole('button', { name: 'More actions' });
+    expect(trigger).toHaveAttribute('aria-busy', 'true');
+    expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    expect(trigger).toBeEnabled();
+    expect(trigger.querySelector('.trazos-loading-spinner')).not.toBeNull();
+    expect(trigger.querySelector('.trazos-visually-hidden .trazos-row-actions-icon')).not.toBeNull();
+
+    resolveAction();
+    await waitFor(() => expect(trigger).not.toHaveAttribute('aria-busy'));
+    expect(trigger).not.toHaveAttribute('aria-disabled');
+    expect(trigger).toBeEnabled();
+    expect(trigger.querySelector('.trazos-loading-spinner')).toBeNull();
+    expect(trigger.querySelector('.trazos-visually-hidden')).toBeNull();
+    expect(trigger.querySelector('.trazos-row-actions-icon')).not.toBeNull();
   });
 });

@@ -288,6 +288,8 @@ public class TabsTests : BunitContext
         Navigation.NavigateTo("/events?tab=a");
 
         var currentKey = "a";
+        var rendered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var initialSynced = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         IRenderedComponent<Tabs>? cut = null;
         cut = Render<Tabs>(parameters =>
         {
@@ -296,13 +298,17 @@ public class TabsTests : BunitContext
             parameters.Add(x => x.ActiveKeyChanged, EventCallback.Factory.Create<string?>(this, async value =>
             {
                 await Task.Yield();
+                await rendered.Task;
                 currentKey = value ?? "";
                 cut!.Render(p => p.Add(x => x.ActiveKey, currentKey));
+                initialSynced.TrySetResult();
             }));
             parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "a").Add(x => x.Title, "Alpha"));
             parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "b").Add(x => x.Title, "Beta"));
             parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Key, "c").Add(x => x.Title, "Gamma"));
         });
+        rendered.SetResult();
+        await initialSynced.Task;
         cut.WaitForAssertion(() => Assert.Equal(0, ActiveIndex(cut)));
         var historyBefore = Navigation.History.Count;
         var locationChanges = 0;
@@ -310,7 +316,7 @@ public class TabsTests : BunitContext
 
         await cut.FindAll("button.trazos-tab-btn")[1].ClickAsync();
 
-        Assert.Equal(1, ActiveIndex(cut));
+        cut.WaitForAssertion(() => Assert.Equal(1, ActiveIndex(cut)));
         Assert.Contains("tab=b", Navigation.Uri);
         Assert.Equal(1, locationChanges);
         Assert.Equal(historyBefore, Navigation.History.Count);

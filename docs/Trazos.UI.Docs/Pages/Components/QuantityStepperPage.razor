@@ -1,0 +1,80 @@
+@page "/components/quantity-stepper"
+
+<DocPage Title="QuantityStepper" Category="@L.T("Forms", "Formularios")"
+         Lead="@F.Pick(L.T("A compact − / value / + integer stepper with optional Min and Max bounds, 44px touch targets, and EditForm integration.", "Un selector numérico compacto − / valor / + para enteros, con límites Min y Max opcionales, área táctil de 44px e integración con EditForm."), L.T("A compact − / value / + integer stepper with optional min and max bounds and 44px touch targets.", "Un selector numérico compacto − / valor / + para enteros, con límites min y max opcionales y área táctil de 44px."))">
+
+    <DemoBlock Title="@L.T("Basic and bounds", "Básico y límites")"
+               Description="@F.Pick(L.T("Buttons disable automatically at Min and Max, and Step controls how much each click adds or removes.", "Los botones se deshabilitan automáticamente en Min y Max, y Step controla cuánto suma o resta cada clic."), L.T("Buttons disable automatically at min and max, and step controls how much each click adds or removes.", "Los botones se deshabilitan automáticamente en min y max, y step controla cuánto suma o resta cada clic."))"
+               Code="@BasicCode" React="quantity-stepper/basic">
+        <div class="docs-grid-2">
+            <QuantityStepper Label="@L.T("Units", "Unidades")" Min="0" Max="10" @bind-Value="_units" />
+            <QuantityStepper Label="@L.T("Pack of 2", "Paquete de 2")" Min="0" Max="12" Step="2"
+                             HelperText="@L.T("Steps by 2, up to 12.", "Avanza de 2 en 2, hasta 12.")" @bind-Value="_packs" />
+        </div>
+        <p class="docs-demo-output">@L.T("Values:", "Valores:") <strong>@_units</strong> · <strong>@_packs</strong></p>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Compact in a table row", "Compacto en una fila de tabla")"
+               Description="@F.Pick(L.T("Omit Label and pass AriaLabel so the control stays compact inside dense lists or POS carts while remaining accessible.", "Omite Label y pasa AriaLabel para mantener el control compacto en listas densas o carritos sin perder accesibilidad."), L.T("Omit label and pass aria-label so the control stays compact inside dense lists or POS carts while remaining accessible.", "Omite label y pasa aria-label para mantener el control compacto en listas densas o carritos sin perder accesibilidad."))"
+               Code="@TableCode" React="quantity-stepper/table">
+        <div class="docs-row" style="align-items: center; justify-content: space-between; max-width: 24rem;">
+            <span>@L.T("House espresso", "Espresso de la casa")</span>
+            <QuantityStepper AriaLabel="@L.T("House espresso quantity", "Cantidad de espresso de la casa")" Min="0" Max="8" @bind-Value="_espresso" />
+        </div>
+        <p class="docs-demo-output">@L.T("Selected:", "Seleccionado:") <strong>@_espresso</strong></p>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
+    <ul>
+        <li>@L.T("Use QuantityStepper when people pick a small whole-number count by tapping − or + (order lines, bill splitting, seat counts). Use NumberInput when they type free numbers, money or percentages.", "Usa QuantityStepper cuando las personas eligen una cantidad entera pequeña tocando − o + (líneas de pedido, dividir una cuenta, cupos). Usa NumberInput cuando escriben números libres, dinero o porcentajes.")</li>
+        <li>@L.T("The control uses role=\"group\" with aria-live=\"polite\" on the value so screen readers announce the updated quantity when either button is pressed.", "El control usa role=\"group\" con aria-live=\"polite\" en el valor para que los lectores de pantalla anuncien la cantidad actualizada al pulsar cualquier botón.")</li>
+        <li>@L.T("Each button keeps a compact 32×32px visual footprint while extending its clickable hit area to 44×44px for touch accessibility.", "Cada botón mantiene un tamaño visual compacto de 32×32px mientras extiende su área táctil a 44×44px para accesibilidad.")</li>
+    </ul>
+
+    <ApiTable Params="Params" ReactParams="ReactParams" />
+</DocPage>
+
+@code {
+    private int _units = 1;
+    private int _packs = 2;
+    private int _espresso = 2;
+
+    private const string BasicCode = """
+        <QuantityStepper Label="Units" Min="0" Max="10" @bind-Value="_units" />
+        <QuantityStepper Label="Pack of 2" Min="0" Max="12" Step="2" @bind-Value="_packs" />
+
+        @code {
+            private int _units = 1;
+            private int _packs = 2;
+        }
+        """;
+
+    private const string TableCode = """
+        <QuantityStepper AriaLabel="House espresso quantity" Min="0" Max="8" @bind-Value="_espresso" />
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("Value", "int", "0", L.T("Current integer value. Supports @bind-Value.", "Valor entero actual. Admite @bind-Value.")),
+        new("ValueChanged", "EventCallback<int>", null, L.T("Raised when the user steps up or down.", "Se dispara cuando el usuario suma o resta.")),
+        new("ValueExpression", "Expression<Func<int>>?", null, L.T("Set by @bind-Value. Links the field to the EditContext of an EditForm.", "Lo asigna @bind-Value. Vincula el campo al EditContext de un EditForm.")),
+        new("Min", "int?", null, L.T("Smallest allowed value. Disables the decrease button at the bound.", "Valor mínimo permitido. Deshabilita el botón de disminuir al llegar al límite.")),
+        new("Max", "int?", null, L.T("Largest allowed value. Disables the increase button at the bound.", "Valor máximo permitido. Deshabilita el botón de aumentar al llegar al límite.")),
+        new("Step", "int", "1", L.T("Amount added or subtracted per click.", "Cantidad sumada o restada por clic.")),
+        new("AriaLabel", "string?", null, L.T("Accessible name for the group when Label is omitted.", "Nombre accesible del grupo cuando se omite Label.")),
+        new("DecreaseLabel / IncreaseLabel", "string?", "Decrease / Increase", L.T("Accessible names for the buttons. Default to TrazosLocalization.", "Nombres accesibles para los botones. Por defecto usan TrazosLocalization.")),
+        new("Label, KeepCase, HelperText, Error, Required, Disabled", "", null, L.T("Same as TextInput.", "Igual que en TextInput.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("value", "number", null, L.T("Controlled integer value. Pair with onValueChange.", "Valor entero controlado. Úsalo junto con onValueChange.")),
+        new("defaultValue", "number", "0", L.T("Initial integer value for uncontrolled use.", "Valor entero inicial para uso no controlado.")),
+        new("onValueChange", "(value: number) => void", null, L.T("Called with the clamped integer when either button is clicked.", "Se llama con el entero ajustado al pulsar cualquier botón.")),
+        new("min / max", "number", null, L.T("Optional integer bounds. Disables the matching button at the bound.", "Límites enteros opcionales. Deshabilita el botón correspondiente al llegar al límite.")),
+        new("step", "number", "1", L.T("Amount added or subtracted per click.", "Cantidad sumada o restada por clic.")),
+        new("decreaseLabel / increaseLabel", "string", "Decrease / Increase", L.T("Accessible names for the buttons. Default to TrazosLocalization.", "Nombres accesibles para los botones. Por defecto usan TrazosLocalization.")),
+        new("label, keepCase, helperText, error, required, disabled", "", null, L.T("Same as TextInput.", "Igual que en TextInput.")),
+        new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Attributes for the role=\"group\" container, including ref and aria-label.", "Atributos para el contenedor role=\"group\", incluidos ref y aria-label.")),
+    ];
+}

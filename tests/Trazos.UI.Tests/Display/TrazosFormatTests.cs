@@ -73,6 +73,49 @@ public class TrazosFormatTests
         }
     }
 
+    [Fact]
+    public void Wasm_es_CO_with_ISO_currency_symbol_uses_fallback_symbol_space_and_digits()
+    {
+        TrazosFormat.ResolveRegionCurrency = _ => null;
+        TrazosFormat.GetSpecificCultures = () => [];
+
+        try
+        {
+            var esCo = WasmCulture("es-CO", positivePattern: 3, symbol: "COP", digits: 2);
+
+            Assert.Equal("$ 1.750.905", TrazosFormat.Money(1750905m, "COP", esCo));
+            Assert.Equal("$ 1.750.905,00", TrazosFormat.Money(1750905m, "COP", esCo, decimals: 2));
+            Assert.Equal("$ 1.750.905", TrazosFormat.Money(1750905m, culture: esCo));
+
+            var esCoLowerSpaced = WasmCulture("es-CO", positivePattern: 3, symbol: " cop ", digits: 2);
+            Assert.Equal("$ 1.750.905", TrazosFormat.Money(1750905m, "COP", esCoLowerSpaced));
+        }
+        finally
+        {
+            TrazosFormat.ResetLookups();
+        }
+    }
+
+    [Fact]
+    public void Wasm_es_CO_with_RegionInfo_and_ISO_currency_symbol_uses_fallback_symbol_and_digits()
+    {
+        TrazosFormat.ResolveRegionCurrency = _ => "COP";
+        TrazosFormat.GetSpecificCultures = () => [];
+
+        try
+        {
+            var esCo = WasmCulture("es-CO", positivePattern: 3, symbol: "COP", digits: 2);
+
+            Assert.Equal("$ 1.750.905", TrazosFormat.Money(1750905m, "COP", esCo));
+            Assert.Equal("$ 1.750.905,00", TrazosFormat.Money(1750905m, "COP", esCo, decimals: 2));
+            Assert.Equal("$ 1.750.905", TrazosFormat.Money(1750905m, culture: esCo));
+        }
+        finally
+        {
+            TrazosFormat.ResetLookups();
+        }
+    }
+
     [Theory]
     [InlineData("COP", "es-CO", "$ 1.750.905")]
     [InlineData("USD", "en-US", "$1,750,905.00")]
@@ -136,5 +179,17 @@ public class TrazosFormatTests
     {
         Assert.Equal("¤1,750,905.00", TrazosFormat.Money(1750905m, culture: CultureInfo.InvariantCulture));
         Assert.Equal("$1,750,905", TrazosFormat.Money(1750905m, "COP", CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void Cloned_en_US_with_ISO_currency_symbol_resolves_runtime_symbol_or_falls_back_to_code()
+    {
+        var unknown = (CultureInfo)new CultureInfo("en-US").Clone();
+        unknown.NumberFormat.CurrencySymbol = "XYZ";
+        Assert.Equal("XYZ1,750,905.00", TrazosFormat.Money(1750905m, "XYZ", unknown));
+
+        var czech = (CultureInfo)new CultureInfo("en-US").Clone();
+        czech.NumberFormat.CurrencySymbol = "CZK";
+        Assert.Equal("Kč1,750,905.00", TrazosFormat.Money(1750905m, "CZK", czech));
     }
 }

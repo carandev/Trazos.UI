@@ -481,6 +481,191 @@ public class DropdownMenuTests : BunitContext
         tcs.SetResult();
         await pending;
     }
+
+    [Fact]
+    public async Task Closing_the_menu_via_outside_click_while_an_async_click_is_pending_marks_trigger_busy_and_restores_when_done()
+    {
+        var tcs = new TaskCompletionSource();
+        DropdownMenuItem[] asyncItems =
+        [
+            new()
+            {
+                Id = "approve",
+                Text = "Approve",
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () => await tcs.Task),
+            },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, asyncItems));
+
+        cut.Find("button").Click();
+        var pending = cut.InvokeAsync(() => Item(cut, "Approve").Click());
+
+        await cut.WaitForAssertionAsync(() =>
+            Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
+
+        // Browser outside-click (e.g. answering a confirm dialog) closes the menu while the handler is still running.
+        await cut.InvokeAsync(() => cut.Instance.CloseMenu());
+
+        Assert.Empty(cut.FindAll("[role=menu]"));
+        var trigger = cut.Find("button");
+        Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
+        Assert.Equal("true", trigger.GetAttribute("aria-busy"));
+        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.False(trigger.HasAttribute("disabled"));
+        Assert.NotNull(trigger.QuerySelector(".loading-spinner"));
+        Assert.Contains("Actions", trigger.TextContent);
+
+        // Clicking the busy trigger must not reopen the menu.
+        trigger.Click();
+        Assert.Empty(cut.FindAll("[role=menu]"));
+
+        tcs.SetResult();
+        await pending;
+
+        cut.WaitForAssertion(() =>
+        {
+            var restored = cut.Find("button");
+            Assert.Null(restored.GetAttribute("aria-busy"));
+            Assert.Null(restored.GetAttribute("aria-disabled"));
+            Assert.Null(restored.QuerySelector(".loading-spinner"));
+        });
+
+        cut.Find("button").Click();
+        Assert.NotEmpty(cut.FindAll("[role=menu]"));
+    }
+
+    [Fact]
+    public async Task Closing_the_menu_via_Escape_while_async_click_is_pending_marks_trigger_busy_and_restores_on_exception()
+    {
+        var tcs = new TaskCompletionSource();
+        DropdownMenuItem[] asyncItems =
+        [
+            new()
+            {
+                Id = "fail",
+                Text = "Fail",
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () => await tcs.Task),
+            },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, asyncItems));
+
+        cut.Find("button").Click();
+        var pending = Item(cut, "Fail").ClickAsync(new MouseEventArgs());
+
+        await cut.WaitForAssertionAsync(() =>
+            Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
+
+        var triggerId = cut.Find("button").Id;
+        cut.Find("[role=menu]").KeyDown(new KeyboardEventArgs { Key = "Escape" });
+
+        Assert.Empty(cut.FindAll("[role=menu]"));
+        var trigger = cut.Find("button");
+        Assert.Equal("true", trigger.GetAttribute("aria-busy"));
+        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.False(trigger.HasAttribute("disabled"));
+        Assert.NotNull(trigger.QuerySelector(".loading-spinner"));
+        cut.WaitForAssertion(() => Assert.Equal(triggerId, _focused[^1]));
+
+        tcs.SetException(new InvalidOperationException("boom"));
+        await pending;
+
+        var ex = await Renderer.UnhandledException;
+        Assert.IsType<InvalidOperationException>(ex);
+
+        var restored = cut.Find("button");
+        Assert.Null(restored.GetAttribute("aria-busy"));
+        Assert.Null(restored.GetAttribute("aria-disabled"));
+        Assert.Null(restored.QuerySelector(".loading-spinner"));
+    }
+
+    [Fact]
+    public async Task Closing_the_menu_via_Tab_while_async_click_is_pending_does_not_steal_focus_when_handler_finishes()
+    {
+        var tcs = new TaskCompletionSource();
+        DropdownMenuItem[] asyncItems =
+        [
+            new()
+            {
+                Id = "approve",
+                Text = "Approve",
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () => await tcs.Task),
+            },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, asyncItems));
+
+        cut.Find("button").Click();
+        var pending = cut.InvokeAsync(() => Item(cut, "Approve").Click());
+
+        await cut.WaitForAssertionAsync(() =>
+            Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
+
+        _focused.Clear();
+        cut.Find("[role=menu]").KeyDown(new KeyboardEventArgs { Key = "Tab" });
+
+        Assert.Empty(cut.FindAll("[role=menu]"));
+        Assert.DoesNotContain(cut.Find("button").Id, _focused);
+
+        tcs.SetResult();
+        await pending;
+
+        Assert.DoesNotContain(cut.Find("button").Id, _focused);
+    }
+
+    [Fact]
+    public async Task Custom_trigger_without_Label_keeps_accessible_text_while_busy()
+    {
+        var tcs = new TaskCompletionSource();
+        DropdownMenuItem[] asyncItems =
+        [
+            new()
+            {
+                Id = "approve",
+                Text = "Approve",
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () => await tcs.Task),
+            },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Items, asyncItems)
+            .Add(x => x.Trigger, builder =>
+            {
+                builder.OpenElement(0, "span");
+                builder.AddContent(1, "Row menu");
+                builder.CloseElement();
+            }));
+
+        cut.Find("button").Click();
+        var pending = cut.InvokeAsync(() => Item(cut, "Approve").Click());
+
+        await cut.WaitForAssertionAsync(() =>
+            Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
+
+        await cut.InvokeAsync(() => cut.Instance.CloseMenu());
+
+        var trigger = cut.Find("button");
+        Assert.Equal("true", trigger.GetAttribute("aria-busy"));
+        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.NotNull(trigger.QuerySelector(".loading-spinner"));
+        var hidden = trigger.QuerySelector(".trazos-visually-hidden");
+        Assert.NotNull(hidden);
+        Assert.Equal("Row menu", hidden!.TextContent.Trim());
+
+        tcs.SetResult();
+        await pending;
+
+        cut.WaitForAssertion(() =>
+        {
+            var restored = cut.Find("button");
+            Assert.Null(restored.GetAttribute("aria-busy"));
+            Assert.Null(restored.QuerySelector(".trazos-visually-hidden"));
+            Assert.Contains("Row menu", restored.TextContent);
+        });
+    }
 }
 
 /// <summary>RowActions is the DropdownMenu of the secondary actions of a row.</summary>
@@ -561,5 +746,54 @@ public class RowActionsTests : BunitContext
         trigger.Click();
 
         Assert.Equal(3, cut.FindAll("[role=menuitem]").Count);
+    }
+
+    [Fact]
+    public async Task Closing_RowActions_while_an_async_click_is_pending_shows_spinner_on_trigger_and_restores_when_done()
+    {
+        var tcs = new TaskCompletionSource();
+        DropdownMenuItem[] asyncItems =
+        [
+            new()
+            {
+                Id = "delete",
+                Text = "Delete",
+                Danger = true,
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () => await tcs.Task),
+            },
+        ];
+        var cut = Render<RowActions>(p => p.Add(x => x.Items, asyncItems));
+
+        cut.Find("button").Click();
+        var pending = cut.InvokeAsync(() => cut.FindAll("[role=menuitem]").Single().Click());
+
+        await cut.WaitForAssertionAsync(() =>
+            Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
+
+        // Browser outside-click closes the menu while the async action is still running.
+        await cut.InvokeAsync(() => cut.FindComponent<DropdownMenu>().Instance.CloseMenu());
+
+        Assert.Empty(cut.FindAll("[role=menu]"));
+        var trigger = cut.Find("button");
+        Assert.Equal("More actions", trigger.GetAttribute("aria-label"));
+        Assert.Equal("true", trigger.GetAttribute("aria-busy"));
+        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.False(trigger.HasAttribute("disabled"));
+        Assert.NotNull(trigger.QuerySelector(".loading-spinner"));
+        Assert.NotNull(trigger.QuerySelector(".trazos-visually-hidden .trazos-row-actions-icon"));
+
+        tcs.SetResult();
+        await pending;
+
+        cut.WaitForAssertion(() =>
+        {
+            var restored = cut.Find("button");
+            Assert.Equal("More actions", restored.GetAttribute("aria-label"));
+            Assert.Null(restored.GetAttribute("aria-busy"));
+            Assert.Null(restored.GetAttribute("aria-disabled"));
+            Assert.Null(restored.QuerySelector(".loading-spinner"));
+            Assert.Null(restored.QuerySelector(".trazos-visually-hidden"));
+            Assert.NotNull(restored.QuerySelector(".trazos-row-actions-icon"));
+        });
     }
 }

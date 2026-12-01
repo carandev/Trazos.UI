@@ -48,6 +48,7 @@ public partial class DropdownMenu : IDisposable
         item.Loading || _loadingKey == ItemLoadingKey(item, index);
     private static bool HasDisabledReason(DropdownMenuItem item) =>
         item.Disabled && !string.IsNullOrWhiteSpace(item.DisabledReason);
+    private bool IsTriggerBusy => !_isOpen && _loadingKey is not null;
     private string RoleValue => Role == MenuRole.Listbox ? "listbox" : "menu";
     private string AlignValue => Align == MenuAlign.End ? "end" : "start";
 
@@ -188,7 +189,7 @@ public partial class DropdownMenu : IDisposable
 
     private async Task OpenAsync(int activeIndex)
     {
-        if (Disabled || _isOpen)
+        if (Disabled || _loadingKey is not null || _isOpen)
         {
             return;
         }
@@ -234,7 +235,7 @@ public partial class DropdownMenu : IDisposable
 
     private async Task OnTriggerClickAsync(MouseEventArgs e)
     {
-        if (Disabled)
+        if (Disabled || IsTriggerBusy)
         {
             return;
         }
@@ -256,7 +257,7 @@ public partial class DropdownMenu : IDisposable
 
     private async Task OnTriggerKeyDownAsync(KeyboardEventArgs e)
     {
-        if (Disabled)
+        if (Disabled || IsTriggerBusy)
         {
             return;
         }

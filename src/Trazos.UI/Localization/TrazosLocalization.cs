@@ -78,6 +78,12 @@ public sealed class TrazosLocalization
     /// <summary>Validation summary headline. {0} = number of fields that need attention.</summary>
     public string FormMissingFieldsFormat { get; set; } = "{0} fields need attention";
 
+    // QuantityStepper
+    /// <summary>Accessible name of the button that subtracts one step.</summary>
+    public string QuantityDecreaseLabel { get; set; } = "Decrease";
+    /// <summary>Accessible name of the button that adds one step.</summary>
+    public string QuantityIncreaseLabel { get; set; } = "Increase";
+
     // FileInput
     public string FileButtonText { get; set; } = "Choose a file";
     public string FileDropText { get; set; } = "or drag it here";
@@ -201,6 +207,8 @@ public sealed class TrazosLocalization
         FormErrorSummaryLabel = "Corrige lo siguiente:",
         FormMissingFieldsOne = "Falta 1 campo",
         FormMissingFieldsFormat = "Faltan {0} campos",
+        QuantityDecreaseLabel = "Disminuir",
+        QuantityIncreaseLabel = "Aumentar",
         FileButtonText = "Elegir un archivo",
         FileDropText = "o arrástralo aquí",
         FileRemoveLabelFormat = "Quitar {0}",
