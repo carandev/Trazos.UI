@@ -240,4 +240,60 @@ public class DateRangeInFormTests : BunitContext
         Assert.Empty(cut.FindAll(".trazos-input-error"));
         Assert.Null(cut.FindAll("input")[1].GetAttribute("aria-invalid"));
     }
+
+    [Fact]
+    public async Task PeriodCreateLikeForm_in_es_CO_clears_required_error_and_aria_invalid_when_start_is_filled()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        UseCulture(Colombia);
+        var model = new PeriodCreateLikeModel();
+        var cut = Render<PeriodCreateLikeForm>(p => p.Add(x => x.Model, model));
+
+        await cut.FindAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "30/09/2026" });
+        await cut.FindAll("input")[0].ChangeAsync(new ChangeEventArgs { Value = "" });
+
+        cut.Find("form").Submit();
+
+        var errors = cut.FindAll(".trazos-input-error");
+        Assert.Single(errors);
+        Assert.Equal("Escribe la fecha de inicio del período.", errors[0].TextContent);
+        Assert.Equal("true", cut.FindAll("input")[0].GetAttribute("aria-invalid"));
+        Assert.Equal("true", cut.FindAll("input")[1].GetAttribute("aria-invalid"));
+        Assert.NotEmpty(cut.FindAll(".trazos-validation-summary"));
+
+        await cut.FindAll("input")[0].ChangeAsync(new ChangeEventArgs { Value = "01/09/2026" });
+
+        Assert.Equal(new DateOnly(2026, 9, 1), model.StartDate);
+        Assert.Empty(cut.FindAll(".trazos-input-error"));
+        Assert.Null(cut.FindAll("input")[0].GetAttribute("aria-invalid"));
+        Assert.Null(cut.FindAll("input")[1].GetAttribute("aria-invalid"));
+        Assert.Empty(cut.FindAll(".trazos-validation-summary"));
+    }
+
+    [Fact]
+    public async Task PeriodCreateLikeForm_in_native_mode_clears_required_error_and_aria_invalid_when_start_is_filled()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var model = new PeriodCreateLikeModel();
+        var cut = Render<PeriodCreateLikeForm>(p => p.Add(x => x.Model, model));
+
+        await cut.FindAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "2026-09-30" });
+        await cut.FindAll("input")[0].ChangeAsync(new ChangeEventArgs { Value = "" });
+
+        cut.Find("form").Submit();
+
+        var errors = cut.FindAll(".trazos-input-error");
+        Assert.Single(errors);
+        Assert.Equal("Escribe la fecha de inicio del período.", errors[0].TextContent);
+        Assert.Equal("true", cut.FindAll("input")[0].GetAttribute("aria-invalid"));
+        Assert.Equal("true", cut.FindAll("input")[1].GetAttribute("aria-invalid"));
+
+        await cut.FindAll("input")[0].ChangeAsync(new ChangeEventArgs { Value = "2026-09-01" });
+
+        Assert.Equal(new DateOnly(2026, 9, 1), model.StartDate);
+        Assert.Empty(cut.FindAll(".trazos-input-error"));
+        Assert.Null(cut.FindAll("input")[0].GetAttribute("aria-invalid"));
+        Assert.Null(cut.FindAll("input")[1].GetAttribute("aria-invalid"));
+        Assert.Empty(cut.FindAll(".trazos-validation-summary"));
+    }
 }

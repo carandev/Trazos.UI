@@ -1,0 +1,51 @@
+@using System.Linq
+@using Microsoft.AspNetCore.Components.Forms
+@using Trazos.UI.Components
+@using Trazos.UI.Tests.Forms
+
+<TrazosForm Model="Model" OnValidSubmit="HandleSubmitAsync" ShowMissingFieldsCount="true" FocusFirstInvalidField="true">
+    <DateRangeInput TValue="DateOnly?" Label="Período" Required="true"
+                    @bind-Start="Model.StartDate" @bind-Start:after="RevalidateAsync"
+                    @bind-End="Model.EndDate" @bind-End:after="RevalidateAsync"
+                    Error="@DateRangeError(context)" />
+    <button type="submit">Crear período</button>
+</TrazosForm>
+
+@code {
+    [Parameter]
+    public PeriodCreateLikeModel Model { get; set; } = new();
+
+    public int ValidSubmitCount { get; private set; }
+    public int RevalidateCount { get; private set; }
+
+    private Task HandleSubmitAsync(EditContext _)
+    {
+        ValidSubmitCount++;
+        return Task.CompletedTask;
+    }
+
+    private async Task RevalidateAsync()
+    {
+        RevalidateCount++;
+        await Task.Yield();
+    }
+
+    private string? DateRangeError(EditContext editContext)
+    {
+        var messages = editContext.GetValidationMessages(FieldIdentifier.Create(() => Model.StartDate))
+            .Concat(editContext.GetValidationMessages(FieldIdentifier.Create(() => Model.EndDate)))
+            .Distinct()
+            .ToList();
+
+        if (Model.StartDate is { } start && Model.EndDate is { } end && end < start)
+        {
+            var rangeMsg = "La fecha de finalización no puede ser anterior a la fecha de inicio.";
+            if (!messages.Contains(rangeMsg))
+            {
+                messages.Insert(0, rangeMsg);
+            }
+        }
+
+        return messages.Count > 0 ? string.Join(" ", messages) : null;
+    }
+}
