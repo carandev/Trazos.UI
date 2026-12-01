@@ -130,6 +130,7 @@ export function RenameFlow() {
 | `FormSection` | `title`, `description`, `step` |
 | `TextInput`, `TextArea`, `SelectInput` | `label`, `helperText`, `error`, `required`; `value` + `onValueChange` or `defaultValue`. `TextInput` takes text `prefix` / `suffix`; `SelectInput` takes typed `options` |
 | `NumberInput` | `value: number \| null`, `mode`: `number` `currency` `percent` (percent binds the fraction), `locale`, `currency`, `min`, `max`, `step` (arrow keys), `decimals` |
+| `QuantityStepper` | Compact `−` / value / `+` integer stepper with 44px touch targets: `value` / `defaultValue` + `onValueChange`, `min`, `max`, `step`, `aria-label` |
 | `DateInput` | ISO `'yyyy-MM-dd'` values, `monthOnly`, `min`, `max`; with a `locale` it reads and writes the date the way the culture writes it, `native` keeps the picker |
 | `DateRangeInput` | Two dates with one label and one error: `start`, `end`, `onChange` (`{ start, end }`), `onStartChange`, `onEndChange`, `locale`, `native`, `min`, `max`, `rangeErrorMessage` |
 | `SearchInput` | Debounced `onValueChange` (`debounce`, default 300 ms), clear button, Escape clears |

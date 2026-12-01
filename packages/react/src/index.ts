@@ -23,6 +23,7 @@ export * from './components/Input';
 export * from './components/RadioCardGroup';
 export * from './components/Autocomplete';
 export * from './components/NumberInput';
+export * from './components/QuantityStepper';
 export * from './components/DateInput';
 export * from './components/DateRangeInput';
 export * from './components/SearchInput';

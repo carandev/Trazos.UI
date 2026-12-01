@@ -75,6 +75,12 @@ export interface TrazosLocalization {
   /** Accessible name of the country-code selector. */
   phoneCountryLabel: string;
 
+  // QuantityStepper
+  /** Accessible name of the button that subtracts one step. */
+  quantityDecreaseLabel: string;
+  /** Accessible name of the button that adds one step. */
+  quantityIncreaseLabel: string;
+
   // FileInput
   /** Bold call to action in the drop zone. */
   fileButtonText: string;
@@ -208,6 +214,8 @@ export const localizationDefault: TrazosLocalization = {
   searchLabel: 'Search',
   searchClearLabel: 'Clear search',
   phoneCountryLabel: 'Country code',
+  quantityDecreaseLabel: 'Decrease',
+  quantityIncreaseLabel: 'Increase',
 
   fileButtonText: 'Choose a file',
   fileDropText: 'or drag it here',
@@ -301,6 +309,8 @@ export const localizationEs: TrazosLocalization = {
   searchLabel: 'Buscar',
   searchClearLabel: 'Limpiar búsqueda',
   phoneCountryLabel: 'Código de país',
+  quantityDecreaseLabel: 'Disminuir',
+  quantityIncreaseLabel: 'Aumentar',
   fileButtonText: 'Elegir un archivo',
   fileDropText: 'o arrástralo aquí',
   fileRemoveLabelFormat: 'Quitar {0}',

@@ -26,7 +26,7 @@
   - `FormSection`: Numbered section heading to split long forms into simple steps.
   - `EmptyState`: Friendly empty view with icon, explanation and next-step actions.
 - **Business apps** (forms, data and page structure):
-  - `NumberInput<TValue>`, `DateInput<TValue>`, `SearchInput`, `PhoneInput`, `FileInput`: Typed fields with culture-aware numbers, currency and percent modes, month pickers, debounced search, country codes and a file drop zone. `TextInput` takes text `Prefix` and `Suffix`.
+  - `NumberInput<TValue>`, `QuantityStepper`, `DateInput<TValue>`, `SearchInput`, `PhoneInput`, `FileInput`: Typed fields with culture-aware numbers, currency and percent modes, compact integer steppers, month pickers, debounced search, country codes and a file drop zone. `TextInput` takes text `Prefix` and `Suffix`.
   - `DateRangeInput<TValue>`: Two dates, a start and an end, with one label and one error: a period of vacations, a billing range, a report between two days.
   - `RadioGroup<TValue>`, `CheckboxGroup<TItem>`: Compact native choice lists built from `SelectOption` items.
   - `FormGrid`, `FormActions`, `FilterBar`, `Repeater<TItem>`: Responsive field grids, a submit bar that can stick on phones, a filter row above lists, and editable rows for tiered tables.

@@ -1,0 +1,18 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="Model" OnValidSubmit="() => Submitted = true">
+    <DataAnnotationsValidator />
+    <QuantityStepper Id="qty" Label="Units" Min="0" Max="10" @bind-Value="Model.Quantity" />
+    <button type="submit">Save</button>
+</EditForm>
+
+@code {
+    [Parameter] public QuantityModel Model { get; set; } = new();
+    public bool Submitted { get; private set; }
+
+    public sealed class QuantityModel
+    {
+        [Range(1, 10, ErrorMessage = "Select at least 1 unit.")]
+        public int Quantity { get; set; }
+    }
+}
