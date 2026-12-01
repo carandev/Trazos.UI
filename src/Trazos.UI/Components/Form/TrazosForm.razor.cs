@@ -74,6 +74,8 @@ public partial class TrazosForm : IDisposable
     private object? _ownedModel;
     private EditContext? _subscribedEditContext;
     private bool _focusPending;
+    private bool _isRendering;
+    private bool _renderPending;
     private bool _disposed;
 
     private EditContext? EffectiveEditContext =>
@@ -110,8 +112,36 @@ public partial class TrazosForm : IDisposable
         }
     }
 
-    private void HandleValidationStateChanged(object? sender, ValidationStateChangedEventArgs e) =>
-        _ = InvokeAsync(StateHasChanged);
+    private void BeginRender()
+    {
+        _isRendering = true;
+        _renderPending = false;
+    }
+
+    private void HandleValidationStateChanged(object? sender, ValidationStateChangedEventArgs e)
+    {
+        if (_disposed || _isRendering || _renderPending)
+        {
+            return;
+        }
+
+        _renderPending = true;
+        _ = InvokeAsync(() =>
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    /// <inheritdoc />
+    protected override void OnAfterRender(bool firstRender)
+    {
+        _isRendering = false;
+    }
 
     private void DetachEditContext()
     {

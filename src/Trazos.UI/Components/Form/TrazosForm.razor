@@ -1,6 +1,8 @@
 @namespace Trazos.UI.Components
 @using Microsoft.AspNetCore.Components.Forms
 
+@{ BeginRender(); }
+
 <EditForm Model="@(EditContext is not null && Model is not null ? Model : null)" EditContext="@EffectiveEditContext" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="InvalidSubmitCallback" OnSubmit="SubmitCallback" class="@($"trazos-form {Class}")" id="@(FocusFirstInvalidField ? _formId : null)">
     <DataAnnotationsValidator />
     @if (ShowValidationSummary)

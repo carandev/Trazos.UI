@@ -230,4 +230,47 @@ public class TrazosFormTests : BunitContext
             .Add(x => x.EditContext, editContext)
             .Add(x => x.ChildContent, NameField(model))));
     }
+
+    private sealed class NotifyOnParametersSetChild : ComponentBase
+    {
+        [CascadingParameter]
+        private EditContext? EditContext { get; set; }
+
+        [Parameter]
+        public object? FreshToken { get; set; }
+
+        [Parameter]
+        public Action? OnRender { get; set; }
+
+        private int _notifications;
+
+        protected override void OnParametersSet()
+        {
+            OnRender?.Invoke();
+            if (_notifications < 20)
+            {
+                _notifications++;
+                EditContext?.NotifyValidationStateChanged();
+            }
+        }
+    }
+
+    [Fact]
+    public void Child_calling_NotifyValidationStateChanged_in_OnParametersSet_with_fresh_object_does_not_loop_renders()
+    {
+        var model = new ProfileModel();
+        var renderCount = 0;
+
+        Render<TrazosForm>(p => p
+            .Add(x => x.Model, model)
+            .Add(x => x.ChildContent, _ => builder =>
+            {
+                builder.OpenComponent<NotifyOnParametersSetChild>(0);
+                builder.AddAttribute(1, nameof(NotifyOnParametersSetChild.FreshToken), new object());
+                builder.AddAttribute(2, nameof(NotifyOnParametersSetChild.OnRender), (Action)(() => { renderCount++; }));
+                builder.CloseComponent();
+            }));
+
+        Assert.True(renderCount < 10, $"Expected bounded renders (< 10), but rendered {renderCount} times.");
+    }
 }
