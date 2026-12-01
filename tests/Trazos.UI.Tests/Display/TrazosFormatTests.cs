@@ -180,4 +180,16 @@ public class TrazosFormatTests
         Assert.Equal("¤1,750,905.00", TrazosFormat.Money(1750905m, culture: CultureInfo.InvariantCulture));
         Assert.Equal("$1,750,905", TrazosFormat.Money(1750905m, "COP", CultureInfo.InvariantCulture));
     }
+
+    [Fact]
+    public void Cloned_en_US_with_ISO_currency_symbol_resolves_runtime_symbol_or_falls_back_to_code()
+    {
+        var unknown = (CultureInfo)new CultureInfo("en-US").Clone();
+        unknown.NumberFormat.CurrencySymbol = "XYZ";
+        Assert.Equal("XYZ1,750,905.00", TrazosFormat.Money(1750905m, "XYZ", unknown));
+
+        var czech = (CultureInfo)new CultureInfo("en-US").Clone();
+        czech.NumberFormat.CurrencySymbol = "CZK";
+        Assert.Equal("Kč1,750,905.00", TrazosFormat.Money(1750905m, "CZK", czech));
+    }
 }
