@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Trazos.UI.Components;
+using Trazos.UI.Extensions;
 
 namespace Trazos.UI.Tests.Display;
 
@@ -86,6 +87,26 @@ public class MoneyTests : BunitContext
         var cut = Render<Money>(p => p.Add(x => x.Value, 1750905m));
 
         Assert.Equal("$ 1.750.905", cut.Find("data.trazos-money").TextContent);
+    }
+
+    [Fact]
+    public void The_money_component_with_AddTrazosUI_spanish_and_wasm_es_CO_renders_peso_symbol_without_decimals()
+    {
+        var wasmEsCo = (CultureInfo)new CultureInfo("es-CO").Clone();
+        wasmEsCo.NumberFormat.CurrencySymbol = "COP";
+        wasmEsCo.NumberFormat.CurrencyDecimalDigits = 2;
+        wasmEsCo.NumberFormat.CurrencyPositivePattern = 3;
+
+        Services.AddTrazosUI(o =>
+        {
+            o.Localization = TrazosLocalization.Spanish();
+            o.Localization.Culture = wasmEsCo;
+            o.Localization.Currency = "COP";
+        });
+
+        var cut = Render<Money>(p => p.Add(x => x.Value, 18000m));
+
+        Assert.Equal("$ 18.000", cut.Find("data.trazos-money").TextContent);
     }
 
     [Fact]
