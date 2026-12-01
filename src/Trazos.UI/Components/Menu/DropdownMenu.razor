@@ -11,7 +11,8 @@
             aria-label="@Label"
             aria-labelledby="@LabelledBy"
             aria-busy="@(IsTriggerBusy ? "true" : null)"
-            disabled="@(Disabled || IsTriggerBusy)"
+            aria-disabled="@(IsTriggerBusy ? "true" : null)"
+            disabled="@Disabled"
             @ref="_trigger"
             @onclick="OnTriggerClickAsync"
             @onkeydown="OnTriggerKeyDownAsync">
@@ -19,6 +20,7 @@
         {
             @if (IsTriggerBusy)
             {
+                <VisuallyHidden>@Trigger</VisuallyHidden>
                 <span class="trazos-menu-trigger-spinner" aria-hidden="true">
                     <LoadingSpinner />
                 </span>

@@ -3,6 +3,7 @@ import type { ComponentPropsWithRef, KeyboardEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
 import { TrazosLink } from '../Link/TrazosLinkProvider';
 import { LoadingSpinner } from '../LoadingSpinner';
+import { VisuallyHidden } from '../VisuallyHidden';
 import './DropdownMenu.css';
 
 /** The ARIA role of the popup: a menu of actions or a list of choices. */
@@ -277,11 +278,21 @@ export function DropdownMenu({
         () => {
           if (!mountedRef.current) return;
           setLoadingKey((current) => (current === key ? null : current));
-          close(true);
+          if (openRef.current) {
+            close(true);
+          } else if (document.activeElement === null || document.activeElement === document.body) {
+            triggerRef.current?.focus();
+          }
         },
         (error: unknown) => {
           if (mountedRef.current) {
             setLoadingKey((current) => (current === key ? null : current));
+            if (
+              !openRef.current &&
+              (document.activeElement === null || document.activeElement === document.body)
+            ) {
+              triggerRef.current?.focus();
+            }
           }
           console.error(error);
         },
@@ -525,16 +536,20 @@ export function DropdownMenu({
         aria-label={label}
         aria-labelledby={labelledBy}
         aria-busy={isTriggerBusy || undefined}
-        disabled={disabled || isTriggerBusy}
+        aria-disabled={isTriggerBusy || undefined}
+        disabled={disabled}
         ref={triggerRef}
         onClick={handleTriggerClick}
         onKeyDown={handleTriggerKeyDown}
       >
         {trigger != null ? (
           isTriggerBusy ? (
-            <span className="trazos-menu-trigger-spinner" aria-hidden="true">
-              <LoadingSpinner />
-            </span>
+            <>
+              <VisuallyHidden>{trigger}</VisuallyHidden>
+              <span className="trazos-menu-trigger-spinner" aria-hidden="true">
+                <LoadingSpinner />
+              </span>
+            </>
           ) : (
             trigger
           )

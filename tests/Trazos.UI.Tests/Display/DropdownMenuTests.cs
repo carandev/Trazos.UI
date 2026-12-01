@@ -512,7 +512,8 @@ public class DropdownMenuTests : BunitContext
         var trigger = cut.Find("button");
         Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
         Assert.Equal("true", trigger.GetAttribute("aria-busy"));
-        Assert.True(trigger.HasAttribute("disabled"));
+        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.False(trigger.HasAttribute("disabled"));
         Assert.NotNull(trigger.QuerySelector(".loading-spinner"));
         Assert.Contains("Actions", trigger.TextContent);
 
@@ -527,7 +528,7 @@ public class DropdownMenuTests : BunitContext
         {
             var restored = cut.Find("button");
             Assert.Null(restored.GetAttribute("aria-busy"));
-            Assert.False(restored.HasAttribute("disabled"));
+            Assert.Null(restored.GetAttribute("aria-disabled"));
             Assert.Null(restored.QuerySelector(".loading-spinner"));
         });
 
@@ -558,13 +559,16 @@ public class DropdownMenuTests : BunitContext
         await cut.WaitForAssertionAsync(() =>
             Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
 
+        var triggerId = cut.Find("button").Id;
         cut.Find("[role=menu]").KeyDown(new KeyboardEventArgs { Key = "Escape" });
 
         Assert.Empty(cut.FindAll("[role=menu]"));
         var trigger = cut.Find("button");
         Assert.Equal("true", trigger.GetAttribute("aria-busy"));
-        Assert.True(trigger.HasAttribute("disabled"));
+        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.False(trigger.HasAttribute("disabled"));
         Assert.NotNull(trigger.QuerySelector(".loading-spinner"));
+        cut.WaitForAssertion(() => Assert.Equal(triggerId, _focused[^1]));
 
         tcs.SetException(new InvalidOperationException("boom"));
         await pending;
@@ -574,8 +578,93 @@ public class DropdownMenuTests : BunitContext
 
         var restored = cut.Find("button");
         Assert.Null(restored.GetAttribute("aria-busy"));
-        Assert.False(restored.HasAttribute("disabled"));
+        Assert.Null(restored.GetAttribute("aria-disabled"));
         Assert.Null(restored.QuerySelector(".loading-spinner"));
+    }
+
+    [Fact]
+    public async Task Closing_the_menu_via_Tab_while_async_click_is_pending_does_not_steal_focus_when_handler_finishes()
+    {
+        var tcs = new TaskCompletionSource();
+        DropdownMenuItem[] asyncItems =
+        [
+            new()
+            {
+                Id = "approve",
+                Text = "Approve",
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () => await tcs.Task),
+            },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Text, "Actions")
+            .Add(x => x.Items, asyncItems));
+
+        cut.Find("button").Click();
+        var pending = cut.InvokeAsync(() => Item(cut, "Approve").Click());
+
+        await cut.WaitForAssertionAsync(() =>
+            Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
+
+        _focused.Clear();
+        cut.Find("[role=menu]").KeyDown(new KeyboardEventArgs { Key = "Tab" });
+
+        Assert.Empty(cut.FindAll("[role=menu]"));
+        Assert.DoesNotContain(cut.Find("button").Id, _focused);
+
+        tcs.SetResult();
+        await pending;
+
+        Assert.DoesNotContain(cut.Find("button").Id, _focused);
+    }
+
+    [Fact]
+    public async Task Custom_trigger_without_Label_keeps_accessible_text_while_busy()
+    {
+        var tcs = new TaskCompletionSource();
+        DropdownMenuItem[] asyncItems =
+        [
+            new()
+            {
+                Id = "approve",
+                Text = "Approve",
+                OnClick = Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, async () => await tcs.Task),
+            },
+        ];
+        var cut = Render<DropdownMenu>(p => p
+            .Add(x => x.Items, asyncItems)
+            .Add(x => x.Trigger, builder =>
+            {
+                builder.OpenElement(0, "span");
+                builder.AddContent(1, "Row menu");
+                builder.CloseElement();
+            }));
+
+        cut.Find("button").Click();
+        var pending = cut.InvokeAsync(() => Item(cut, "Approve").Click());
+
+        await cut.WaitForAssertionAsync(() =>
+            Assert.Equal("true", cut.FindAll("[role=menuitem]").Single().GetAttribute("aria-busy")));
+
+        await cut.InvokeAsync(() => cut.Instance.CloseMenu());
+
+        var trigger = cut.Find("button");
+        Assert.Equal("true", trigger.GetAttribute("aria-busy"));
+        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.NotNull(trigger.QuerySelector(".loading-spinner"));
+        var hidden = trigger.QuerySelector(".trazos-visually-hidden");
+        Assert.NotNull(hidden);
+        Assert.Equal("Row menu", hidden!.TextContent.Trim());
+
+        tcs.SetResult();
+        await pending;
+
+        cut.WaitForAssertion(() =>
+        {
+            var restored = cut.Find("button");
+            Assert.Null(restored.GetAttribute("aria-busy"));
+            Assert.Null(restored.QuerySelector(".trazos-visually-hidden"));
+            Assert.Contains("Row menu", restored.TextContent);
+        });
     }
 }
 
@@ -688,9 +777,10 @@ public class RowActionsTests : BunitContext
         var trigger = cut.Find("button");
         Assert.Equal("More actions", trigger.GetAttribute("aria-label"));
         Assert.Equal("true", trigger.GetAttribute("aria-busy"));
-        Assert.True(trigger.HasAttribute("disabled"));
+        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.False(trigger.HasAttribute("disabled"));
         Assert.NotNull(trigger.QuerySelector(".loading-spinner"));
-        Assert.Null(trigger.QuerySelector(".trazos-row-actions-icon"));
+        Assert.NotNull(trigger.QuerySelector(".trazos-visually-hidden .trazos-row-actions-icon"));
 
         tcs.SetResult();
         await pending;
@@ -700,8 +790,9 @@ public class RowActionsTests : BunitContext
             var restored = cut.Find("button");
             Assert.Equal("More actions", restored.GetAttribute("aria-label"));
             Assert.Null(restored.GetAttribute("aria-busy"));
-            Assert.False(restored.HasAttribute("disabled"));
+            Assert.Null(restored.GetAttribute("aria-disabled"));
             Assert.Null(restored.QuerySelector(".loading-spinner"));
+            Assert.Null(restored.QuerySelector(".trazos-visually-hidden"));
             Assert.NotNull(restored.QuerySelector(".trazos-row-actions-icon"));
         });
     }
