@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ChangeEvent, ComponentPropsWithRef, KeyboardEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
 import { useTrazosLocalization } from '../../localization';
+import '../Input/TextInput.css';
 import './Autocomplete.css';
 
 /**
@@ -391,17 +392,16 @@ export function Autocomplete<T>({
         </>
       )}
 
-      {hasError ? (
-        <p id={errorId} className="trazos-autocomplete-error" role="alert">
+      {!hasError && helperText != null && helperText !== '' && (
+        <p id={helperId} className="trazos-input-helper trazos-autocomplete-helper">
+          {helperText}
+        </p>
+      )}
+
+      {hasError && (
+        <p id={errorId} className="trazos-input-error trazos-autocomplete-error" role="alert">
           {error}
         </p>
-      ) : (
-        helperText != null &&
-        helperText !== '' && (
-          <p id={helperId} className="trazos-autocomplete-helper">
-            {helperText}
-          </p>
-        )
       )}
     </div>
   );

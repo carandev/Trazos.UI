@@ -177,13 +177,13 @@
     height: 0.9rem;
 }
 
-.trazos-autocomplete-helper {
+.trazos-input-helper {
     margin: 0;
     font-size: 0.75rem;
     color: var(--trazos-text-muted);
 }
 
-.trazos-autocomplete-error {
+.trazos-input-error {
     margin: 0;
     font-size: 0.75rem;
     font-weight: 600;

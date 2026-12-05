@@ -62,6 +62,9 @@
                    aria-expanded="@(IsOpen ? "true" : "false")"
                    aria-controls="@ListId"
                    aria-activedescendant="@(IsOpen && _activeIndex >= 0 ? GetOptionId(_activeIndex) : null)"
+                   aria-invalid="@AriaInvalid"
+                   aria-describedby="@DescribedBy"
+                   aria-required="@(Required ? "true" : null)"
                    placeholder="@Placeholder"
                    disabled="@Disabled"
                    value="@_query"
@@ -121,12 +124,13 @@
         }
     }
 
+    @if (HasHelperText)
+    {
+        <p id="@HelperId" class="trazos-input-helper trazos-autocomplete-helper">@HelperText</p>
+    }
+
     @if (HasError)
     {
-        <p class="trazos-autocomplete-error" role="alert">@Error</p>
-    }
-    else if (!string.IsNullOrEmpty(HelperText))
-    {
-        <p class="trazos-autocomplete-helper">@HelperText</p>
+        <p id="@ErrorId" class="trazos-input-error trazos-autocomplete-error" role="alert">@Error</p>
     }
 </div>

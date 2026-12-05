@@ -15,11 +15,20 @@
     {
         <p>
             <Tr>
-                <En>Load the theme script in <code>&lt;head&gt;</code> and call <code>AddTrazosUI</code>. See <a href="theming">Theming</a>.</En>
-                <Es>Carga el script del tema en <code>&lt;head&gt;</code> y llama a <code>AddTrazosUI</code>. Consulta <a href="theming">Temas</a>.</Es>
+                <En>Load the theme script in <code>&lt;head&gt;</code> (optional <code>data-light-color</code>, <code>data-dark-color</code>, and <code>data-storage-key</code> match <code>TrazosUIOptions</code>) and call <code>AddTrazosUI</code>. See <a href="theming">Theming</a>.</En>
+                <Es>Carga el script del tema en <code>&lt;head&gt;</code> (los atributos opcionales <code>data-light-color</code>, <code>data-dark-color</code> y <code>data-storage-key</code> coinciden con <code>TrazosUIOptions</code>) y llama a <code>AddTrazosUI</code>. Consulta <a href="theming">Temas</a>.</Es>
             </Tr>
         </p>
         <CodeBlock Language="html" Code="@ScriptCode" />
+
+        <h3 class="docs-h3">@L.T("In AppShell", "En AppShell")</h3>
+        <p>
+            <Tr>
+                <En>Place <code>ThemeToggle</code> inside <code>AppShell</code>'s <code>TopBar</code> slot, or inject <code>IThemeService</code> to build a custom control.</En>
+                <Es>Coloca <code>ThemeToggle</code> dentro del espacio <code>TopBar</code> de <code>AppShell</code>, o inyecta <code>IThemeService</code> para construir un control propio.</Es>
+            </Tr>
+        </p>
+        <CodeBlock Code="@AppShellCode" />
     }
     else
     {
@@ -30,6 +39,15 @@
             </Tr>
         </p>
         <CodeBlock Language="tsx" Code="@ReactScriptCode" />
+
+        <h3 class="docs-h3">@L.T("In AppShell", "En AppShell")</h3>
+        <p>
+            <Tr>
+                <En>Pass <code>ThemeToggle</code> to <code>AppShell</code>'s <code>topBar</code> prop, or use <code>useTheme()</code> for a custom control.</En>
+                <Es>Pasa <code>ThemeToggle</code> a la prop <code>topBar</code> de <code>AppShell</code>, o usa <code>useTheme()</code> para un control propio.</Es>
+            </Tr>
+        </p>
+        <CodeBlock Language="tsx" Code="@ReactAppShellCode" />
     }
 
     <ApiTable Params="Params" ReactParams="ReactParams" />
@@ -50,14 +68,36 @@
 
     private const string ScriptCode = """
         <meta name="theme-color" content="#FAF7F2" />
-        <script src="_content/Trazos.UI/trazos-theme.js"></script>
+        <script src="_content/Trazos.UI/trazos-theme.js"
+                data-light-color="#FAF7F2"
+                data-dark-color="#1A1512"></script>
+        """;
+
+    private const string AppShellCode = """
+        <AppShell>
+            <TopBar>
+                <ThemeToggle Label="Toggle theme" />
+            </TopBar>
+            <Sidebar>...</Sidebar>
+            <Body>@Body</Body>
+        </AppShell>
         """;
 
     private const string ReactScriptCode = """
         import { createThemeScript } from '@carandev/trazos-ui';
 
         <meta name="theme-color" content="#FAF7F2" />
-        <script dangerouslySetInnerHTML={{ __html: createThemeScript() }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: createThemeScript({ colors: { light: '#FAF7F2', dark: '#1A1512' } }),
+          }}
+        />
+        """;
+
+    private const string ReactAppShellCode = """
+        <AppShell topBar={<ThemeToggle label="Toggle theme" />} sidebar={...}>
+          {children}
+        </AppShell>
         """;
 
     private IReadOnlyList<ApiParam> Params =>

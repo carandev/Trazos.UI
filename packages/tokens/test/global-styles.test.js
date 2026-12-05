@@ -115,3 +115,12 @@ test('the AppShell sidebar and its content share one opt-in font token that inhe
     }
   }
 });
+
+test('applies the UI/sans font to body at zero specificity so app rules win', () => {
+  const bodyRules = rulesDeclaring('font-family').filter((rule) => rule.selector.includes('body'));
+  assert.ok(bodyRules.length > 0, 'no rule sets font-family on body');
+  for (const rule of bodyRules) {
+    assert.equal(rule.selector.trim(), ':where(body)', `"${rule.selector}" can override app body font rules`);
+    assert.match(rule.body, /font-family:\s*var\(--trazos-font-ui,\s*var\(--trazos-font-sans\)\)/);
+  }
+});

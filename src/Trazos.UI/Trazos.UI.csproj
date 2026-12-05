@@ -7,7 +7,7 @@
 
     <!-- NuGet Package Properties -->
     <PackageId>Trazos.UI</PackageId>
-    <VersionPrefix>3.7.0</VersionPrefix>
+    <VersionPrefix>3.8.0</VersionPrefix>
     <Authors>carandev</Authors>
     <Description>A warm, artisanal, hand-crafted Blazor component library and design system with organic sketch borders, warm paper/parchment tones, and accessible primitives.</Description>
     <PackageTags>blazor;ui;components;design-system;sketch;hand-crafted;razor-components</PackageTags>
@@ -43,8 +43,19 @@
   <PropertyGroup>
     <TrazosTokensCss>$(MSBuildThisFileDirectory)../../packages/tokens/tokens.css</TrazosTokensCss>
     <TrazosBaseCss>$(MSBuildThisFileDirectory)../../packages/tokens/utilities.css</TrazosBaseCss>
+    <TrazosFontsDir>$(MSBuildThisFileDirectory)../../packages/tokens/fonts</TrazosFontsDir>
     <TrazosGeneratedCss>$(MSBuildThisFileDirectory)wwwroot/trazos.css</TrazosGeneratedCss>
   </PropertyGroup>
+
+  <!--
+    Ship the self-hosted fonts directly from packages/tokens/fonts/ as static web
+    assets under _content/Trazos.UI/fonts/ (and staticwebassets/fonts/ in the nupkg).
+    Evaluated at load time so a clean checkout packs them without a prior copy step.
+  -->
+  <ItemGroup>
+    <Content Remove="wwwroot/fonts/**" />
+    <Content Include="$(TrazosFontsDir)/*" Link="wwwroot/fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
 
   <Target Name="TrazosGenerateCss" BeforeTargets="BeforeBuild;ResolveProjectStaticWebAssets"
           Inputs="$(TrazosTokensCss);$(TrazosBaseCss)" Outputs="$(TrazosGeneratedCss)">
@@ -59,7 +70,7 @@
                       Overwrite="true" WriteOnlyWhenDifferent="true" />
   </Target>
 
-  <!-- On a clean checkout the file does not exist at evaluation time, so the wwwroot glob misses it. -->
+  <!-- On a clean checkout the generated file does not exist at evaluation time, so the wwwroot glob misses it. -->
   <Target Name="TrazosIncludeGeneratedCss" AfterTargets="TrazosGenerateCss" BeforeTargets="ResolveProjectStaticWebAssets">
     <ItemGroup>
       <Content Remove="wwwroot/trazos.css" />

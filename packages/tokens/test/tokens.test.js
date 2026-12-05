@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 
 const css = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8');
 
@@ -171,4 +171,23 @@ test('utilities ship print helpers', () => {
 test('--trazos-font-ui is an opt-in override, never declared by default', () => {
   assert.ok(!light.has('--trazos-font-ui'), '--trazos-font-ui must not be declared in :root');
   assert.ok(!dark.has('--trazos-font-ui'), '--trazos-font-ui must not be declared in the dark theme');
+});
+
+test('bundles self-hosted Plus Jakarta Sans latin woff2 and @font-face rule', () => {
+  const fontFaceMatch = css.match(/@font-face\s*{[^}]*}/);
+  assert.ok(fontFaceMatch, 'tokens.css must declare @font-face');
+  const rule = fontFaceMatch[0];
+  assert.match(rule, /font-family:\s*'Plus Jakarta Sans'/);
+  assert.match(rule, /font-style:\s*normal/);
+  assert.match(rule, /font-weight:\s*400 800/);
+  assert.match(rule, /font-display:\s*swap/);
+  assert.match(rule, /src:\s*url\(['"]?\.\/fonts\/plus-jakarta-sans-latin\.woff2['"]?\)\s*format\(['"]woff2['"]\)/);
+  assert.match(rule, /unicode-range:\s*U\+0000-00FF/);
+
+  const fontFile = new URL('../fonts/plus-jakarta-sans-latin.woff2', import.meta.url);
+  const licenseFile = new URL('../fonts/OFL.txt', import.meta.url);
+  assert.ok(existsSync(fontFile), 'missing packages/tokens/fonts/plus-jakarta-sans-latin.woff2');
+  assert.ok(statSync(fontFile).size > 0, 'font file must not be empty');
+  assert.ok(existsSync(licenseFile), 'missing packages/tokens/fonts/OFL.txt');
+  assert.match(readFileSync(licenseFile, 'utf8'), /SIL OPEN FONT LICENSE/);
 });

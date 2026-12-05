@@ -14,4 +14,5 @@
 **/node_modules/
 **/dist/
 src/Trazos.UI/wwwroot/trazos.css
+src/Trazos.UI/wwwroot/fonts/
 docs/Trazos.UI.Docs/wwwroot/react/

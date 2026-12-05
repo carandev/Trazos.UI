@@ -17,6 +17,7 @@ WORKDIR /repo
 
 COPY Directory.Build.props ./
 COPY packages/tokens/tokens.css packages/tokens/utilities.css packages/tokens/
+COPY packages/tokens/fonts/ packages/tokens/fonts/
 COPY src/Trazos.UI/ src/Trazos.UI/
 COPY docs/Trazos.UI.Docs/ docs/Trazos.UI.Docs/
 COPY --from=react /repo/docs/Trazos.UI.Docs/wwwroot/react/ docs/Trazos.UI.Docs/wwwroot/react/

@@ -144,7 +144,17 @@ public partial class Autocomplete<TItem> : IDisposable
 
     private bool HasError => !string.IsNullOrEmpty(Error);
 
+    private bool HasHelperText => !HasError && !string.IsNullOrEmpty(HelperText);
+
     private string ListId => $"{Id}-list";
+
+    private string HelperId => $"{Id}-hint";
+
+    private string ErrorId => $"{Id}-error";
+
+    private string? DescribedBy => HasError ? ErrorId : HasHelperText ? HelperId : null;
+
+    private string? AriaInvalid => HasError ? "true" : null;
 
     private bool IsOpen => _hasFocus && _query.Trim().Length >= MinChars && (_hasSearched || _isSearching);
 

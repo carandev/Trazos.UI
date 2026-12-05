@@ -154,15 +154,29 @@ export function NumberInput({
     return round(next, places);
   };
 
+  const isIntegerMode = mode === 'number' && format.decimals === 0;
+
   /** The bound value for typed text: a number, null for empty text, or undefined when it is not a number. */
   const parse = (text: string): number | null | undefined => {
     let cleaned = text;
     for (const affix of [effectivePrefix, effectiveSuffix, format.currencySymbol, '%']) {
       if (affix) cleaned = cleaned.split(affix).join('');
     }
-    cleaned = cleaned.replace(/\s/g, '');
+    cleaned = cleaned.replace(/\s/g, '').replace(/−/g, '-');
     if (cleaned.length === 0) return null;
-    cleaned = cleaned.split(format.group).join('').split(format.decimal).join('.').replace(/−/g, '-');
+
+    const isAmbiguousDotDecimal =
+      format.decimal === ',' &&
+      format.group === '.' &&
+      !cleaned.includes(',') &&
+      /^[+-]?\d*\.\d{1,2}$/.test(cleaned);
+
+    if (isAmbiguousDotDecimal) {
+      if (isIntegerMode) return undefined;
+      return normalize(Number(cleaned) / scale);
+    }
+
+    cleaned = cleaned.split(format.group).join('').split(format.decimal).join('.');
     if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) return undefined;
     return normalize(Number(cleaned) / scale);
   };
