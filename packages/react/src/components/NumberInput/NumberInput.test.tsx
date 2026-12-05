@@ -246,4 +246,63 @@ describe('NumberInput', () => {
     );
     await expectNoA11yViolations(container);
   });
+
+  describe('es-CO dot decimal and thousand groups', () => {
+    it.each([
+      ['7.5', 7.5],
+      ['7.25', 7.25],
+      ['1.5', 1.5],
+      ['-7.5', -7.5],
+      ['1.500', 1500],
+      ['1.500.000', 1500000],
+      ['1.500,25', 1500.25],
+    ])('parses "%s" as %s in es-CO', async (typed, expected) => {
+      render(<Controlled locale="es-CO" />);
+      await userEvent.type(input(), typed);
+      await userEvent.tab();
+      expect(screen.getByRole('status')).toHaveTextContent(String(expected));
+    });
+
+    it('keeps currency and percent modes working with dot decimals in es-CO', async () => {
+      const { unmount } = render(<Controlled locale="es-CO" mode="currency" currency="COP" decimals={2} />);
+      await userEvent.type(input(), '$ 7.5');
+      await userEvent.tab();
+      expect(screen.getByRole('status')).toHaveTextContent('7.5');
+      unmount();
+
+      render(<Controlled locale="es-CO" mode="percent" />);
+      await userEvent.type(input(), '7.5 %');
+      await userEvent.tab();
+      expect(screen.getByRole('status')).toHaveTextContent('0.075');
+    });
+
+    it('treats "7.5" as invalid in integer mode (decimals=0) in es-CO and recovers on valid input', async () => {
+      const onValueChange = vi.fn();
+      render(<Controlled locale="es-CO" decimals={0} initial={10} onValueChange={onValueChange} />);
+      await userEvent.clear(input());
+      await userEvent.type(input(), '7.5');
+      await userEvent.tab();
+
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('status')).toHaveTextContent('10');
+      expect(input()).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid number.');
+
+      await userEvent.clear(input());
+      await userEvent.type(input(), '1.500');
+      await userEvent.tab();
+
+      expect(onValueChange).toHaveBeenCalledWith(1500);
+      expect(screen.getByRole('status')).toHaveTextContent('1500');
+      expect(input()).not.toHaveAttribute('aria-invalid');
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('leaves en-US parsing unchanged', async () => {
+      render(<Controlled locale="en-US" />);
+      await userEvent.type(input(), '1,500.25');
+      await userEvent.tab();
+      expect(screen.getByRole('status')).toHaveTextContent('1500.25');
+    });
+  });
 });

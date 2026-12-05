@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -19,6 +20,9 @@ public partial class NumberInput<TValue> : FormFieldBase<TValue>
 
     private static readonly bool IsIntegerType =
         UnderlyingType == typeof(int) || UnderlyingType == typeof(long) || UnderlyingType == typeof(short);
+
+    private static readonly Regex AmbiguousDotDecimalPattern =
+        new(@"^[+-]?\d*\.\d{1,2}$", RegexOptions.Compiled);
 
     [Inject]
     private IServiceProvider TrazosServices { get; set; } = default!;
@@ -164,12 +168,36 @@ public partial class NumberInput<TValue> : FormFieldBase<TValue>
             return default(TValue) is null;
         }
 
+        if (IsAmbiguousDotDecimal(cleaned, FormatCulture))
+        {
+            if (IsInteger)
+            {
+                return false;
+            }
+
+            if (!decimal.TryParse(cleaned, NumberStyles.Number, CultureInfo.InvariantCulture, out var dotNumber))
+            {
+                return false;
+            }
+
+            return TryFromDecimal(dotNumber / Scale, out value);
+        }
+
         if (!decimal.TryParse(cleaned, NumberStyles.Number, FormatCulture, out var number))
         {
             return false;
         }
 
         return TryFromDecimal(number / Scale, out value);
+    }
+
+    private static bool IsAmbiguousDotDecimal(string cleaned, CultureInfo culture)
+    {
+        var format = culture.NumberFormat;
+        return format.NumberDecimalSeparator == ","
+            && format.NumberGroupSeparator == "."
+            && !cleaned.Contains(',', StringComparison.Ordinal)
+            && AmbiguousDotDecimalPattern.IsMatch(cleaned);
     }
 
     private string Clean(string? text)
@@ -277,6 +305,7 @@ public partial class NumberInput<TValue> : FormFieldBase<TValue>
         var next = e.Key == "ArrowUp" ? current + step : current - step;
         if (TryFromDecimal(next, out var value))
         {
+            _displayOverride = null;
             await SetValueAsync(value);
         }
     }
