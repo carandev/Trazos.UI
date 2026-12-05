@@ -46,6 +46,16 @@
     <ol>
         <li><Tr><En>Render a <code>SidebarNav</code> inside AppShell's <code>Sidebar</code>.</En><Es>Renderiza un <code>SidebarNav</code> dentro del <code>Sidebar</code> de AppShell.</Es></Tr></li>
         <li><Tr><En>Group related links under a <code>SidebarNavSection</code> with a <code>Title</code>, or render <code>SidebarNavItem</code>s directly for a flat list.</En><Es>Agrupa enlaces relacionados bajo un <code>SidebarNavSection</code> con un <code>Title</code>, o renderiza <code>SidebarNavItem</code>s directamente para una lista plana.</Es></Tr></li>
+        <li>
+            @if (F.IsReact)
+            {
+                <Tr><En>Pass <code>icon</code> on <code>SidebarNavItem</code> to show an icon before the label (there is no <code>leadingIcon</code> or <code>trailingIcon</code>): <code>&lt;SidebarNavItem href="/" icon=&#123;homeIcon&#125;&gt;Dashboard&lt;/SidebarNavItem&gt;</code>.</En><Es>Pasa <code>icon</code> en <code>SidebarNavItem</code> para mostrar un ícono antes de la etiqueta (no existe <code>leadingIcon</code> ni <code>trailingIcon</code>): <code>&lt;SidebarNavItem href="/" icon=&#123;homeIcon&#125;&gt;Panel&lt;/SidebarNavItem&gt;</code>.</Es></Tr>
+            }
+            else
+            {
+                <Tr><En>Pass <code>Icon</code> on <code>SidebarNavItem</code> to show an icon before the label (there is no <code>LeadingIcon</code> or <code>TrailingIcon</code>): <code>&lt;SidebarNavItem Href="/"&gt;&lt;Icon&gt;@Icons.Home&lt;/Icon&gt;&lt;ChildContent&gt;Dashboard&lt;/ChildContent&gt;&lt;/SidebarNavItem&gt;</code>.</En><Es>Pasa <code>Icon</code> en <code>SidebarNavItem</code> para mostrar un ícono antes de la etiqueta (no existe <code>LeadingIcon</code> ni <code>TrailingIcon</code>): <code>&lt;SidebarNavItem Href="/"&gt;&lt;Icon&gt;@Icons.Home&lt;/Icon&gt;&lt;ChildContent&gt;Panel&lt;/ChildContent&gt;&lt;/SidebarNavItem&gt;</code>.</Es></Tr>
+            }
+        </li>
         <li><Tr><En>Pass a <code>Footer</code> for content pinned to the bottom, such as a settings link or a user menu.</En><Es>Pasa un <code>Footer</code> para contenido fijo en la parte inferior, como un enlace de configuración o un menú de usuario.</Es></Tr></li>
     </ol>
 

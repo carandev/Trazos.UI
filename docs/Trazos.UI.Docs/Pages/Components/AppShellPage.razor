@@ -76,6 +76,28 @@
         <CodeBlock Code="@SlotsCode" />
     }
 
+    <h2 class="docs-h2">@L.T("Theme toggle in the top bar", "Selector de tema en la barra superior")</h2>
+    @if (F.IsReact)
+    {
+        <p>
+            <Tr>
+                <En>Pass <code>ThemeToggle</code> to <code>topBar</code> (or build a custom control with <code>useTheme()</code>), and inline <code>createThemeScript()</code> in <code>&lt;head&gt;</code> so the theme applies before first paint.</En>
+                <Es>Pasa <code>ThemeToggle</code> a <code>topBar</code> (o construye un control propio con <code>useTheme()</code>), e inserta <code>createThemeScript()</code> en <code>&lt;head&gt;</code> para que el tema se aplique antes del primer pintado.</Es>
+            </Tr>
+        </p>
+        <CodeBlock Language="tsx" Code="@ReactThemeCode" />
+    }
+    else
+    {
+        <p>
+            <Tr>
+                <En>Place <code>ThemeToggle</code> inside <code>TopBar</code> (or inject <code>IThemeService</code> for a custom control), and load <code>trazos-theme.js</code> in <code>&lt;head&gt;</code> with optional <code>data-light-color</code> and <code>data-dark-color</code> attributes.</En>
+                <Es>Coloca <code>ThemeToggle</code> dentro de <code>TopBar</code> (o inyecta <code>IThemeService</code> para un control propio), y carga <code>trazos-theme.js</code> en <code>&lt;head&gt;</code> con los atributos opcionales <code>data-light-color</code> y <code>data-dark-color</code>.</Es>
+            </Tr>
+        </p>
+        <CodeBlock Code="@ThemeCode" />
+    }
+
     <h2 class="docs-h2">@L.T("Environment badge", "Insignia del entorno")</h2>
     <p>
         @if (F.IsReact)
@@ -152,6 +174,38 @@
             <Body>
                 @Body
             </Body>
+        </AppShell>
+        """;
+
+    private const string ThemeCode = """
+        @* In <head>, after the theme-color meta tag *@
+        <meta name="theme-color" content="#FAF7F2" />
+        <script src="_content/Trazos.UI/trazos-theme.js"
+                data-light-color="#FAF7F2"
+                data-dark-color="#1A1512"></script>
+
+        @* In MainLayout.razor *@
+        <AppShell>
+            <TopBar>
+                <ThemeToggle Label="Toggle theme" />
+            </TopBar>
+            <Sidebar>...</Sidebar>
+            <Body>@Body</Body>
+        </AppShell>
+        """;
+
+    private const string ReactThemeCode = """
+        // In <head>, after the theme-color meta tag
+        <meta name="theme-color" content="#FAF7F2" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: createThemeScript({ colors: { light: '#FAF7F2', dark: '#1A1512' } }),
+          }}
+        />
+
+        // In your layout
+        <AppShell topBar={<ThemeToggle label="Toggle theme" />} sidebar={...}>
+          {children}
         </AppShell>
         """;
 

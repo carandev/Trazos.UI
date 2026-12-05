@@ -20,6 +20,7 @@
   - `Toast`: Global notification toast system.
   - `LoadingSpinner`: Artisanal dual-ring spinning halo with overlay and message support.
   - `AppShell`: Ready-to-use application layout with desktop sidebar, topbar, and mobile drawer. The top bar has fixed slots: `Brand` on the left, `Context` in the middle (the active company switcher, for example) and `UserMenu` on the right (change password, sign out); the mobile drawer repeats the brand and the user menu, so signing out is reachable on a phone. Set `ShowBrandInSidebar` to repeat the brand at the top of the desktop sidebar.
+  - `SidebarNav`, `SidebarNavSection`, `SidebarNavItem`: Navigation list for `AppShell`'s `Sidebar` with active-route highlighting, section headings, and a bottom-pinned `Footer`. `SidebarNavItem` takes `Icon` (there is no `LeadingIcon` or `TrailingIcon`): `<SidebarNavItem Href="/"><Icon>@Icons.Home</Icon><ChildContent>Dashboard</ChildContent></SidebarNavItem>`.
   - `MonthCalendar<TItem>`: Generic month grid with day selection, month navigation and colored item chips (`CalendarItemTone`). On small screens items collapse into colored dots.
   - `RadioCardGroup<TValue>`: Mutually exclusive options rendered as cards with title, description and icon. Uses native radios (keyboard and screen-reader friendly).
   - `Autocomplete<TItem>`: Debounced async search, or a preloaded `Items` list filtered in memory, with keyboard navigation, custom item templates, and either a "selected" chip or clear-on-select mode. `AutocompleteSelect<TItem, TValue>` binds the chosen item's id.
@@ -134,10 +135,22 @@ To follow the system until the user chooses, load the theme script in `<head>`, 
 
 ```html
 <meta name="theme-color" content="#FAF7F2" />
-<script src="_content/Trazos.UI/trazos-theme.js"></script>
+<script src="_content/Trazos.UI/trazos-theme.js"
+        data-light-color="#FAF7F2"
+        data-dark-color="#1A1512"></script>
 ```
 
-Then use `<ThemeToggle Label="Toggle theme" />`, or `IThemeService` to build your own control. Both need `AddTrazosUI()`. The storage key and colors are in `TrazosUIOptions`; if you change the key, also set `data-storage-key` on the script tag.
+Then place `<ThemeToggle Label="Toggle theme" />` in `AppShell`'s `TopBar` slot, or inject `IThemeService` (`InitializeAsync()`, `SetThemeAsync(...)`) to build your own control. Both need `AddTrazosUI()`. The optional `data-storage-key`, `data-light-color`, and `data-dark-color` attributes on the script tag match `TrazosUIOptions.ThemeStorageKey`, `ThemeLightColor`, and `ThemeDarkColor`.
+
+```razor
+<AppShell>
+    <TopBar>
+        <ThemeToggle Label="Toggle theme" />
+    </TopBar>
+    <Sidebar>...</Sidebar>
+    <Body>@Body</Body>
+</AppShell>
+```
 
 Without that script, nothing reads `prefers-color-scheme`. Customize the palette by overriding tokens after `trazos.css`:
 
@@ -147,6 +160,14 @@ Without that script, nothing reads `prefers-color-scheme`. Customize the palette
 ```
 
 See `wwwroot/trazos.css` for the full token list.
+
+## Font
+
+Starting in 3.8.0, `Trazos.UI` ships **Plus Jakarta Sans** (OFL) self-hosted via `@font-face` in `trazos.css` and applies it to `body` by default. Apps that want a different font can override `--trazos-font-ui`:
+
+```css
+:root { --trazos-font-ui: 'Inter', system-ui, sans-serif; }
+```
 
 ## Quick Example
 

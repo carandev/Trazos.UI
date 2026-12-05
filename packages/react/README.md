@@ -26,12 +26,20 @@ Import the stylesheet once, at the root of your app. It contains the tokens, the
 import '@carandev/trazos-ui/styles.css';
 ```
 
-Load the fonts (Marcellus, Caveat, Plus Jakarta Sans), for example in `index.html`:
+## Font
+
+Starting in 3.8.0, `@carandev/trazos-ui` ships **Plus Jakarta Sans** (OFL) self-hosted via `@font-face` in `styles.css` and applies it to `body` by default. Apps that want another font can override `--trazos-font-ui`:
+
+```css
+:root { --trazos-font-ui: 'Inter', system-ui, sans-serif; }
+```
+
+If you also use the optional display or handwritten fonts (`Marcellus`, `Caveat`), load them in `index.html`:
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Marcellus&display=swap" />
 ```
 
 Form controls do not inherit the page font by default. If your app has no CSS reset that does it, add this to your global stylesheet:
@@ -176,6 +184,7 @@ export function RenameFlow() {
 | `PageHeader`, `Breadcrumbs`, `Divider` | Page title with breadcrumbs or back link and actions; `backHref` + `backLabel` draw the back link, `onBack` draws the same control as a button; trail with `aria-current`; separator with optional `label` |
 | `Ribbon`, `NoPrint`, `PrintOnly` | Corner status band; print helpers. Printed pages always use the light tokens |
 | `AppShell` | `brand`, `sidebar`, `topBar`, `context`, `userMenu`, `showBrandInSidebar`, `drawerHeader`, `drawerContent`, `isDevelopment`, `environmentName`, `showEnvironmentBadge` |
+| `SidebarNav`, `SidebarNavSection`, `SidebarNavItem` | `SidebarNav` (`footer`), `SidebarNavSection` (`title`), `SidebarNavItem` (`href`, `active`, `icon` — no `leadingIcon`/`trailingIcon`): `<SidebarNavItem href="/" active icon={homeIcon}>Dashboard</SidebarNavItem>` |
 
 Every component forwards `ref`, `className` and native attributes to its root element (form controls: to the native `<input>`, `<textarea>` or `<select>`). Variant unions mirror the Blazor `*Variant` enums (`ButtonVariant.Primary` → `'primary'`). Default texts (aria-labels, "Confirmar", "Sin resultados", month names) match the Blazor library, which is Spanish-first; override them with props, or for the whole app with a [provider](#localization). Newer website components (`CopyButton`, `ThemeToggle`, `SiteHeader`) have no default texts, so their labels are required props. `CopyButton` and `ThemeToggle` forward native attributes to the button, and `LinkListItem` to the link.
 
@@ -195,15 +204,23 @@ To follow the system until the user chooses, inline the theme script in `<head>`
 import { createThemeScript } from '@carandev/trazos-ui';
 
 <meta name="theme-color" content="#FAF7F2" />
-<script dangerouslySetInnerHTML={{ __html: createThemeScript() }} />
+<script
+  dangerouslySetInnerHTML={{
+    __html: createThemeScript({
+      colors: { light: '#FAF7F2', dark: '#1A1512' },
+    }),
+  }}
+/>
 ```
 
 In Astro, use `<script is:inline set:html={createThemeScript()} />`.
 
-Then use `ThemeToggle`, or `useTheme()` to build your own control:
+Then pass `ThemeToggle` to `AppShell`'s `topBar` prop, or use `useTheme()` to build your own control:
 
 ```tsx
-<ThemeToggle label="Toggle theme" />
+<AppShell topBar={<ThemeToggle label="Toggle theme" />} sidebar={...}>
+  {children}
+</AppShell>
 
 const { theme, setTheme } = useTheme();
 ```
