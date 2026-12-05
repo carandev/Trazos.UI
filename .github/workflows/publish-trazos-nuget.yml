@@ -9,12 +9,16 @@ on:
     paths:
       - 'src/**'
       - 'packages/tokens/*.css'
+      - 'packages/tokens/**'
       - '.github/workflows/publish-trazos-nuget.yml'
   workflow_dispatch:
 
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -33,12 +37,15 @@ jobs:
       - name: Pack NuGet Package
         run: dotnet pack src/Trazos.UI/Trazos.UI.csproj -c Release --no-build -o ./nupkg
 
+      - name: NuGet Login
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: carandev
+
       - name: Push to NuGet.org
-        if: env.NUGET_API_KEY != ''
         run: |
           dotnet nuget push ./nupkg/*.nupkg \
-            --api-key ${{ secrets.NUGET_API_KEY }} \
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
             --source "https://api.nuget.org/v3/index.json" \
             --skip-duplicate
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
