@@ -21,6 +21,12 @@
     }
 
     <h2 class="docs-h2">@L.T("Typography", "Tipografía")</h2>
+    <p>
+        <Tr>
+            <En>Plus Jakarta Sans (latin subset, weights 400–800, SIL OFL 1.1) is bundled and self-hosted with the library, so body text works offline with no external font request. It is applied to <code>body</code> at zero specificity (<code>:where(body)</code>) via <code>var(--trazos-font-ui, var(--trazos-font-sans))</code>, so any host rule on <code>body</code> still wins. <code>--trazos-font-display</code> (Marcellus) and <code>--trazos-font-hand</code> (Caveat) are not bundled.</En>
+            <Es>Plus Jakarta Sans (subconjunto latino, pesos 400–800, SIL OFL 1.1) viene incluida y autoalojada en la librería, así que el texto base funciona sin conexión. Se aplica a <code>body</code> con especificidad cero (<code>:where(body)</code>) mediante <code>var(--trazos-font-ui, var(--trazos-font-sans))</code>, por lo que cualquier regla propia sobre <code>body</code> sigue ganando. <code>--trazos-font-display</code> (Marcellus) y <code>--trazos-font-hand</code> (Caveat) no se incluyen.</Es>
+        </Tr>
+    </p>
     <div class="docs-stack">
         @foreach (var font in Fonts)
         {
@@ -166,7 +172,7 @@
         new("--trazos-font-display", L.T("Marcellus for headings", "Marcellus para encabezados"), L.T("Headings, badges and titles. Also available as the .trazos-heading class.", "Encabezados, insignias y títulos. También disponible como la clase .trazos-heading.")),
         new("--trazos-font-hand", L.T("Caveat, a handwritten note", "Caveat, una nota escrita a mano"), L.T("Accents and annotations. Also available as the .trazos-handwriting class.", "Acentos y anotaciones. También disponible como la clase .trazos-handwriting.")),
         new("--trazos-font-sans", L.T("Plus Jakarta Sans for reading", "Plus Jakarta Sans para la lectura"), L.T("Body text, inputs and buttons.", "Texto de cuerpo, campos y botones.")),
-        new("--trazos-font-ui", L.T("Opt-in family of the interface", "Familia opcional de la interfaz"), L.T("The AppShell sidebar and its content, so both share one family. Not declared by default: unset, the shell inherits the app's font. Set it (for example to var(--trazos-font-sans)) to move the whole shell to one family.", "La barra lateral del AppShell y su contenido, para que ambos compartan familia. No se declara por defecto: sin valor, el shell hereda la fuente de la app. Defínelo (por ejemplo, var(--trazos-font-sans)) para mover todo el shell a una sola familia.")),
+        new("--trazos-font-ui", L.T("Opt-in family of the interface", "Familia opcional de la interfaz"), L.T("Overrides the font on body and AppShell. Unset, body uses --trazos-font-sans (Plus Jakarta Sans) at zero specificity and AppShell inherits it.", "Sobrescribe la fuente de body y AppShell. Sin valor, body usa --trazos-font-sans (Plus Jakarta Sans) con especificidad cero y AppShell la hereda.")),
     ];
 
     private IReadOnlyList<ScrollbarToken> Scrollbars =>

@@ -43,7 +43,9 @@
   <PropertyGroup>
     <TrazosTokensCss>$(MSBuildThisFileDirectory)../../packages/tokens/tokens.css</TrazosTokensCss>
     <TrazosBaseCss>$(MSBuildThisFileDirectory)../../packages/tokens/utilities.css</TrazosBaseCss>
+    <TrazosFontsDir>$(MSBuildThisFileDirectory)../../packages/tokens/fonts</TrazosFontsDir>
     <TrazosGeneratedCss>$(MSBuildThisFileDirectory)wwwroot/trazos.css</TrazosGeneratedCss>
+    <TrazosGeneratedFontsDir>$(MSBuildThisFileDirectory)wwwroot/fonts</TrazosGeneratedFontsDir>
   </PropertyGroup>
 
   <Target Name="TrazosGenerateCss" BeforeTargets="BeforeBuild;ResolveProjectStaticWebAssets"
@@ -59,11 +61,23 @@
                       Overwrite="true" WriteOnlyWhenDifferent="true" />
   </Target>
 
-  <!-- On a clean checkout the file does not exist at evaluation time, so the wwwroot glob misses it. -->
-  <Target Name="TrazosIncludeGeneratedCss" AfterTargets="TrazosGenerateCss" BeforeTargets="ResolveProjectStaticWebAssets">
+  <ItemGroup>
+    <_TrazosFontFiles Include="$(TrazosFontsDir)/*" Condition="Exists('$(TrazosFontsDir)')" />
+  </ItemGroup>
+
+  <Target Name="TrazosCopyFonts" BeforeTargets="BeforeBuild;ResolveProjectStaticWebAssets"
+          Inputs="@(_TrazosFontFiles)" Outputs="@(_TrazosFontFiles->'$(TrazosGeneratedFontsDir)/%(Filename)%(Extension)')">
+    <Error Condition="'@(_TrazosFontFiles)' == ''"
+           Text="Bundled fonts not found at $(TrazosFontsDir). Trazos.UI must be built from the monorepo checkout." />
+    <MakeDir Directories="$(TrazosGeneratedFontsDir)" />
+    <Copy SourceFiles="@(_TrazosFontFiles)" DestinationFolder="$(TrazosGeneratedFontsDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- On a clean checkout the generated files do not exist at evaluation time, so the wwwroot glob misses them. -->
+  <Target Name="TrazosIncludeGeneratedCss" AfterTargets="TrazosGenerateCss;TrazosCopyFonts" BeforeTargets="ResolveProjectStaticWebAssets">
     <ItemGroup>
-      <Content Remove="wwwroot/trazos.css" />
-      <Content Include="wwwroot/trazos.css" />
+      <Content Remove="wwwroot/trazos.css;wwwroot/fonts/**" />
+      <Content Include="wwwroot/trazos.css;wwwroot/fonts/**" />
     </ItemGroup>
   </Target>
 

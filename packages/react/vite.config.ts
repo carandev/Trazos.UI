@@ -1,23 +1,41 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import type { Plugin } from 'vite';
 
 const external = [/^react($|\/)/, /^react-dom($|\/)/];
 
 // Ships the tokens alone as dist/tokens.css (`@carandev/trazos-ui/tokens.css`)
-// for apps that only want the CSS variables. The tokens workspace itself is
-// not published, so the file is copied in, unchanged, at build time.
+// and the bundled fonts under dist/fonts/ for apps that only want the CSS
+// variables. The tokens workspace itself is not published, so the files are
+// copied in, unchanged, at build time.
 function tokensAsset(): Plugin {
-  const source = createRequire(import.meta.url).resolve('@carandev/trazos-tokens/tokens.css');
+  const tokensCss = createRequire(import.meta.url).resolve('@carandev/trazos-tokens/tokens.css');
+  const fontsDir = join(dirname(tokensCss), 'fonts');
   return {
     name: 'trazos-tokens-asset',
     apply: 'build',
-    generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'tokens.css', source: readFileSync(source, 'utf8') });
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      this.emitFile({ type: 'asset', fileName: 'tokens.css', source: readFileSync(tokensCss, 'utf8') });
+      for (const file of readdirSync(fontsDir)) {
+        this.emitFile({ type: 'asset', fileName: `fonts/${file}`, source: readFileSync(join(fontsDir, file)) });
+      }
+      // Vite's library mode forces CSS url() assets to inline as base64 data URIs.
+      // Point styles.css at the emitted dist/fonts/ file instead of duplicating 36 KB of base64.
+      const styles = bundle['styles.css'];
+      if (styles && styles.type === 'asset') {
+        const text = typeof styles.source === 'string'
+          ? styles.source
+          : Buffer.from(styles.source).toString('utf8');
+        styles.source = text.replace(
+          /url\(["']?data:font\/woff2;base64,[^"')]+["']?\)/g,
+          "url('./fonts/plus-jakarta-sans-latin.woff2')",
+        );
+      }
     },
   };
 }

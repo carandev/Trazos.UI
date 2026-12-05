@@ -29,6 +29,7 @@
   "files": [
     "tokens.css",
     "utilities.css",
+    "fonts",
     "README.md"
   ],
   "sideEffects": [

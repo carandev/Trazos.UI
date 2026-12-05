@@ -39,7 +39,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/check-css-classes.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/check-css-classes.mjs && node scripts/check-dist-fonts.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
