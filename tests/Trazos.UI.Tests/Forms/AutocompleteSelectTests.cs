@@ -52,7 +52,55 @@ public class AutocompleteSelectTests : BunitContext
 
         cut.Find("form").Submit();
 
-        Assert.Equal("Choose an employee.", cut.Find(".trazos-autocomplete-error").TextContent);
+        var input = cut.Find("#employee");
+        var error = cut.Find(".trazos-input-error");
+        Assert.Contains("trazos-input-error", error.ClassList);
+        Assert.Contains("trazos-autocomplete-error", error.ClassList);
+        Assert.Equal("Choose an employee.", error.TextContent);
+        Assert.Equal("alert", error.GetAttribute("role"));
+        Assert.Equal("employee-error", error.GetAttribute("id"));
+        Assert.Equal("employee-error", input.GetAttribute("aria-describedby"));
+        Assert.Equal("true", input.GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public void Helper_text_uses_trazos_input_helper_and_error_replaces_it()
+    {
+        var cut = Render<AutocompleteSelect<EmployeePickerForm.Employee, int>>(p => p
+            .Add(x => x.Id, "employee")
+            .Add(x => x.Items, EmployeePickerForm.Employees)
+            .Add(x => x.ItemText, e => e.Name)
+            .Add(x => x.ValueSelector, e => e.Id)
+            .Add(x => x.HelperText, "Pick an employee"));
+
+        var input = cut.Find("#employee");
+        var helper = cut.Find(".trazos-input-helper");
+        Assert.Contains("trazos-input-helper", helper.ClassList);
+        Assert.Contains("trazos-autocomplete-helper", helper.ClassList);
+        Assert.Equal("Pick an employee", helper.TextContent);
+        Assert.Equal("employee-hint", helper.GetAttribute("id"));
+        Assert.Equal("employee-hint", input.GetAttribute("aria-describedby"));
+        Assert.Null(input.GetAttribute("aria-invalid"));
+
+        cut.Render(p => p
+            .Add(x => x.Id, "employee")
+            .Add(x => x.Items, EmployeePickerForm.Employees)
+            .Add(x => x.ItemText, e => e.Name)
+            .Add(x => x.ValueSelector, e => e.Id)
+            .Add(x => x.HelperText, "Pick an employee")
+            .Add(x => x.Error, "Required"));
+
+        input = cut.Find("#employee");
+        var error = cut.Find(".trazos-input-error");
+        Assert.Contains("trazos-input-error", error.ClassList);
+        Assert.Contains("trazos-autocomplete-error", error.ClassList);
+        Assert.Equal("Required", error.TextContent);
+        Assert.Equal("alert", error.GetAttribute("role"));
+        Assert.Equal("employee-error", error.GetAttribute("id"));
+        Assert.Equal("employee-error", input.GetAttribute("aria-describedby"));
+        Assert.Equal("true", input.GetAttribute("aria-invalid"));
+        Assert.Empty(cut.FindAll(".trazos-input-helper"));
+        Assert.Empty(cut.FindAll(".trazos-autocomplete-helper"));
     }
 
     [Fact]

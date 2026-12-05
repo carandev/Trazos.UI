@@ -332,7 +332,8 @@ describe('Autocomplete', () => {
       <Autocomplete label="Fruit" helperText="Pick one" searchFn={filterFruits} itemText={fruitText} />,
     );
     const input = screen.getByRole('combobox');
-    const helper = container.querySelector('.trazos-autocomplete-helper');
+    const helper = container.querySelector('.trazos-input-helper');
+    expect(helper).toHaveClass('trazos-input-helper', 'trazos-autocomplete-helper');
     expect(helper).toHaveTextContent('Pick one');
     expect(input).toHaveAttribute('aria-describedby', helper?.id);
     expect(input).not.toHaveAttribute('aria-invalid');
@@ -340,8 +341,9 @@ describe('Autocomplete', () => {
       <Autocomplete label="Fruit" helperText="Pick one" error="Required" searchFn={filterFruits} itemText={fruitText} />,
     );
     const alert = screen.getByRole('alert');
-    expect(alert).toHaveClass('trazos-autocomplete-error');
+    expect(alert).toHaveClass('trazos-input-error', 'trazos-autocomplete-error');
     expect(alert).toHaveTextContent('Required');
+    expect(container.querySelector('.trazos-input-helper')).not.toBeInTheDocument();
     expect(container.querySelector('.trazos-autocomplete-helper')).not.toBeInTheDocument();
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAttribute('aria-describedby', alert.id);

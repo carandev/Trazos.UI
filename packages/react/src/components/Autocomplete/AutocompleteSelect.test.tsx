@@ -151,12 +151,45 @@ describe('AutocompleteSelect', () => {
     expect(screen.getByRole('combobox')).toBeInTheDocument();
   });
 
-  it('shows the error and passes field props through', () => {
-    const { container } = render(<Picker error="Choose an employee." />);
-    expect(container.querySelector('.trazos-autocomplete-error')).toHaveTextContent('Choose an employee.');
+  it('shows the error in .trazos-input-error and wires aria attributes like TextInput', () => {
+    const { container, rerender } = render(
+      <AutocompleteSelect<Employee, number>
+        id="employee"
+        label="Employee"
+        items={employees}
+        itemText={(e) => e.name}
+        valueSelector={(e) => e.id}
+        helperText="Pick one"
+      />,
+    );
     const input = screen.getByRole('combobox');
+    const helper = container.querySelector('.trazos-input-helper');
+    expect(helper).toHaveClass('trazos-input-helper', 'trazos-autocomplete-helper');
+    expect(helper).toHaveTextContent('Pick one');
+    expect(helper).toHaveAttribute('id', 'employee-helper');
+    expect(input).toHaveAttribute('aria-describedby', 'employee-helper');
+    expect(input).not.toHaveAttribute('aria-invalid');
+
+    rerender(
+      <AutocompleteSelect<Employee, number>
+        id="employee"
+        label="Employee"
+        items={employees}
+        itemText={(e) => e.name}
+        valueSelector={(e) => e.id}
+        helperText="Pick one"
+        error="Choose an employee."
+      />,
+    );
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveClass('trazos-input-error', 'trazos-autocomplete-error');
+    expect(alert).toHaveAttribute('id', 'employee-error');
+    expect(alert).toHaveTextContent('Choose an employee.');
+    expect(container.querySelector('.trazos-input-helper')).not.toBeInTheDocument();
+    expect(container.querySelector('.trazos-autocomplete-helper')).not.toBeInTheDocument();
     expect(input).toHaveAttribute('id', 'employee');
     expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAttribute('aria-describedby', 'employee-error');
   });
 
   it('has no accessibility violations', async () => {
