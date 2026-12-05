@@ -45,8 +45,17 @@
     <TrazosBaseCss>$(MSBuildThisFileDirectory)../../packages/tokens/utilities.css</TrazosBaseCss>
     <TrazosFontsDir>$(MSBuildThisFileDirectory)../../packages/tokens/fonts</TrazosFontsDir>
     <TrazosGeneratedCss>$(MSBuildThisFileDirectory)wwwroot/trazos.css</TrazosGeneratedCss>
-    <TrazosGeneratedFontsDir>$(MSBuildThisFileDirectory)wwwroot/fonts</TrazosGeneratedFontsDir>
   </PropertyGroup>
+
+  <!--
+    Ship the self-hosted fonts directly from packages/tokens/fonts/ as static web
+    assets under _content/Trazos.UI/fonts/ (and staticwebassets/fonts/ in the nupkg).
+    Evaluated at load time so a clean checkout packs them without a prior copy step.
+  -->
+  <ItemGroup>
+    <Content Remove="wwwroot/fonts/**" />
+    <Content Include="$(TrazosFontsDir)/*" Link="wwwroot/fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
 
   <Target Name="TrazosGenerateCss" BeforeTargets="BeforeBuild;ResolveProjectStaticWebAssets"
           Inputs="$(TrazosTokensCss);$(TrazosBaseCss)" Outputs="$(TrazosGeneratedCss)">
@@ -61,23 +70,11 @@
                       Overwrite="true" WriteOnlyWhenDifferent="true" />
   </Target>
 
-  <ItemGroup>
-    <_TrazosFontFiles Include="$(TrazosFontsDir)/*" Condition="Exists('$(TrazosFontsDir)')" />
-  </ItemGroup>
-
-  <Target Name="TrazosCopyFonts" BeforeTargets="BeforeBuild;ResolveProjectStaticWebAssets"
-          Inputs="@(_TrazosFontFiles)" Outputs="@(_TrazosFontFiles->'$(TrazosGeneratedFontsDir)/%(Filename)%(Extension)')">
-    <Error Condition="'@(_TrazosFontFiles)' == ''"
-           Text="Bundled fonts not found at $(TrazosFontsDir). Trazos.UI must be built from the monorepo checkout." />
-    <MakeDir Directories="$(TrazosGeneratedFontsDir)" />
-    <Copy SourceFiles="@(_TrazosFontFiles)" DestinationFolder="$(TrazosGeneratedFontsDir)" SkipUnchangedFiles="true" />
-  </Target>
-
-  <!-- On a clean checkout the generated files do not exist at evaluation time, so the wwwroot glob misses them. -->
-  <Target Name="TrazosIncludeGeneratedCss" AfterTargets="TrazosGenerateCss;TrazosCopyFonts" BeforeTargets="ResolveProjectStaticWebAssets">
+  <!-- On a clean checkout the generated file does not exist at evaluation time, so the wwwroot glob misses it. -->
+  <Target Name="TrazosIncludeGeneratedCss" AfterTargets="TrazosGenerateCss" BeforeTargets="ResolveProjectStaticWebAssets">
     <ItemGroup>
-      <Content Remove="wwwroot/trazos.css;wwwroot/fonts/**" />
-      <Content Include="wwwroot/trazos.css;wwwroot/fonts/**" />
+      <Content Remove="wwwroot/trazos.css" />
+      <Content Include="wwwroot/trazos.css" />
     </ItemGroup>
   </Target>
 

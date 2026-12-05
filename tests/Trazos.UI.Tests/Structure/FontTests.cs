@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Trazos.UI.Tests.Structure;
 
 public class FontTests
@@ -28,16 +30,40 @@ public class FontTests
     }
 
     [Fact]
-    public void Bundled_font_and_ofl_license_exist_in_wwwroot_fonts()
+    public void Static_web_assets_manifest_includes_bundled_font_and_ofl_license()
     {
         var root = FindRepoRoot();
-        var fontsDir = Path.Combine(root, "src", "Trazos.UI", "wwwroot", "fonts");
-        var woff2Path = Path.Combine(fontsDir, "plus-jakarta-sans-latin.woff2");
-        var oflPath = Path.Combine(fontsDir, "OFL.txt");
+        var objDir = Path.Combine(root, "src", "Trazos.UI", "obj");
+        var manifestPath = Directory
+            .EnumerateFiles(objDir, "staticwebassets.build.json", SearchOption.AllDirectories)
+            .OrderByDescending(File.GetLastWriteTimeUtc)
+            .FirstOrDefault();
 
-        Assert.True(File.Exists(woff2Path), $"Expected font file at {woff2Path}");
-        Assert.True(new FileInfo(woff2Path).Length > 0, "Font file must not be empty");
-        Assert.True(File.Exists(oflPath), $"Expected license file at {oflPath}");
-        Assert.Contains("SIL OPEN FONT LICENSE", File.ReadAllText(oflPath));
+        Assert.True(manifestPath is not null && File.Exists(manifestPath),
+            $"Expected staticwebassets.build.json under {objDir}");
+
+        using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
+        var assets = doc.RootElement.GetProperty("Assets").EnumerateArray().ToList();
+
+        static string NormalizeRelativePath(JsonElement asset) =>
+            (asset.GetProperty("RelativePath").GetString() ?? "").Replace("#[.{fingerprint}]?", "");
+
+        var fontAsset = assets.FirstOrDefault(a =>
+            NormalizeRelativePath(a) == "fonts/plus-jakarta-sans-latin.woff2"
+            && a.GetProperty("AssetRole").GetString() == "Primary");
+        Assert.True(fontAsset.ValueKind == JsonValueKind.Object,
+            "fonts/plus-jakarta-sans-latin.woff2 is missing from staticwebassets.build.json");
+        var fontIdentity = fontAsset.GetProperty("Identity").GetString()!;
+        Assert.True(File.Exists(fontIdentity), $"Font asset file missing: {fontIdentity}");
+        Assert.True(new FileInfo(fontIdentity).Length > 0, "Font file must not be empty");
+
+        var oflAsset = assets.FirstOrDefault(a =>
+            NormalizeRelativePath(a) == "fonts/OFL.txt"
+            && a.GetProperty("AssetRole").GetString() == "Primary");
+        Assert.True(oflAsset.ValueKind == JsonValueKind.Object,
+            "fonts/OFL.txt is missing from staticwebassets.build.json");
+        var oflIdentity = oflAsset.GetProperty("Identity").GetString()!;
+        Assert.True(File.Exists(oflIdentity), $"License asset file missing: {oflIdentity}");
+        Assert.Contains("SIL OPEN FONT LICENSE", File.ReadAllText(oflIdentity));
     }
 }
