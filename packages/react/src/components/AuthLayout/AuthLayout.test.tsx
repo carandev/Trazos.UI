@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { AuthLayout } from './index';
+import authLayoutCss from './AuthLayout.css?raw';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
 describe('AuthLayout', () => {
@@ -68,5 +69,9 @@ describe('AuthLayout', () => {
       </AuthLayout>,
     );
     await expectNoA11yViolations(container);
+  });
+
+  it('declares 100vh before 100dvh for Safari < 15.4', () => {
+    expect(authLayoutCss).toMatch(/min-height:\s*100vh;\s*min-height:\s*100dvh;/);
   });
 });

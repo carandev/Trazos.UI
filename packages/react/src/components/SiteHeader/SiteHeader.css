@@ -11,6 +11,7 @@
 }
 
 .trazos-site-header-scrolled {
+    background: rgba(250, 247, 242, 0.88);
     background: color-mix(in srgb, var(--trazos-page) 88%, transparent);
     border-bottom-color: var(--trazos-border);
     -webkit-backdrop-filter: blur(10px);

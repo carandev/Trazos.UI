@@ -178,4 +178,13 @@ public class DescriptionListTests : BunitContext
         Assert.Contains("width: 100%", rule);
         Assert.Contains("box-sizing: border-box", rule);
     }
+
+    [Fact]
+    public void Provides_media_fallback_when_container_queries_are_unsupported()
+    {
+        var items = ItemCss;
+        Assert.Matches(
+            @"@supports not \(container-type: inline-size\)[\s\S]*?@media \(min-width: 26rem\)[\s\S]*?@media \(min-width: 40rem\)[\s\S]*?@media \(min-width: 53rem\)",
+            items);
+    }
 }
