@@ -130,6 +130,10 @@ public partial class DataTable<TItem> : IDataTableSortContext
         ? $"trazos-table-wrapper {StackedClass} {Class}"
         : $"trazos-table-wrapper {Class}";
 
+    private string HeadClass => TableStackedHelper.HasSortHeader(TableHeader)
+        ? "trazos-table-head trazos-table-head-sortable"
+        : "trazos-table-head";
+
     private RenderFragment? RenderHeader()
         => TableHeader is null ? null
         : IsStacked ? TableStackedHelper.WithStackedHeaderRoles(TableHeader)

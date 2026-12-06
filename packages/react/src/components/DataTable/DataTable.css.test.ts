@@ -39,4 +39,11 @@ describe('DataTable stylesheet', () => {
     expect(dataTableCss).toContain('@media');
     expect(dataTableCss).toContain('attr(data-label)');
   });
+
+  it('provides Safari 12-15 fallbacks for :has() and @container', () => {
+    expect(dataTableCss).not.toContain(':has(');
+    expect(dataTableCss).toContain('.trazos-table-head.trazos-table-head-sortable');
+    expect(dataTableCss).toContain('.trazos-table-body .trazos-table-row-empty');
+    expect(dataTableCss).toMatch(/@supports not \(container-type: inline-size\)\s*\{\s*@media \(max-width: 35rem\)/);
+  });
 });
