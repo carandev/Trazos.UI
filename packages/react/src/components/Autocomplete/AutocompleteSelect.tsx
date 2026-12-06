@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTrazosLocalization } from '../../localization';
-import { Autocomplete, type AutocompleteProps } from './Autocomplete';
+import { Autocomplete, createAbortController, type AutocompleteProps } from './Autocomplete';
 
 /**
  * Loads the item of a value that is not in `items`. Receives an `AbortSignal`
@@ -78,7 +78,7 @@ export function AutocompleteSelect<T, V>({
   useEffect(() => {
     const resolve = resolveRef.current;
     if (!needsResolve || !resolve) return;
-    const controller = new AbortController();
+    const controller = createAbortController();
     void (async () => {
       try {
         const item = await resolve(current, controller.signal);

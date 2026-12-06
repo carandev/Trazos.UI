@@ -69,6 +69,27 @@ export interface AutocompleteProps<T> extends Omit<ComponentPropsWithRef<'div'>,
   createTextFormat?: string;
 }
 
+export interface SearchAbortController {
+  readonly signal: AbortSignal;
+  abort: () => void;
+}
+
+/** Creates an `AbortController`, or a minimal signal-aborted fallback in Safari 12.0. */
+export function createAbortController(): SearchAbortController {
+  if (typeof AbortController !== 'undefined') return new AbortController();
+  let aborted = false;
+  return {
+    signal: {
+      get aborted() {
+        return aborted;
+      },
+    } as AbortSignal,
+    abort: () => {
+      aborted = true;
+    },
+  };
+}
+
 export function Autocomplete<T>({
   id,
   label,
@@ -116,7 +137,7 @@ export function Autocomplete<T>({
   const currentSelected = isControlled ? selectedItem : internalSelected;
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const abortRef = useRef<AbortController | null>(null);
+  const abortRef = useRef<SearchAbortController | null>(null);
 
   const cancelSearch = () => {
     clearTimeout(timerRef.current);
@@ -158,7 +179,7 @@ export function Autocomplete<T>({
     return matches.slice(0, Math.max(1, maxResults));
   };
 
-  const runSearch = async (term: string, controller: AbortController) => {
+  const runSearch = async (term: string, controller: SearchAbortController) => {
     const isCurrent = () => abortRef.current === controller && !controller.signal.aborted;
     try {
       const found = Array.from(await search(term, controller.signal));
@@ -194,7 +215,7 @@ export function Autocomplete<T>({
       return;
     }
 
-    const controller = new AbortController();
+    const controller = createAbortController();
     abortRef.current = controller;
     setIsSearching(true);
     if (delay === null) {

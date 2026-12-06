@@ -288,7 +288,13 @@ function ConfirmModal({ options, onConfirm, onCancel }: ConfirmModalProps) {
 
 /** Drops `undefined` fields so they do not override the defaults when spread. */
 function withoutUndefined<O extends object>(options: O): Partial<O> {
-  return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined)) as Partial<O>;
+  const result: Partial<O> = {};
+  for (const [key, value] of Object.entries(options)) {
+    if (value !== undefined) {
+      (result as Record<string, unknown>)[key] = value;
+    }
+  }
+  return result;
 }
 
 /**

@@ -493,4 +493,35 @@ describe('ConfirmDialog (typed confirmation)', () => {
     await ask();
     await expectNoA11yViolations(container);
   });
+
+  it('opens prompt with undefined optional fields when Object.fromEntries is unavailable (Safari 12.0)', async () => {
+    const user = userEvent.setup();
+    const originalFromEntries = Object.fromEntries;
+    Object.fromEntries = undefined as unknown as typeof Object.fromEntries;
+    try {
+      const onResult = vi.fn<(r: PromptResult) => void>();
+      render(
+        <TrazosLocalizationProvider localization={localizationEn}>
+          <ConfirmDialogProvider>
+            <PromptAsker
+              options={{
+                message: 'Provide a reason.',
+                title: undefined,
+                confirmText: undefined,
+              }}
+              onResult={onResult}
+            />
+          </ConfirmDialogProvider>
+        </TrazosLocalizationProvider>,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Prompt' }));
+      expect(screen.getByRole('dialog', { name: 'Confirm action' })).toBeInTheDocument();
+      await user.type(screen.getByRole('textbox', { name: 'Reason' }), 'Valid reason');
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+      expect(onResult).toHaveBeenCalledWith({ confirmed: true, text: 'Valid reason' });
+    } finally {
+      Object.fromEntries = originalFromEntries;
+    }
+  });
 });

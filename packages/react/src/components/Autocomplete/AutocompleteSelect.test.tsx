@@ -303,4 +303,51 @@ describe('AutocompleteSelect', () => {
     await userEvent.type(input, 'Coordinador');
     expect(await screen.findByRole('option', { name: 'Crear «Coordinador»' })).toBeInTheDocument();
   });
+
+  it('resolves an existing value and ignores stale resolution when AbortController is undefined (Safari 12.0)', async () => {
+    vi.stubGlobal('AbortController', undefined);
+    try {
+      let resolveFirst!: (item: Employee | null) => void;
+      const resolveItem = vi
+        .fn<(value: number, signal: AbortSignal) => Promise<Employee | null>>()
+        .mockImplementationOnce(
+          () =>
+            new Promise<Employee | null>((resolve) => {
+              resolveFirst = resolve;
+            }),
+        )
+        .mockResolvedValueOnce(employees[2] ?? null);
+
+      const { rerender } = render(
+        <AutocompleteSelect<Employee, number>
+          label="Employee"
+          items={[]}
+          itemText={(e) => e.name}
+          valueSelector={(e) => e.id}
+          value={2}
+          resolveItem={resolveItem}
+        />,
+      );
+
+      rerender(
+        <AutocompleteSelect<Employee, number>
+          label="Employee"
+          items={[]}
+          itemText={(e) => e.name}
+          valueSelector={(e) => e.id}
+          value={3}
+          resolveItem={resolveItem}
+        />,
+      );
+
+      expect(await screen.findByText('Luisa Fernanda Gil')).toBeInTheDocument();
+
+      resolveFirst(employees[1] ?? null);
+      await new Promise((r) => setTimeout(r, 0));
+      expect(screen.getByText('Luisa Fernanda Gil')).toBeInTheDocument();
+      expect(screen.queryByText('Julián Ospina')).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
