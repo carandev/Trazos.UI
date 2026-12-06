@@ -35,6 +35,11 @@
   "sideEffects": [
     "*.css"
   ],
+  "browserslist": [
+    "defaults",
+    "safari >= 12",
+    "ios_saf >= 12"
+  ],
   "scripts": {
     "test": "node --test \"test/*.test.js\""
   }
