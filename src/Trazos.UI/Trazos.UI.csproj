@@ -78,4 +78,6 @@
     </ItemGroup>
   </Target>
 
+  <Import Project="Trazos.UI.SafariFlexGap.targets" />
+
 </Project>

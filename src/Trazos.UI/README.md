@@ -197,6 +197,10 @@ Starting in 3.8.0, `Trazos.UI` ships **Plus Jakarta Sans** (OFL) self-hosted via
 - `DescriptionList` shows each item as a tile by default. Use `Variant="DescriptionListVariant.Plain"` for the previous label/value grid; `Bordered` only applies to `Plain`.
 - Fields bound with `@bind-Value` inside an `EditForm` now show the validation message on their own. An explicit `Error` still wins.
 
+## Browser support
+
+Supports modern evergreen browsers as well as Safari 12+ and iOS Safari 12+.
+
 ## License
 
 MIT
