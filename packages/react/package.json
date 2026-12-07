@@ -38,8 +38,13 @@
   "sideEffects": [
     "*.css"
   ],
+  "browserslist": [
+    "defaults",
+    "safari >= 12",
+    "ios_saf >= 12"
+  ],
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/check-css-classes.mjs && node scripts/check-dist-fonts.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/check-css-classes.mjs && node scripts/check-dist-fonts.mjs && node scripts/check-safari-compat.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
