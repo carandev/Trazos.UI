@@ -392,4 +392,51 @@ describe('Autocomplete', () => {
     );
     await expectNoA11yViolations(selected.container);
   });
+
+  it('loads async results and ignores stale responses when AbortController is undefined (Safari 12.0)', async () => {
+    vi.stubGlobal('AbortController', undefined);
+    let resolveFirst!: (items: Fruit[]) => void;
+    let resolveSecond!: (items: Fruit[]) => void;
+    const search = vi
+      .fn<AutocompleteSearchFn<Fruit>>()
+      .mockImplementationOnce(
+        () =>
+          new Promise<Fruit[]>((resolve) => {
+            resolveFirst = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise<Fruit[]>((resolve) => {
+            resolveSecond = resolve;
+          }),
+      );
+
+    const user = setup();
+    render(<Autocomplete label="Fruit" searchFn={search} itemText={fruitText} />);
+    const input = screen.getByRole('combobox');
+
+    await user.type(input, 'ap');
+    await flush();
+    expect(search).toHaveBeenCalledTimes(1);
+
+    await user.type(input, 'p');
+    await flush();
+    expect(search).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      resolveSecond(fruits.slice(0, 1));
+      await Promise.resolve();
+    });
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    expect(screen.getByRole('option')).toHaveTextContent('Apple');
+
+    // Resolving the superseded first search must not overwrite the newer results.
+    await act(async () => {
+      resolveFirst(fruits.slice(1, 3));
+      await Promise.resolve();
+    });
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    expect(screen.getByRole('option')).toHaveTextContent('Apple');
+  });
 });

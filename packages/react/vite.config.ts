@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import type { Plugin } from 'vite';
+import postcssSafariFlexGap from './scripts/postcss-safari-flex-gap.mjs';
 
 const external = [/^react($|\/)/, /^react-dom($|\/)/];
 
@@ -47,8 +48,12 @@ export default defineConfig({
     // `color-scheme` into custom-property hacks) and no minification, so the
     // shipped tokens are byte-for-byte the ones in packages/tokens.
     transformer: 'postcss',
+    postcss: {
+      plugins: [postcssSafariFlexGap()],
+    },
   },
   build: {
+    target: ['es2018', 'safari12'],
     cssMinify: false,
     lib: {
       entry: 'src/index.ts',

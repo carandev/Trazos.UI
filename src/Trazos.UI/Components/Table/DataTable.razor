@@ -12,7 +12,7 @@
         <table class="trazos-table" role="@(IsStacked ? "table" : null)" aria-label="@AriaLabel">
             @if (TableHeader != null)
             {
-                <thead class="trazos-table-head" role="@(IsStacked ? "rowgroup" : null)">
+                <thead class="@HeadClass" role="@(IsStacked ? "rowgroup" : null)">
                     <tr role="@(IsStacked ? "row" : null)">
                         @RenderHeader()
                         @if (RowActions != null)
@@ -39,7 +39,7 @@
                 }
                 else if (Items == null || !Items.Any())
                 {
-                    <tr role="@(IsStacked ? "row" : null)">
+                    <tr class="trazos-table-row-empty" role="@(IsStacked ? "row" : null)">
                         <td colspan="100" class="trazos-table-empty" role="@(IsStacked ? "cell" : null)">
                             @if (EmptyContent != null)
                             {

@@ -70,3 +70,7 @@ npm publishing uses [Trusted Publishing](https://docs.npmjs.com/trusted-publishe
 ## License
 
 MIT
+
+## Browser support
+
+Supports modern evergreen browsers as well as Safari 12+ and iOS Safari 12+ (with build-time flex `gap` fallbacks, ES2018/Safari 12 JS lowering, and `@supports` CSS fallbacks).

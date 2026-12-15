@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { RadioCardGroup, type RadioCardOption } from './index';
+import radioCardCss from './RadioCardGroup.css?raw';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
 type Plan = 'basic' | 'pro';
@@ -128,5 +129,11 @@ describe('RadioCardGroup', () => {
       <RadioCardGroup label="Plan" options={options} defaultValue="pro" error="Pick one" required />,
     );
     await expectNoA11yViolations(container);
+  });
+
+  it('guards :has(:focus-visible) with :focus-within fallback for Safari < 15.4', () => {
+    expect(radioCardCss).toContain('.trazos-radio-card:focus-within');
+    expect(radioCardCss).toContain('@supports selector(:has(*))');
+    expect(radioCardCss).not.toMatch(/^\s*\.trazos-radio-card:has\(/m);
   });
 });

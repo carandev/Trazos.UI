@@ -23,5 +23,5 @@ export function createThemeScript({
 }: ThemeOptions = {}): string {
   // Escaping < means no value can close the surrounding script tag.
   const config = JSON.stringify({ key: storageKey, colors }).replace(/</g, '\\u003c');
-  return `(function(){var c=${config},r=document.documentElement,m=window.matchMedia('(prefers-color-scheme: dark)');function s(){try{var v=localStorage.getItem(c.key);return v==='dark'||v==='light'?v:null}catch(e){return null}}function a(t){r.setAttribute('data-theme',t);var e=document.querySelector('meta[name="theme-color"]');if(e)e.setAttribute('content',c.colors[t])}a(s()||(m.matches?'dark':'light'));m.addEventListener('change',function(e){if(!s())a(e.matches?'dark':'light')})})()`;
+  return `(function(){var c=${config},r=document.documentElement,m=window.matchMedia('(prefers-color-scheme: dark)');function s(){try{var v=localStorage.getItem(c.key);return v==='dark'||v==='light'?v:null}catch(e){return null}}function a(t){r.setAttribute('data-theme',t);var e=document.querySelector('meta[name="theme-color"]');if(e)e.setAttribute('content',c.colors[t])}a(s()||(m.matches?'dark':'light'));var l=function(e){if(!s())a(e.matches?'dark':'light')};if(typeof m.addEventListener==='function')m.addEventListener('change',l);else if(typeof m.addListener==='function')m.addListener(l)})()`;
 }

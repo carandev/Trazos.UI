@@ -98,6 +98,23 @@ function extractHeaderLabels(header: ReactNode): (string | undefined)[] {
   return labels;
 }
 
+function hasSortHeader(header: ReactNode): boolean {
+  for (const child of Children.toArray(header)) {
+    if (!isValidElement<{ children?: ReactNode; className?: string }>(child)) continue;
+    if (child.type === SortHeader) return true;
+    if (
+      typeof child.props.className === 'string' &&
+      child.props.className.split(/\s+/).includes('trazos-sort-header')
+    ) {
+      return true;
+    }
+    if (child.props.children != null && hasSortHeader(child.props.children)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 type CellElementProps = {
   children?: ReactNode;
   role?: string;
@@ -200,6 +217,7 @@ export function DataTable<T>({
     () => (isStacked ? extractHeaderLabels(tableHeader) : []),
     [isStacked, tableHeader],
   );
+  const isSortableHeader = useMemo(() => hasSortHeader(tableHeader), [tableHeader]);
 
   const sortContext = useMemo<DataTableSortContextValue>(
     () => ({
@@ -235,7 +253,7 @@ export function DataTable<T>({
     ));
   } else if (items == null || items.length === 0) {
     body = (
-      <tr role={isStacked ? 'row' : undefined}>
+      <tr className="trazos-table-row-empty" role={isStacked ? 'row' : undefined}>
         <td colSpan={100} className="trazos-table-empty" role={isStacked ? 'cell' : undefined}>
           {emptyContent ?? (
             <p className="trazos-table-empty-text">{emptyMessage ?? localization.tableEmptyMessage}</p>
@@ -287,7 +305,7 @@ export function DataTable<T>({
           <DataTableSortContext value={sortContext}>
             <table className="trazos-table" role={isStacked ? 'table' : undefined} aria-label={ariaLabel}>
               {tableHeader != null && (
-                <thead className="trazos-table-head" role={isStacked ? 'rowgroup' : undefined}>
+                <thead className={cx('trazos-table-head', isSortableHeader && 'trazos-table-head-sortable')} role={isStacked ? 'rowgroup' : undefined}>
                   <tr role={isStacked ? 'row' : undefined}>
                     {isStacked ? decorateStackedNodes(tableHeader, [], false) : tableHeader}
                     {hasActions && (

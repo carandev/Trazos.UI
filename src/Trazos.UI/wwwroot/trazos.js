@@ -18,9 +18,9 @@ function isInViewport(element) {
 
 export function unwatchReveal(element) {
     if (!revealCallbacks.delete(element)) return;
-    revealObserver?.unobserve(element);
+    if (revealObserver !== null) revealObserver.unobserve(element);
     if (revealCallbacks.size === 0) {
-        revealObserver?.disconnect();
+        if (revealObserver !== null) revealObserver.disconnect();
         revealObserver = null;
     }
 }
@@ -38,14 +38,16 @@ export function watchReveal(element) {
     element.setAttribute(revealState, 'pending');
 
     // No threshold: an element taller than the viewport might never reach one.
-    revealObserver ??= new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            const reveal = revealCallbacks.get(entry.target);
-            unwatchReveal(entry.target);
-            reveal?.();
-        }
-    }, { rootMargin: '0px 0px -10% 0px' });
+    if (revealObserver === null) {
+        revealObserver = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                const reveal = revealCallbacks.get(entry.target);
+                unwatchReveal(entry.target);
+                if (reveal) reveal();
+            }
+        }, { rootMargin: '0px 0px -10% 0px' });
+    }
     revealCallbacks.set(element, () => element.setAttribute(revealState, 'visible'));
     revealObserver.observe(element);
 }
@@ -137,7 +139,8 @@ function systemTheme() {
 
 function applyTheme(theme, colors) {
     document.documentElement.setAttribute('data-theme', theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors[theme]);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta !== null) meta.setAttribute('content', colors[theme]);
 }
 
 function currentTheme() {
@@ -150,9 +153,12 @@ function currentTheme() {
  * Returns the current theme.
  */
 export function watchTheme(dotnet, key, colors) {
-    stopWatchingTheme?.();
+    if (stopWatchingTheme !== null) stopWatchingTheme();
     const root = document.documentElement;
-    if (!root.hasAttribute('data-theme')) applyTheme(readStoredTheme(key) ?? systemTheme(), colors);
+    if (!root.hasAttribute('data-theme')) {
+        const stored = readStoredTheme(key);
+        applyTheme(stored !== null ? stored : systemTheme(), colors);
+    }
 
     const observer = new MutationObserver(() => dotnet.invokeMethodAsync('OnThemeChanged', currentTheme()));
     observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
@@ -161,7 +167,11 @@ export function watchTheme(dotnet, key, colors) {
     const onSystemChange = (event) => {
         if (readStoredTheme(key) === null) applyTheme(event.matches ? 'dark' : 'light', colors);
     };
-    media.addEventListener('change', onSystemChange);
+    if (typeof media.addEventListener === 'function') {
+        media.addEventListener('change', onSystemChange);
+    } else if (typeof media.addListener === 'function') {
+        media.addListener(onSystemChange);
+    }
 
     const onStorage = (event) => {
         if (event.key === key) applyTheme(isTheme(event.newValue) ? event.newValue : systemTheme(), colors);
@@ -170,7 +180,11 @@ export function watchTheme(dotnet, key, colors) {
 
     stopWatchingTheme = () => {
         observer.disconnect();
-        media.removeEventListener('change', onSystemChange);
+        if (typeof media.removeEventListener === 'function') {
+            media.removeEventListener('change', onSystemChange);
+        } else if (typeof media.removeListener === 'function') {
+            media.removeListener(onSystemChange);
+        }
         window.removeEventListener('storage', onStorage);
         stopWatchingTheme = null;
     };
@@ -178,7 +192,7 @@ export function watchTheme(dotnet, key, colors) {
 }
 
 export function unwatchTheme() {
-    stopWatchingTheme?.();
+    if (stopWatchingTheme !== null) stopWatchingTheme();
 }
 
 /** Applies a theme and remembers it, so the system no longer decides. */
@@ -294,7 +308,8 @@ export function watchSiteHeader(header, dotnet) {
     const onKeyDown = (event) => {
         if (event.key !== 'Escape' || header.querySelector('.trazos-site-header-nav-open') === null) return;
         dotnet.invokeMethodAsync('CloseMenu');
-        header.querySelector('.trazos-site-header-toggle')?.focus();
+        const toggle = header.querySelector('.trazos-site-header-toggle');
+        if (toggle !== null) toggle.focus();
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -306,7 +321,8 @@ export function watchSiteHeader(header, dotnet) {
 }
 
 export function unwatchSiteHeader(header) {
-    siteHeaders.get(header)?.();
+    const stop = siteHeaders.get(header);
+    if (stop) stop();
     siteHeaders.delete(header);
 }
 
@@ -333,7 +349,8 @@ export function watchScrollSpy(dotnet, ids) {
 }
 
 export function unwatchScrollSpy(handle) {
-    scrollSpies.get(handle)?.disconnect();
+    const observer = scrollSpies.get(handle);
+    if (observer) observer.disconnect();
     scrollSpies.delete(handle);
 }
 
@@ -343,7 +360,7 @@ export function unwatchScrollSpy(handle) {
  */
 export function focusFirstInvalid(formId) {
     const form = document.getElementById(formId);
-    const invalid = form?.querySelector('[aria-invalid="true"], .invalid');
+    const invalid = form ? form.querySelector('[aria-invalid="true"], .invalid') : null;
     if (!invalid) {
         return;
     }
@@ -351,7 +368,7 @@ export function focusFirstInvalid(formId) {
     const target = invalid.matches('input, select, textarea, button, [tabindex]')
         ? invalid
         : invalid.querySelector('input, select, textarea, button, [tabindex]');
-    target?.focus();
+    if (target) target.focus();
 }
 
 /* Clickable cards --------------------------------------------------------- */

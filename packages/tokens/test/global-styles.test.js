@@ -117,10 +117,22 @@ test('the AppShell sidebar and its content share one opt-in font token that inhe
 });
 
 test('applies the UI/sans font to body at zero specificity so app rules win', () => {
-  const bodyRules = rulesDeclaring('font-family').filter((rule) => rule.selector.includes('body'));
+  const bodyRules = rulesDeclaring('font-family').filter(
+    (rule) => rule.selector.includes('body') && !rule.context.some((at) => /@supports\s+not\s+\(inset:\s*0\)/.test(at)),
+  );
   assert.ok(bodyRules.length > 0, 'no rule sets font-family on body');
   for (const rule of bodyRules) {
     assert.equal(rule.selector.trim(), ':where(body)', `"${rule.selector}" can override app body font rules`);
     assert.match(rule.body, /font-family:\s*var\(--trazos-font-ui,\s*var\(--trazos-font-sans\)\)/);
   }
+});
+
+test('provides a body font fallback for Safari < 14.1 guarded by @supports not (inset: 0)', () => {
+  const fallbackRules = rulesDeclaring('font-family').filter(
+    (rule) =>
+      rule.selector.trim() === 'body' &&
+      rule.context.some((at) => /@supports\s+not\s+\(inset:\s*0\)/.test(at)),
+  );
+  assert.equal(fallbackRules.length, 1, 'expected one @supports not (inset: 0) body font fallback');
+  assert.match(fallbackRules[0].body, /font-family:\s*var\(--trazos-font-ui,\s*var\(--trazos-font-sans\)\)/);
 });

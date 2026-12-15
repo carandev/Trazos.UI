@@ -25,7 +25,12 @@
     }
 
     apply(stored() || (system.matches ? 'dark' : 'light'));
-    system.addEventListener('change', function (event) {
+    var onChange = function (event) {
         if (!stored()) apply(event.matches ? 'dark' : 'light');
-    });
+    };
+    if (typeof system.addEventListener === 'function') {
+        system.addEventListener('change', onChange);
+    } else if (typeof system.addListener === 'function') {
+        system.addListener(onChange);
+    }
 })();

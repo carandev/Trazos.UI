@@ -297,4 +297,24 @@ public class DataTableTests : BunitContext
         Assert.Contains("@media", css);
         Assert.Contains("attr(data-label)", css);
     }
+
+    [Fact]
+    public void Marks_sortable_thead_and_empty_row_and_provides_Safari_12_CSS_fallbacks()
+    {
+        var sortable = Render<EmployeeTable>();
+        Assert.Contains("trazos-table-head-sortable", sortable.Find("thead").ClassList);
+
+        var plain = Render<DataTable<string>>(p => p
+            .Add(x => x.Items, Array.Empty<string>())
+            .Add(x => x.TableHeader, b => b.AddMarkupContent(0, "<th>Name</th>"))
+            .Add(x => x.RowTemplate, item => b => b.AddContent(0, item)));
+        Assert.DoesNotContain("trazos-table-head-sortable", plain.Find("thead").ClassList);
+        Assert.Contains("trazos-table-row-empty", plain.Find("tbody tr").ClassList);
+
+        var css = File.ReadAllText(RepoPaths.File("src/Trazos.UI/Components/Table/DataTable.razor.css"));
+        Assert.DoesNotContain(":has(", css);
+        Assert.Contains(".trazos-table-head.trazos-table-head-sortable", css);
+        Assert.Contains(".trazos-table-body .trazos-table-row-empty", css);
+        Assert.Matches(@"@supports not \(container-type: inline-size\)\s*\{\s*@media \(max-width: 35rem\)", css);
+    }
 }

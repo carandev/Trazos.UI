@@ -7,6 +7,12 @@
     font-family: var(--trazos-font-ui, var(--trazos-font-sans));
 }
 
+@supports not (inset: 0) {
+    body {
+        font-family: var(--trazos-font-ui, var(--trazos-font-sans));
+    }
+}
+
 /* ==========================================================================
    Base utility classes
    ========================================================================== */

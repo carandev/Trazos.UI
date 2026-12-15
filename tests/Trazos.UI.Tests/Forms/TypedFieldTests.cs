@@ -112,4 +112,13 @@ public class TypedFieldTests : BunitContext
         Assert.Equal(2, picked);
         Assert.Equal("Pick one", cut.Find(".trazos-radio-cards-error").TextContent);
     }
+
+    [Fact]
+    public void Radio_card_group_CSS_guards_has_focus_visible_with_focus_within_fallback()
+    {
+        var css = File.ReadAllText(RepoPaths.File("src/Trazos.UI/Components/RadioCard/RadioCardGroup.razor.css"));
+        Assert.Contains(".trazos-radio-card:focus-within", css);
+        Assert.Contains("@supports selector(:has(*))", css);
+        Assert.DoesNotMatch(@"(?m)^\s*\.trazos-radio-card:has\(", css);
+    }
 }

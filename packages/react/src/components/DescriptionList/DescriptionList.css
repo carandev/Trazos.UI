@@ -247,3 +247,39 @@
         grid-column: span 3;
     }
 }
+
+@supports not (container-type: inline-size) {
+    @media (min-width: 26rem) {
+        .trazos-dl-span-2,
+        .trazos-dl-span-3,
+        .trazos-dl-span-4 {
+            grid-column: span 2;
+        }
+
+        .trazos-dl-cols-1 .trazos-dl-item {
+            grid-column: auto;
+        }
+    }
+
+    @media (min-width: 40rem) {
+        .trazos-dl-span-3,
+        .trazos-dl-span-4 {
+            grid-column: span 3;
+        }
+
+        .trazos-dl-cols-2 .trazos-dl-span-3,
+        .trazos-dl-cols-2 .trazos-dl-span-4 {
+            grid-column: span 2;
+        }
+    }
+
+    @media (min-width: 53rem) {
+        .trazos-dl-span-4 {
+            grid-column: span 4;
+        }
+
+        .trazos-dl-cols-3 .trazos-dl-span-4 {
+            grid-column: span 3;
+        }
+    }
+}

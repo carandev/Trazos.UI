@@ -7,8 +7,15 @@ const css = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8');
 function block(selector) {
   const start = css.indexOf(`${selector} {`);
   assert.notEqual(start, -1, `missing ${selector} block`);
-  const end = css.indexOf('\n}', start);
-  return css.slice(start, end);
+  let depth = 0;
+  for (let i = start; i < css.length; i += 1) {
+    if (css[i] === '{') depth += 1;
+    else if (css[i] === '}') {
+      depth -= 1;
+      if (depth === 0) return css.slice(start, i + 1);
+    }
+  }
+  assert.fail(`unclosed ${selector} block`);
 }
 
 function declaredTokens(source) {
@@ -89,6 +96,52 @@ test('dark background tints are opaque, like the light ones', () => {
     return /rgba\(|hsla\(|transparent|\/\s*0?\.\d/.test(value);
   });
   assert.deepEqual(translucent, []);
+});
+
+function srgbMixHex(accentHex, percent, surfaceHex) {
+  const a = accentHex.replace('#', '');
+  const s = surfaceHex.replace('#', '');
+  const p = percent / 100;
+  const channels = [0, 2, 4].map((offset) => {
+    const ac = parseInt(a.slice(offset, offset + 2), 16);
+    const sc = parseInt(s.slice(offset, offset + 2), 16);
+    return Math.round(ac * p + sc * (1 - p))
+      .toString(16)
+      .padStart(2, '0')
+      .toUpperCase();
+  });
+  return `#${channels.join('')}`;
+}
+
+test('dark base block uses precomputed #RRGGBB hex instead of color-mix() for Safari < 16.2', () => {
+  const darkBlock = block('[data-theme="dark"]');
+  assert.doesNotMatch(darkBlock, /color-mix\(/, 'base [data-theme="dark"] must not use color-mix()');
+
+  const supportsMatch = css.match(
+    /@supports\s*\(color:\s*color-mix\(in srgb,\s*#000,\s*#fff\)\)\s*{\s*\[data-theme="dark"\]\s*{([^}]*)}/,
+  );
+  assert.ok(supportsMatch, 'missing @supports (color: color-mix(in srgb, #000, #fff)) [data-theme="dark"] block');
+
+  // Verify the @supports block stays inside @media not print
+  const printIdx = css.indexOf('@media not print');
+  const supportsIdx = css.indexOf('@supports (color: color-mix(in srgb, #000, #fff))');
+  assert.ok(printIdx !== -1 && supportsIdx > printIdx, '@supports color-mix block must sit inside @media not print');
+
+  const supportsBody = supportsMatch[1];
+  const colorMixDecls = [...supportsBody.matchAll(/(--trazos-[a-z0-9-]+)\s*:\s*color-mix\(in srgb,\s*(#[0-9A-Fa-f]{6})\s+(\d+)%,\s*var\(--trazos-surface\)\)\s*;/g)];
+  assert.equal(colorMixDecls.length, 15, 'expected 15 color-mix() overrides in @supports block');
+
+  const surfaceHex = tokenValue(darkBlock, '--trazos-surface');
+  for (const [, token, accentHex, percentStr] of colorMixDecls) {
+    const expectedHex = srgbMixHex(accentHex, Number(percentStr), surfaceHex);
+    const actualHex = tokenValue(darkBlock, token);
+    assert.equal(actualHex, expectedHex, `${token} base dark value should be ${expectedHex}, got ${actualHex}`);
+  }
+});
+
+test('declares Safari >= 12 browserslist target in package.json', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.deepEqual(pkg.browserslist, ['defaults', 'safari >= 12', 'ios_saf >= 12']);
 });
 
 const scrollbarTokens = [

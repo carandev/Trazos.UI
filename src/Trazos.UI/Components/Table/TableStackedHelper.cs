@@ -42,6 +42,106 @@ internal static partial class TableStackedHelper
         return labels;
     }
 
+    public static bool HasSortHeader(RenderFragment? header)
+    {
+        if (header is null)
+        {
+            return false;
+        }
+
+        var builder = new RenderTreeBuilder();
+        header(builder);
+        var frames = builder.GetFrames();
+        return ContainsSortHeader(frames.Array, 0, frames.Count);
+    }
+
+    private static bool ContainsSortHeader(RenderTreeFrame[] frames, int start, int end)
+    {
+        int i = start;
+        while (i < end)
+        {
+            ref readonly var frame = ref frames[i];
+            switch (frame.FrameType)
+            {
+                case RenderTreeFrameType.Component:
+                {
+                    int subtreeEnd = i + frame.ComponentSubtreeLength;
+                    if (frame.ComponentType == typeof(SortHeader))
+                    {
+                        return true;
+                    }
+
+                    for (int j = i + 1; j < subtreeEnd; j++)
+                    {
+                        if (frames[j].FrameType == RenderTreeFrameType.Attribute &&
+                            string.Equals(frames[j].AttributeName, "ChildContent", StringComparison.Ordinal) &&
+                            frames[j].AttributeValue is RenderFragment childContent &&
+                            HasSortHeader(childContent))
+                        {
+                            return true;
+                        }
+                    }
+
+                    i = subtreeEnd;
+                    break;
+                }
+                case RenderTreeFrameType.Element:
+                {
+                    int subtreeEnd = i + frame.ElementSubtreeLength;
+                    if (string.Equals(frame.ElementName, "th", StringComparison.OrdinalIgnoreCase))
+                    {
+                        int attrIdx = i + 1;
+                        while (attrIdx < subtreeEnd && frames[attrIdx].FrameType == RenderTreeFrameType.Attribute)
+                        {
+                            if (string.Equals(frames[attrIdx].AttributeName, "class", StringComparison.OrdinalIgnoreCase) &&
+                                frames[attrIdx].AttributeValue?.ToString() is { } cls &&
+                                cls.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains("trazos-sort-header", StringComparer.Ordinal))
+                            {
+                                return true;
+                            }
+
+                            attrIdx++;
+                        }
+                    }
+
+                    if (ContainsSortHeader(frames, i + 1, subtreeEnd))
+                    {
+                        return true;
+                    }
+
+                    i = subtreeEnd;
+                    break;
+                }
+                case RenderTreeFrameType.Region:
+                {
+                    int subtreeEnd = i + frame.RegionSubtreeLength;
+                    if (ContainsSortHeader(frames, i + 1, subtreeEnd))
+                    {
+                        return true;
+                    }
+
+                    i = subtreeEnd;
+                    break;
+                }
+                case RenderTreeFrameType.Markup:
+                {
+                    if (frame.MarkupContent.Contains("trazos-sort-header", StringComparison.Ordinal))
+                    {
+                        return true;
+                    }
+
+                    i++;
+                    break;
+                }
+                default:
+                    i++;
+                    break;
+            }
+        }
+
+        return false;
+    }
+
     private static void CollectHeaderLabels(RenderTreeFrame[] frames, int start, int end, List<string?> labels)
     {
         int i = start;

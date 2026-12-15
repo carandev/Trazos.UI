@@ -8,9 +8,15 @@
     z-index: 1;
     width: 84px;
     height: 24px;
-    background: var(--trazos-tape-color, color-mix(in srgb, var(--trazos-gold-tint-border) 80%, transparent));
+    background: var(--trazos-tape-color, rgba(245, 211, 132, 0.8));
     transform: var(--trazos-tape-offset, translateX(0)) rotate(var(--trazos-tape-rotate, -3deg));
     pointer-events: none;
+}
+
+@supports (color: color-mix(in srgb, #000, #fff)) {
+    .trazos-tape {
+        background: var(--trazos-tape-color, color-mix(in srgb, var(--trazos-gold-tint-border) 80%, transparent));
+    }
 }
 
 .trazos-tape-top {

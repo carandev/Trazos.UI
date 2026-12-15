@@ -657,4 +657,36 @@ describe('DataTable stacked mode', () => {
     expect(graceCells?.[0]).toHaveAttribute('data-label', 'Identity');
     expect(graceCells?.[1]).toHaveAttribute('data-label', 'Amount');
   });
+
+  it('marks sortable table heads with trazos-table-head-sortable and empty rows with trazos-table-row-empty', () => {
+    const sortable = render(
+      <DataTable
+        items={people}
+        tableHeader={
+          <>
+            <SortHeader field="name">Name</SortHeader>
+            <th>Role</th>
+          </>
+        }
+        rowTemplate={row}
+      />,
+    );
+    expect(sortable.container.querySelector('thead')).toHaveClass('trazos-table-head', 'trazos-table-head-sortable');
+
+    const plain = render(
+      <DataTable
+        items={[]}
+        tableHeader={
+          <>
+            <th>Name</th>
+            <th>Role</th>
+          </>
+        }
+        rowTemplate={row}
+      />,
+    );
+    expect(plain.container.querySelector('thead')).toHaveClass('trazos-table-head');
+    expect(plain.container.querySelector('thead')).not.toHaveClass('trazos-table-head-sortable');
+    expect(plain.container.querySelector('tbody tr')).toHaveClass('trazos-table-row-empty');
+  });
 });

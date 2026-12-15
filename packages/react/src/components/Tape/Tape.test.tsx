@@ -44,6 +44,11 @@ describe('Tape', () => {
     expect(tapeCss).toMatch(/prefers-reduced-motion: no-preference/);
   });
 
+  it('provides an rgba fallback before @supports color-mix()', () => {
+    expect(tapeCss).toMatch(/background:\s*var\(--trazos-tape-color,\s*rgba\(/);
+    expect(tapeCss).toContain('@supports (color: color-mix(in srgb, #000, #fff))');
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = render(<Tape />);
     await expectNoA11yViolations(container);

@@ -130,6 +130,9 @@ describe('DescriptionList', () => {
     expect(items[3]).toHaveClass('trazos-dl-span-4');
     expect(items[4]?.className).not.toMatch(/trazos-dl-span/);
     expect(listCss).toMatch(/@container trazos-dl \(min-width: 26rem\) \{[\s\S]*?\.trazos-dl-span-2/);
+    expect(listCss).toMatch(
+      /@supports not \(container-type: inline-size\)[\s\S]*?@media \(min-width: 26rem\)[\s\S]*?@media \(min-width: 40rem\)[\s\S]*?@media \(min-width: 53rem\)/,
+    );
   });
 
   it('tints a highlighted item olive and lets a tone override it', () => {

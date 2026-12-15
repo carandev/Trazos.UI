@@ -78,9 +78,15 @@
     border: 0;
 }
 
-.trazos-radio-card:has(.trazos-radio-card-input:focus-visible) {
+.trazos-radio-card:focus-within {
     outline: 2px solid var(--trazos-focus);
     outline-offset: 2px;
+}
+
+@supports selector(:has(*)) {
+    .trazos-radio-card:focus-within:not(:has(.trazos-radio-card-input:focus-visible)) {
+        outline: none;
+    }
 }
 
 .trazos-radio-card-icon {

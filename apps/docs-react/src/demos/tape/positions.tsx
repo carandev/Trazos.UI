@@ -17,7 +17,7 @@ export default function Demo() {
         top-right
       </Card>
       <Card style={{ position: 'relative' }}>
-        <Tape color="color-mix(in srgb, var(--trazos-sky-border) 70%, transparent)" />
+        <Tape color="rgba(197, 212, 232, 0.7)" />
         {t('Custom color', 'Color propio')}
       </Card>
     </div>

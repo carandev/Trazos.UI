@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SiteHeader, type SiteHeaderProps } from './SiteHeader';
+import siteHeaderCss from './SiteHeader.css?raw';
 import { useScrollSpy } from './useScrollSpy';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
@@ -127,6 +128,10 @@ describe('SiteHeader', () => {
     await expectNoA11yViolations(container);
     await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
     await expectNoA11yViolations(container);
+  });
+
+  it('declares an rgba fallback before color-mix() when scrolled', () => {
+    expect(siteHeaderCss).toMatch(/\.trazos-site-header-scrolled\s*\{[\s\S]*?background:\s*rgba\([^;]+;\s*background:\s*color-mix\(/);
   });
 });
 

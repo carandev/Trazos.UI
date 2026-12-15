@@ -24,6 +24,20 @@ function stubSystem() {
   }));
 }
 
+function stubLegacySystem() {
+  vi.stubGlobal('MediaQueryList', undefined);
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    get matches() {
+      return systemDark;
+    },
+    media: query,
+    addEventListener: undefined,
+    removeEventListener: undefined,
+    addListener: (listener: ChangeListener) => mediaListeners.add(listener),
+    removeListener: (listener: ChangeListener) => mediaListeners.delete(listener),
+  }));
+}
+
 function setSystem(dark: boolean) {
   systemDark = dark;
   for (const listener of mediaListeners) listener({ matches: dark });
@@ -162,6 +176,35 @@ describe('useTheme', () => {
     unmount();
     expect(mediaListeners.size).toBe(0);
   });
+
+  it('works with Safari 12-13 MediaQueryList (addListener/removeListener only, no MediaQueryList global)', async () => {
+    stubLegacySystem();
+    expect(window.MediaQueryList).toBeUndefined();
+
+    const { result, unmount, rerender } = renderHook(
+      ({ storageKey }: { storageKey: string }) => useTheme({ storageKey }),
+      { initialProps: { storageKey: 'trazos-theme' } },
+    );
+
+    expect(mediaListeners.size).toBe(1);
+    await waitFor(() => {
+      expect(result.current.theme).toBe('light');
+    });
+
+    act(() => {
+      setSystem(true);
+    });
+    await waitFor(() => {
+      expect(result.current.theme).toBe('dark');
+    });
+
+    // Switching storageKey re-subscribes and cleans up the previous listener via removeListener.
+    rerender({ storageKey: 'trazos-theme-alt' });
+    expect(mediaListeners.size).toBe(1);
+
+    unmount();
+    expect(mediaListeners.size).toBe(0);
+  });
 });
 
 describe('ThemeToggle', () => {
@@ -265,5 +308,16 @@ describe('createThemeScript', () => {
     systemDark = true;
     runScript(createThemeScript());
     expect(root.dataset.theme).toBe('dark');
+  });
+
+  it('works with Safari 12-13 MediaQueryList (addListener only, no MediaQueryList global)', () => {
+    stubLegacySystem();
+    expect(window.MediaQueryList).toBeUndefined();
+    systemDark = true;
+    runScript(createThemeScript());
+    expect(root.dataset.theme).toBe('dark');
+    expect(mediaListeners.size).toBe(1);
+    setSystem(false);
+    expect(root.dataset.theme).toBe('light');
   });
 });

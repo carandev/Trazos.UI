@@ -22,7 +22,10 @@
 .trazos-photo-frame-sheet::before {
     content: '';
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: -1;
     background: var(--trazos-gold-tint-border);
     border: 1.5px solid var(--trazos-gold-tint-border);

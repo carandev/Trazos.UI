@@ -237,6 +237,10 @@ Override any `--trazos-*` token after importing `styles.css`. Light values go in
 - `TextInput` takes text `prefix` / `suffix`, so the native RDFa `prefix` attribute is no longer accepted.
 - `DescriptionList` shows each item as a tile by default. Use `variant="plain"` for the previous label/value grid; `bordered` only applies to `plain`.
 
+## Browser support
+
+Supports modern evergreen browsers as well as Safari 12+ and iOS Safari 12+ (matching `"browserslist": ["defaults", "safari >= 12", "ios_saf >= 12"]`).
+
 ## License
 
 MIT
