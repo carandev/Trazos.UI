@@ -1,0 +1,11 @@
+/* ========================================
+   FORM WIZARD - Trazos UI
+   ======================================== */
+
+.trazos-form-wizard ::deep > .trazos-stepper {
+    margin-bottom: var(--trazos-space-lg);
+}
+
+.trazos-form-wizard ::deep .trazos-form-actions {
+    margin-top: var(--trazos-space-lg);
+}

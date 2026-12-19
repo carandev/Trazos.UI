@@ -1,0 +1,24 @@
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Forms
+
+<FormWizard Model="Data" OnValidSubmit="Finish" Label="New employee">
+    <FormWizardStep Title="Person"><TextInput Id="name" @bind-Value="Data.Name" /></FormWizardStep>
+    <FormWizardStep Title="Job" Validate="ValidateJob"><TextInput Id="job" @bind-Value="Data.Job" /></FormWizardStep>
+</FormWizard>
+
+@code {
+    public sealed class Employee
+    {
+        [Required(ErrorMessage = "Name is required.")]
+        public string? Name { get; set; }
+
+        [Required(ErrorMessage = "Job is required.")]
+        public string? Job { get; set; }
+    }
+
+    [Parameter] public Employee Data { get; set; } = new();
+    [Parameter] public Func<Task<bool>>? ValidateJob { get; set; }
+    [Parameter] public Func<Task> OnFinish { get; set; } = () => Task.CompletedTask;
+
+    private Task Finish() => OnFinish();
+}

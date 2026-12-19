@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<IPromptDialogService>(sp =>
             sp.GetRequiredService<IDialogService>() as IPromptDialogService ?? new DialogService());
         services.TryAddScoped<IThemeService, ThemeService>();
+        services.TryAddScoped<IToastService, ToastService>();
 
         return services;
     }

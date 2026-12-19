@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Trazos.UI.Components;
 
@@ -14,7 +15,7 @@ namespace Trazos.UI.Components;
 /// culture (the <see cref="Culture"/> parameter or the culture of the
 /// registered <see cref="TrazosLocalization"/>) it shows a text box that reads
 /// and writes the date the way the culture writes it, such as
-/// <c>27/11/2026</c> in <c>es-CO</c>. <see cref="Native"/> keeps the native
+/// <c>27/11/2026</c> in <c>es-CO</c>, with a button that opens a calendar in that culture. <see cref="Native"/> keeps the native
 /// picker even with a culture. <see cref="MonthOnly"/> turns it into a month
 /// picker that binds the first day of the month. A <c>DateTime</c> keeps its
 /// time of day when the date changes.
@@ -65,6 +66,10 @@ public partial class DateInput<TValue> : FormFieldBase<TValue>
     /// <summary>Keeps the native date picker even when a culture is configured.</summary>
     [Parameter]
     public bool Native { get; set; }
+
+    /// <summary>First day of the week in the calendar of a culture-aware field. Defaults to the one of the culture.</summary>
+    [Parameter]
+    public DayOfWeek? FirstDayOfWeek { get; set; }
 
     [Parameter]
     public bool ReadOnly { get; set; }
@@ -198,16 +203,21 @@ public partial class DateInput<TValue> : FormFieldBase<TValue>
             return false;
         }
 
+        value = ToValue(date);
+        return true;
+    }
+
+    /// <summary>The date as the bound type. A <c>DateTime</c> keeps its time of day.</summary>
+    private TValue ToValue(DateOnly date)
+    {
         if (UnderlyingType == typeof(DateOnly))
         {
-            value = (TValue)(object)date;
-            return true;
+            return (TValue)(object)date;
         }
 
         var time = Value is DateTime current ? current.TimeOfDay : TimeSpan.Zero;
         var kind = Value is DateTime previous ? previous.Kind : DateTimeKind.Unspecified;
-        value = (TValue)(object)DateTime.SpecifyKind(date.ToDateTime(TimeOnly.FromTimeSpan(time)), kind);
-        return true;
+        return (TValue)(object)DateTime.SpecifyKind(date.ToDateTime(TimeOnly.FromTimeSpan(time)), kind);
     }
 
     private bool TryParseDate(string text, out DateOnly date)
@@ -255,6 +265,64 @@ public partial class DateInput<TValue> : FormFieldBase<TValue>
         }
 
         return base.SetParametersAsync(parameters);
+    }
+
+    private ElementReference _trigger;
+    private bool _isOpen;
+
+    // Changes when a date is picked, so the text box drops any invalid text the user had typed.
+    private int _inputVersion;
+
+    private string PickerId => $"{Id}-picker";
+
+    private DayOfWeek EffectiveFirstDayOfWeek => FirstDayOfWeek ?? EffectiveCulture!.DateTimeFormat.FirstDayOfWeek;
+
+    private DateOnly? CurrentDate => Value switch
+    {
+        DateOnly date => date,
+        DateTime dateTime => DateOnly.FromDateTime(dateTime),
+        _ => null,
+    };
+
+    /// <summary>The name of the calendar, with the name of the field so two of them on a page differ.</summary>
+    private string PickerLabel
+    {
+        get
+        {
+            var action = MonthOnly ? _localization.DatePickerOpenMonthLabel : _localization.DatePickerOpenLabel;
+            var fieldName = Label;
+            if (string.IsNullOrEmpty(fieldName) && AdditionalAttributes?.TryGetValue("aria-label", out var name) == true)
+            {
+                fieldName = name?.ToString();
+            }
+
+            return string.IsNullOrEmpty(fieldName) ? action : $"{action}: {fieldName}";
+        }
+    }
+
+    private async Task PickAsync(DateOnly date)
+    {
+        _inputVersion++;
+        await ClosePickerAsync(returnFocus: true);
+        await SetValueAsync(ToValue(date));
+    }
+
+    private async Task ClosePickerAsync(bool returnFocus)
+    {
+        _isOpen = false;
+        if (!returnFocus)
+        {
+            return;
+        }
+
+        try
+        {
+            await _trigger.FocusAsync();
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+            // Without JavaScript the focus stays where it was.
+        }
     }
 
     private Task OnChanged(ChangeEventArgs e) => SetValueFromStringAsync(e.Value?.ToString());

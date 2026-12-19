@@ -63,6 +63,10 @@ public abstract class FormFieldBase<TValue> : ComponentBase, IDisposable
     [CascadingParameter]
     private EditContext? CascadedEditContext { get; set; }
 
+    // Lets a wizard validate the fields of one step.
+    [CascadingParameter]
+    private FormWizardStep? WizardStep { get; set; }
+
     /// <summary>Id of the native control. Generated when not set.</summary>
     [Parameter]
     public string Id { get; set; }
@@ -190,6 +194,8 @@ public abstract class FormFieldBase<TValue> : ComponentBase, IDisposable
             _fieldExpression = null;
         }
 
+        WizardStep?.Track(this, FieldIdentifier);
+
         var context = EditContext;
         if (!ReferenceEquals(context, _subscribedContext))
         {
@@ -301,6 +307,7 @@ public abstract class FormFieldBase<TValue> : ComponentBase, IDisposable
         _disposed = true;
         if (disposing)
         {
+            WizardStep?.Track(this);
             DetachContext();
             _subscribedContext = null;
         }

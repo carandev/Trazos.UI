@@ -34,6 +34,9 @@ public class TrazosUIOptions
     /// <summary>Gets or sets the <c>theme-color</c> meta value in the dark theme.</summary>
     public string ThemeDarkColor { get; set; } = "#1A1512";
 
+    /// <summary>Gets or sets how many recent notifications <c>IToastService.History</c> keeps. Defaults to 50.</summary>
+    public int NotificationHistoryLimit { get; set; } = 50;
+
     /// <summary>
     /// Default texts of every component and the culture for dates and numbers. Use
     /// <see cref="TrazosLocalization.Spanish"/> or <see cref="TrazosLocalization.English"/>, or adjust any

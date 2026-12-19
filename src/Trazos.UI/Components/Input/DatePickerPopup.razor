@@ -1,0 +1,75 @@
+@namespace Trazos.UI.Components
+
+<div @ref="_popup" id="@Id" class="trazos-date-picker" role="dialog" aria-label="@Label" @onkeydown="OnKeyDownAsync">
+    <div class="trazos-date-picker-header">
+        <button type="button" class="trazos-date-picker-nav" aria-label="@Texts.DatePickerPreviousYearLabel" title="@Texts.DatePickerPreviousYearLabel" @onclick="() => Shift(-12)">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m18.75 4.5-7.5 7.5 7.5 7.5m-6-15L5.25 12l7.5 7.5" /></svg>
+        </button>
+        @if (!MonthOnly)
+        {
+            <button type="button" class="trazos-date-picker-nav" aria-label="@Texts.DatePickerPreviousMonthLabel" title="@Texts.DatePickerPreviousMonthLabel" @onclick="() => Shift(-1)">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+            </button>
+        }
+        <span class="trazos-date-picker-title" aria-live="polite">@Title</span>
+        @if (!MonthOnly)
+        {
+            <button type="button" class="trazos-date-picker-nav" aria-label="@Texts.DatePickerNextMonthLabel" title="@Texts.DatePickerNextMonthLabel" @onclick="() => Shift(1)">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+            </button>
+        }
+        <button type="button" class="trazos-date-picker-nav" aria-label="@Texts.DatePickerNextYearLabel" title="@Texts.DatePickerNextYearLabel" @onclick="() => Shift(12)">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5.25 4.5 7.5 7.5-7.5 7.5m6-15 7.5 7.5-7.5 7.5" /></svg>
+        </button>
+    </div>
+
+    <table class="trazos-date-picker-grid" role="grid" aria-label="@Title">
+        @if (!MonthOnly)
+        {
+            <thead>
+                <tr>
+                    @foreach (var day in WeekDays)
+                    {
+                        <th scope="col" abbr="@DateFormat.GetDayName(day)">@DateFormat.GetShortestDayName(day)</th>
+                    }
+                </tr>
+            </thead>
+        }
+        <tbody>
+            @foreach (var row in Rows())
+            {
+                <tr>
+                    @foreach (var cell in row)
+                    {
+                        if (cell is { } date)
+                        {
+                            var selected = date == Selected;
+                            <td role="gridcell" aria-selected="@(selected ? "true" : "false")">
+                                <button type="button"
+                                        id="@CellId(date)"
+                                        class="trazos-date-picker-cell @(selected ? "trazos-date-picker-selected" : "") @(date == Today ? "trazos-date-picker-today" : "")"
+                                        tabindex="@(date == _focused ? 0 : -1)"
+                                        aria-label="@CellLabel(date)"
+                                        aria-current="@(date == Today ? "date" : null)"
+                                        aria-disabled="@(IsAllowed(date) ? null : "true")"
+                                        @onclick="() => PickAsync(date)">
+                                    @CellText(date)
+                                </button>
+                            </td>
+                        }
+                        else
+                        {
+                            <td></td>
+                        }
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="trazos-date-picker-footer">
+        <button type="button" class="trazos-date-picker-now" disabled="@(!IsAllowed(Today))" @onclick="() => PickAsync(Today)">
+            @(MonthOnly ? Texts.DatePickerThisMonthText : Texts.DatePickerTodayText)
+        </button>
+    </div>
+</div>

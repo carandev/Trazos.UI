@@ -1,0 +1,30 @@
+@namespace Trazos.UI.Components
+@using Microsoft.AspNetCore.Components.Forms
+
+<div class="trazos-form-wizard @Class" @attributes="AdditionalAttributes">
+    <Stepper Steps="StepperSteps" Current="Current" Label="@Label" />
+
+    <EditForm EditContext="_context" OnSubmit="SubmitAsync" novalidate="novalidate">
+        <DataAnnotationsValidator />
+        <CascadingValue Value="this" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
+
+        @if (_showSummary)
+        {
+            <TrazosValidationSummary />
+        }
+
+        <FormActions Align="FormActionsAlign.Between">
+            @if (Current > 0)
+            {
+                <Button Variant="ButtonVariant.Outline" Disabled="_isBusy" OnClick="BackAsync">@BackText</Button>
+            }
+            else
+            {
+                <span></span>
+            }
+            <Button Type="submit" Loading="_isBusy">@(IsLast ? FinishText : NextText)</Button>
+        </FormActions>
+    </EditForm>
+</div>

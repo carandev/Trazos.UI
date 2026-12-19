@@ -59,6 +59,22 @@ public sealed class TrazosLocalization
     public string DatePlaceholderMonth { get; set; } = "mm";
     /// <summary>Letters of the year in the date pattern, used in the placeholder of a culture-aware date field.</summary>
     public string DatePlaceholderYear { get; set; } = "yyyy";
+    /// <summary>Accessible name of the button that opens the calendar of a date field, and of the calendar.</summary>
+    public string DatePickerOpenLabel { get; set; } = "Choose date";
+    /// <summary>Accessible name of the button that opens the month picker of a date field, and of the picker.</summary>
+    public string DatePickerOpenMonthLabel { get; set; } = "Choose month";
+    /// <summary>Accessible name of the previous-month button of the calendar of a date field.</summary>
+    public string DatePickerPreviousMonthLabel { get; set; } = "Previous month";
+    /// <summary>Accessible name of the next-month button of the calendar of a date field.</summary>
+    public string DatePickerNextMonthLabel { get; set; } = "Next month";
+    /// <summary>Accessible name of the previous-year button of the calendar of a date field.</summary>
+    public string DatePickerPreviousYearLabel { get; set; } = "Previous year";
+    /// <summary>Accessible name of the next-year button of the calendar of a date field.</summary>
+    public string DatePickerNextYearLabel { get; set; } = "Next year";
+    /// <summary>Text of the button that picks the current day.</summary>
+    public string DatePickerTodayText { get; set; } = "Today";
+    /// <summary>Text of the button that picks the current month.</summary>
+    public string DatePickerThisMonthText { get; set; } = "This month";
     /// <summary>Shown when the end date of a range falls before its start date.</summary>
     public string DateRangeInvalidMessage { get; set; } = "The end date must be on or after the start date.";
     /// <summary>Accessible name of the first field of a date range.</summary>
@@ -142,6 +158,26 @@ public sealed class TrazosLocalization
     // Feedback and overlays
     public string AlertDismissLabel { get; set; } = "Dismiss";
     public string ToastCloseLabel { get; set; } = "Cerrar notificación";
+    /// <summary>Screen-reader name of a success notification in the history.</summary>
+    public string ToastSuccessLabel { get; set; } = "Success";
+    /// <summary>Screen-reader name of an error notification in the history.</summary>
+    public string ToastErrorLabel { get; set; } = "Error";
+    /// <summary>Screen-reader name of a warning notification in the history.</summary>
+    public string ToastWarningLabel { get; set; } = "Warning";
+    /// <summary>Screen-reader name of an information notification in the history.</summary>
+    public string ToastInfoLabel { get; set; } = "Information";
+    /// <summary>Heading of the notification history.</summary>
+    public string NotificationHistoryTitle { get; set; } = "Notifications";
+    /// <summary>Shown when the notification history is empty.</summary>
+    public string NotificationHistoryEmptyText { get; set; } = "No notifications yet.";
+    /// <summary>Text of the button that empties the notification history.</summary>
+    public string NotificationHistoryClearText { get; set; } = "Clear all";
+    /// <summary>Text of the previous-step button of a form wizard.</summary>
+    public string WizardBackText { get; set; } = "Back";
+    /// <summary>Text of the next-step button of a form wizard.</summary>
+    public string WizardNextText { get; set; } = "Next";
+    /// <summary>Text of the last button of a form wizard.</summary>
+    public string WizardFinishText { get; set; } = "Finish";
     public string DrawerCloseLabel { get; set; } = "Cerrar menú";
     public string ModalCloseLabel { get; set; } = "Cerrar";
     public string WhatsAppTitle { get; set; } = "Enviar mensaje por WhatsApp";
@@ -213,6 +249,14 @@ public sealed class TrazosLocalization
         AutocompleteSelectCreateTextFormat = "Crear «{0}»",
         AutocompleteSelectCreatingTextFormat = "Creando «{0}»…",
         DatePlaceholderYear = "aaaa",
+        DatePickerOpenLabel = "Elegir fecha",
+        DatePickerOpenMonthLabel = "Elegir mes",
+        DatePickerPreviousMonthLabel = "Mes anterior",
+        DatePickerNextMonthLabel = "Mes siguiente",
+        DatePickerPreviousYearLabel = "Año anterior",
+        DatePickerNextYearLabel = "Año siguiente",
+        DatePickerTodayText = "Hoy",
+        DatePickerThisMonthText = "Este mes",
         DateRangeInvalidMessage = "La fecha final debe ser igual o posterior a la inicial.",
         DateRangeStartLabel = "Fecha de inicio",
         DateRangeEndLabel = "Fecha final",
@@ -241,6 +285,16 @@ public sealed class TrazosLocalization
         StepperCompletedLabel = "Completado",
         ShellEnvironmentBadgeFormat = "Ejecutando en modo {0}",
         AlertDismissLabel = "Descartar",
+        ToastSuccessLabel = "Éxito",
+        ToastErrorLabel = "Error",
+        ToastWarningLabel = "Advertencia",
+        ToastInfoLabel = "Información",
+        NotificationHistoryTitle = "Notificaciones",
+        NotificationHistoryEmptyText = "Aún no hay notificaciones.",
+        NotificationHistoryClearText = "Borrar todo",
+        WizardBackText = "Atrás",
+        WizardNextText = "Siguiente",
+        WizardFinishText = "Finalizar",
         RowActionsLabel = "Más acciones",
         UserMenuLabel = "Menú de usuario",
         ContextSwitcherLabel = "Contexto activo",

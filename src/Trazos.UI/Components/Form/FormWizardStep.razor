@@ -1,0 +1,94 @@
+@namespace Trazos.UI.Components
+@using Microsoft.AspNetCore.Components.Forms
+@implements IDisposable
+
+<div id="@PanelId" class="trazos-form-wizard-step @Class" role="group" aria-label="@Title" tabindex="-1" hidden="@(Wizard?.IsCurrent(this) != true)" data-trazos-flow @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</div>
+
+@code {
+    private readonly Dictionary<object, FieldIdentifier[]> _fields = [];
+    private (string Title, string? Description)? _header;
+
+    [CascadingParameter]
+    private FormWizard? Wizard { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>Short text under the title in the list of steps.</summary>
+    [Parameter]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// Extra check of the step, such as a rule between two fields or a call to the server. It runs after
+    /// the fields of the step are validated; <c>false</c> keeps the user on the step.
+    /// </summary>
+    [Parameter]
+    public Func<Task<bool>>? Validate { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    internal string PanelId { get; } = $"trazos-wizard-step-{Guid.NewGuid():N}";
+
+    /// <summary>Remembers the bound fields of a control; without fields, forgets the control.</summary>
+    internal void Track(object control, params FieldIdentifier?[] fields)
+    {
+        var bound = fields.OfType<FieldIdentifier>().ToArray();
+        if (bound.Length > 0)
+        {
+            _fields[control] = bound;
+        }
+        else
+        {
+            _fields.Remove(control);
+        }
+    }
+
+    internal bool HasErrors(EditContext context) =>
+        _fields.Values.SelectMany(fields => fields).Any(field => context.GetValidationMessages(field).Any());
+
+    internal Task<bool> RunOwnValidationAsync() => Validate?.Invoke() ?? Task.FromResult(true);
+
+    /// <summary>Validates the fields of this step only, so later steps do not show errors yet.</summary>
+    internal async Task<bool> ValidateAsync(EditContext context)
+    {
+        foreach (var field in _fields.Values.SelectMany(fields => fields).ToList())
+        {
+            context.NotifyFieldChanged(field);
+        }
+
+        return !HasErrors(context) && await RunOwnValidationAsync();
+    }
+
+    protected override void OnInitialized()
+    {
+        if (Wizard is null)
+        {
+            throw new InvalidOperationException($"{nameof(FormWizardStep)} must be inside a {nameof(FormWizard)}.");
+        }
+
+        Wizard.Add(this);
+    }
+
+    protected override void OnParametersSet()
+    {
+        var previous = _header;
+        _header = (Title, Description);
+        if (previous is not null && previous != _header)
+        {
+            Wizard?.StepChanged();
+        }
+    }
+
+    public void Dispose() => Wizard?.Remove(this);
+}
