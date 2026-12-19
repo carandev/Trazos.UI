@@ -45,6 +45,7 @@ export * from './components/Tabs';
 export * from './components/MonthCalendar';
 export * from './components/Pagination';
 export * from './components/DescriptionList';
+export * from './components/ActionList';
 export * from './components/Stat';
 export * from './components/Progress';
 
@@ -74,6 +75,8 @@ export * from './components/SiteHeader';
 export * from './components/AppShell';
 export * from './components/AuthLayout';
 export * from './components/PageStack';
+export * from './components/Stack';
+export * from './components/Grid';
 export * from './components/SidebarNav';
 export * from './components/PageHeader';
 export * from './components/Breadcrumbs';

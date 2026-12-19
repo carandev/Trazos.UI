@@ -114,7 +114,42 @@ public partial class DataTable<TItem> : IDataTableSortContext
     [Parameter]
     public Func<TItem, string>? RowAriaLabel { get; set; }
 
+    /// <summary>
+    /// Key of each row's group, such as its date. A header row goes before every run of consecutive
+    /// rows with the same key. The table does not reorder <see cref="Items"/>: sort them by this key first.
+    /// </summary>
+    [Parameter]
+    public Func<TItem, object?>? GroupBy { get; set; }
+
+    /// <summary>Content of each group header. Without it the header shows the key. Needs <see cref="GroupBy"/>.</summary>
+    [Parameter]
+    public RenderFragment<DataTableGroup<TItem>>? GroupHeaderTemplate { get; set; }
+
     private bool IsInteractive => OnRowClick.HasDelegate;
+
+    private List<DataTableGroup<TItem>> GroupRows(IEnumerable<TItem> items)
+    {
+        if (GroupBy is null)
+        {
+            return [new(null, items as IReadOnlyList<TItem> ?? items.ToList())];
+        }
+
+        var groups = new List<DataTableGroup<TItem>>();
+        List<TItem>? current = null;
+        foreach (var item in items)
+        {
+            var key = GroupBy(item);
+            if (current is null || !Equals(groups[^1].Key, key))
+            {
+                current = [];
+                groups.Add(new(key, current));
+            }
+
+            current.Add(item);
+        }
+
+        return groups;
+    }
 
     private bool IsStacked => Stacked != TableStackedMode.Never;
 

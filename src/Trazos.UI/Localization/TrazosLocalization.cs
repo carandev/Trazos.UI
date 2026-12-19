@@ -49,6 +49,8 @@ public sealed class TrazosLocalization
     public string AutocompleteSelectClearText { get; set; } = "Clear selection";
     /// <summary>Label of the option that creates a new item when no option matches. {0} = typed text.</summary>
     public string AutocompleteSelectCreateTextFormat { get; set; } = "Create «{0}»";
+    /// <summary>Text of the create option while the new item is being created. {0} = typed text.</summary>
+    public string AutocompleteSelectCreatingTextFormat { get; set; } = "Creating «{0}»…";
 
     // Date fields
     /// <summary>Letters of the day in the date pattern, used in the placeholder of a culture-aware date field.</summary>
@@ -209,6 +211,7 @@ public sealed class TrazosLocalization
         AutocompleteSelectSearchingText = "Buscando…",
         AutocompleteSelectClearText = "Quitar selección",
         AutocompleteSelectCreateTextFormat = "Crear «{0}»",
+        AutocompleteSelectCreatingTextFormat = "Creando «{0}»…",
         DatePlaceholderYear = "aaaa",
         DateRangeInvalidMessage = "La fecha final debe ser igual o posterior a la inicial.",
         DateRangeStartLabel = "Fecha de inicio",

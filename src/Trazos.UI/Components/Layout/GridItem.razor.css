@@ -1,0 +1,16 @@
+.trazos-grid-item {
+    grid-column: span var(--trazos-grid-span);
+    min-width: 0;
+}
+
+@media (min-width: 640px) {
+    .trazos-grid-item {
+        grid-column: span var(--trazos-grid-span-sm);
+    }
+}
+
+@media (min-width: 1024px) {
+    .trazos-grid-item {
+        grid-column: span var(--trazos-grid-span-lg);
+    }
+}

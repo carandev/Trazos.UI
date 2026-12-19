@@ -1,0 +1,35 @@
+@namespace Trazos.UI.Components
+@using Trazos.UI.Internal
+
+<div class="trazos-grid-item @Class" @attributes="AdditionalAttributes" style="@StyleValue">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>Columns the item takes on every screen, or on phones when <see cref="SpanSm"/> or <see cref="SpanLg"/> is set. Keep it within the columns of the grid.</summary>
+    [Parameter]
+    public int Span { get; set; } = 1;
+
+    /// <summary>Columns the item takes from 640px. Defaults to <see cref="Span"/>.</summary>
+    [Parameter]
+    public int? SpanSm { get; set; }
+
+    /// <summary>Columns the item takes from 1024px. Defaults to <see cref="SpanSm"/>.</summary>
+    [Parameter]
+    public int? SpanLg { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string? StyleValue => StyleAttribute.Merge(
+        $"--trazos-grid-span: {Clamp(Span)}; --trazos-grid-span-sm: {Clamp(SpanSm ?? Span)}; --trazos-grid-span-lg: {Clamp(SpanLg ?? SpanSm ?? Span)}",
+        AdditionalAttributes);
+
+    private static int Clamp(int span) => Math.Clamp(span, 1, 12);
+}

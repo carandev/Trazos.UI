@@ -42,7 +42,7 @@
     {
         <div class="trazos-autocomplete-field @(HasError ? "has-error" : "") @(Disabled ? "disabled" : "")">
             <span class="trazos-autocomplete-icon" aria-hidden="true">
-                @if (_isSearching)
+                @if (_isSearching || _isCreating)
                 {
                     <span class="trazos-autocomplete-spinner"></span>
                 }
@@ -67,6 +67,7 @@
                    aria-required="@(Required ? "true" : null)"
                    placeholder="@Placeholder"
                    disabled="@Disabled"
+                   readonly="@_isCreating"
                    value="@_query"
                    @oninput="OnInputAsync"
                    @onkeydown="OnKeyDownAsync"
@@ -76,7 +77,7 @@
 
         @if (IsOpen)
         {
-            <ul id="@ListId" class="trazos-autocomplete-list" role="listbox">
+            <ul id="@ListId" class="trazos-autocomplete-list" role="listbox" aria-busy="@(_isCreating ? "true" : null)">
                 @if (_results.Count == 0 && !ShowCreate)
                 {
                     <li class="trazos-autocomplete-empty" role="presentation">
@@ -95,7 +96,7 @@
                             class="trazos-autocomplete-option @(index == _activeIndex ? "is-active" : "")"
                             @onmousedown="() => SelectAsync(item)"
                             @onmousedown:preventDefault="true"
-                            @onmouseenter="() => _activeIndex = index">
+                            @onmouseenter="() => Highlight(index)">
                             @if (ItemTemplate != null)
                             {
                                 @ItemTemplate(item)
@@ -112,16 +113,22 @@
                         <li id="@GetOptionId(createIndex)"
                             role="option"
                             aria-selected="@(createIndex == _activeIndex ? "true" : "false")"
-                            class="trazos-autocomplete-option trazos-autocomplete-create @(createIndex == _activeIndex ? "is-active" : "")"
+                            class="trazos-autocomplete-option trazos-autocomplete-create @(_isCreating ? "is-creating" : "") @(createIndex == _activeIndex ? "is-active" : "")"
                             @onmousedown="CreateAsync"
                             @onmousedown:preventDefault="true"
-                            @onmouseenter="() => _activeIndex = createIndex">
-                            @string.Format(CreateTextFormat, _query.Trim())
+                            aria-disabled="@(_isCreating ? "true" : null)"
+                            @onmouseenter="() => Highlight(createIndex)">
+                            @string.Format(_isCreating ? CreatingTextFormat : CreateTextFormat, _query.Trim())
                         </li>
                     }
                 }
             </ul>
         }
+    }
+
+    @if (OnCreate.HasDelegate)
+    {
+        <VisuallyHidden role="status">@(_isCreating ? string.Format(CreatingTextFormat, _query.Trim()) : null)</VisuallyHidden>
     }
 
     @if (HasHelperText)

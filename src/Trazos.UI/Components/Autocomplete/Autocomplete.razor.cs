@@ -34,6 +34,7 @@ public partial class Autocomplete<TItem> : IDisposable
                 SearchingText = localization.AutocompleteSearchingText;
                 ClearText = localization.AutocompleteClearText;
                 CreateTextFormat = localization.AutocompleteSelectCreateTextFormat;
+                CreatingTextFormat = localization.AutocompleteSelectCreatingTextFormat;
         }
 
         return base.SetParametersAsync(parameters);
@@ -126,6 +127,8 @@ public partial class Autocomplete<TItem> : IDisposable
 
     /// <summary>
     /// Called with the trimmed query when the user chooses the "create new" row.
+    /// Until its task ends the list stays open with the row disabled, so it cannot run twice;
+    /// if it fails, the typed text is kept.
     /// When set, the row appears as the last option whenever the query is non-empty
     /// and does not exactly match any result.
     /// </summary>
@@ -135,6 +138,10 @@ public partial class Autocomplete<TItem> : IDisposable
     /// <summary>Format string for the create row. <c>{0}</c> is replaced by the trimmed query.</summary>
     [Parameter]
     public string CreateTextFormat { get; set; } = "Create «{0}»";
+
+    /// <summary>Format string for the create row while <see cref="OnCreate"/> runs. <c>{0}</c> is replaced by the trimmed query.</summary>
+    [Parameter]
+    public string CreatingTextFormat { get; set; } = "Creating «{0}»…";
 
     [Parameter]
     public string? Class { get; set; }
@@ -156,19 +163,27 @@ public partial class Autocomplete<TItem> : IDisposable
 
     private string? AriaInvalid => HasError ? "true" : null;
 
-    private bool IsOpen => _hasFocus && _query.Trim().Length >= MinChars && (_hasSearched || _isSearching);
+    // True while OnCreate runs: the list stays open and every action waits.
+    private bool _isCreating;
+
+    private bool IsOpen => _isCreating || _hasFocus && _query.Trim().Length >= MinChars && (_hasSearched || _isSearching);
 
     private bool CanCreateFor(string term, IReadOnlyList<TItem> results) =>
         OnCreate.HasDelegate
         && term.Length > 0
         && !results.Any(item => string.Equals(ItemText(item).Trim(), term, StringComparison.CurrentCultureIgnoreCase));
 
-    private bool ShowCreate => !_isSearching && _hasSearched && CanCreateFor(_query.Trim(), _results);
+    private bool ShowCreate => _isCreating || !_isSearching && _hasSearched && CanCreateFor(_query.Trim(), _results);
 
     private string GetOptionId(int index) => $"{Id}-option-{index}";
 
     private Task OnInputAsync(ChangeEventArgs e)
     {
+        if (_isCreating)
+        {
+            return Task.CompletedTask;
+        }
+
         _query = e.Value?.ToString() ?? string.Empty;
         _hasFocus = true;
         return SearchAsync(DebounceMs);
@@ -251,6 +266,11 @@ public partial class Autocomplete<TItem> : IDisposable
 
     private async Task OnKeyDownAsync(KeyboardEventArgs e)
     {
+        if (_isCreating)
+        {
+            return;
+        }
+
         var totalOptions = _results.Count + (ShowCreate ? 1 : 0);
         if (!IsOpen || totalOptions == 0)
         {
@@ -295,10 +315,23 @@ public partial class Autocomplete<TItem> : IDisposable
         }
     }
 
+    private void Highlight(int index)
+    {
+        if (!_isCreating)
+        {
+            _activeIndex = index;
+        }
+    }
+
     private void OnBlur() => _hasFocus = false;
 
     private async Task SelectAsync(TItem item)
     {
+        if (_isCreating)
+        {
+            return;
+        }
+
         ResetQuery();
 
         if (!ClearOnSelect)
@@ -309,11 +342,26 @@ public partial class Autocomplete<TItem> : IDisposable
         await SelectedItemChanged.InvokeAsync(item);
     }
 
-    private Task CreateAsync()
+    private async Task CreateAsync()
     {
-        var text = _query.Trim();
-        ResetQuery();
-        return OnCreate.InvokeAsync(text);
+        if (_isCreating)
+        {
+            return;
+        }
+
+        _isCreating = true;
+        _activeIndex = _results.Count;
+        try
+        {
+            await OnCreate.InvokeAsync(_query.Trim());
+            ResetQuery();
+        }
+        finally
+        {
+            _isCreating = false;
+            // Blazor does not render again after a failed handler, and the row must stop looking busy.
+            StateHasChanged();
+        }
     }
 
     private async Task ClearSelectionAsync()

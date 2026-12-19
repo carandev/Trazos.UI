@@ -1,0 +1,53 @@
+@namespace Trazos.UI.Components
+
+<li class="trazos-action-list-item @(Selected ? "trazos-action-list-item-selected" : "") @(Disabled ? "trazos-action-list-item-disabled" : "")">
+    @if (!string.IsNullOrEmpty(Href) && !Disabled)
+    {
+        <a href="@Href" class="trazos-action-list-content trazos-action-list-action @Class" aria-current="@AriaCurrent" @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</a>
+    }
+    else if (OnClick.HasDelegate || !string.IsNullOrEmpty(Href))
+    {
+        <button type="button" class="trazos-action-list-content trazos-action-list-action @Class" aria-current="@AriaCurrent" disabled="@Disabled" @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</button>
+    }
+    else
+    {
+        <div class="trazos-action-list-content @Class" aria-current="@AriaCurrent" @attributes="AdditionalAttributes">@ChildContent</div>
+    }
+    @if (Trailing != null)
+    {
+        <div class="trazos-action-list-trailing">@Trailing</div>
+    }
+</li>
+
+@code {
+    /// <summary>Makes the row a link.</summary>
+    [Parameter]
+    public string? Href { get; set; }
+
+    /// <summary>Makes the row a button, or runs along with the link when <see cref="Href"/> is set.</summary>
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    /// <summary>Marks the row as the current one.</summary>
+    [Parameter]
+    public bool Selected { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Buttons or menus of the row. They stay outside its clickable area.</summary>
+    [Parameter]
+    public RenderFragment? Trailing { get; set; }
+
+    /// <summary>Free content of the row.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string? AriaCurrent => Selected ? "true" : null;
+}

@@ -1,0 +1,63 @@
+.trazos-action-list-item {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    border-bottom: 1px solid var(--trazos-divider);
+}
+
+.trazos-action-list-item:last-child {
+    border-bottom: 0;
+}
+
+.trazos-action-list-content {
+    display: block;
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0.875rem 1rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--trazos-text);
+    text-align: left;
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+}
+
+.trazos-action-list-action {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.trazos-action-list-action:hover:not(:disabled) {
+    background: var(--trazos-surface-muted);
+}
+
+/* Drawn inside, because the list clips its corners. */
+.trazos-action-list-action:focus-visible {
+    outline: none;
+    background: var(--trazos-surface-muted);
+    box-shadow: inset 0 0 0 2px var(--trazos-focus);
+}
+
+.trazos-action-list-item-selected {
+    background: var(--trazos-olive-soft);
+}
+
+.trazos-action-list-item-disabled .trazos-action-list-content {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.trazos-action-list-trailing {
+    flex-shrink: 0;
+    padding-right: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trazos-action-list-action {
+        transition: none;
+    }
+}

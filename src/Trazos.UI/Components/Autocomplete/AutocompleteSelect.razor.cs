@@ -36,6 +36,7 @@ public partial class AutocompleteSelect<TItem, TValue> : FormFieldBase<TValue>
                 SearchingText = localization.AutocompleteSelectSearchingText;
                 ClearText = localization.AutocompleteSelectClearText;
                 CreateTextFormat = localization.AutocompleteSelectCreateTextFormat;
+                CreatingTextFormat = localization.AutocompleteSelectCreatingTextFormat;
         }
 
         return base.SetParametersAsync(parameters);
@@ -95,6 +96,8 @@ public partial class AutocompleteSelect<TItem, TValue> : FormFieldBase<TValue>
 
     /// <summary>
     /// Called with the trimmed query when the user chooses the "create new" row.
+    /// Until its task ends the list stays open with the row disabled, so it cannot run twice;
+    /// if it fails, the typed text is kept.
     /// When set, the row appears as the last option whenever the query is non-empty
     /// and does not exactly match any result.
     /// </summary>
@@ -104,6 +107,10 @@ public partial class AutocompleteSelect<TItem, TValue> : FormFieldBase<TValue>
     /// <summary>Format string for the create row. <c>{0}</c> is replaced by the trimmed query.</summary>
     [Parameter]
     public string CreateTextFormat { get; set; } = "Create «{0}»";
+
+    /// <summary>Format string for the create row while <see cref="OnCreate"/> runs. <c>{0}</c> is replaced by the trimmed query.</summary>
+    [Parameter]
+    public string CreatingTextFormat { get; set; } = "Creating «{0}»…";
 
     private TItem? SelectedItem
     {

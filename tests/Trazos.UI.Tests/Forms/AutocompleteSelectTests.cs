@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Trazos.UI.Components;
 using Trazos.UI.Tests.Fixtures;
@@ -275,5 +276,68 @@ public class AutocompleteSelectTests : BunitContext
             var option = cut.Find("[role='option']");
             Assert.Equal("Crear «Coordinador»", option.TextContent.Trim());
         });
+    }
+
+    private IRenderedComponent<AutocompleteSelect<EmployeePickerForm.Employee, int>> RenderCreating(Func<string, Task> onCreate)
+    {
+        var cut = Render<AutocompleteSelect<EmployeePickerForm.Employee, int>>(p => p
+            .Add(x => x.Items, EmployeePickerForm.Employees)
+            .Add(x => x.ItemText, e => e.Name)
+            .Add(x => x.ValueSelector, e => e.Id)
+            .Add(x => x.DebounceMs, 0)
+            .Add(x => x.OnCreate, onCreate));
+        cut.Find("input").Focus();
+        cut.Find("input").Input("Carlos");
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".trazos-autocomplete-create")));
+        return cut;
+    }
+
+    [Fact]
+    public async Task Create_row_is_busy_and_runs_once_until_OnCreate_ends()
+    {
+        var pending = new TaskCompletionSource();
+        var calls = 0;
+        var cut = RenderCreating(_ =>
+        {
+            calls++;
+            return pending.Task;
+        });
+
+        var first = cut.Find(".trazos-autocomplete-create").MouseDownAsync(new());
+        _ = cut.Find(".trazos-autocomplete-create").MouseDownAsync(new());
+        _ = cut.Find("input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        _ = cut.Find("input").BlurAsync(new());
+
+        var row = cut.Find(".trazos-autocomplete-create");
+        Assert.Equal(1, calls);
+        Assert.Equal("true", row.GetAttribute("aria-disabled"));
+        Assert.Equal("Creating «Carlos»…", row.TextContent.Trim());
+        Assert.Equal("Creating «Carlos»…", cut.Find("[role='status']").TextContent);
+        Assert.NotNull(cut.Find(".trazos-autocomplete-spinner"));
+        Assert.True(cut.Find("input").HasAttribute("readonly"));
+
+        pending.SetResult();
+        await first;
+
+        Assert.Empty(cut.FindAll("[role='listbox']"));
+        Assert.Empty(cut.FindAll(".trazos-autocomplete-spinner"));
+        Assert.False(cut.Find("input").HasAttribute("readonly"));
+        Assert.True(string.IsNullOrEmpty(cut.Find("input").GetAttribute("value")));
+    }
+
+    [Fact]
+    public async Task A_failed_create_keeps_the_text_and_can_be_retried()
+    {
+        var cut = RenderCreating(async _ =>
+        {
+            await Task.Yield();
+            throw new InvalidOperationException("No connection");
+        });
+
+        await cut.Find(".trazos-autocomplete-create").MouseDownAsync(new());
+        Assert.IsType<InvalidOperationException>(await Renderer.UnhandledException);
+
+        Assert.Equal("Carlos", cut.Find("input").GetAttribute("value"));
+        Assert.False(cut.Find(".trazos-autocomplete-create").HasAttribute("aria-disabled"));
     }
 }

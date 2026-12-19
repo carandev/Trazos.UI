@@ -1,0 +1,46 @@
+@namespace Trazos.UI.Components
+
+<div class="trazos-stack @DirectionClass trazos-stack-gap-@Name(Gap) trazos-stack-align-@Name(Align) trazos-stack-justify-@Name(Justify) @(Wrap ? "trazos-stack-wrap" : "") @Class" @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>Vertical (default) or Horizontal.</summary>
+    [Parameter]
+    public StackDirection Direction { get; set; } = StackDirection.Vertical;
+
+    /// <summary>Space between children.</summary>
+    [Parameter]
+    public SpaceSize Gap { get; set; } = SpaceSize.Md;
+
+    /// <summary>Alignment across the direction.</summary>
+    [Parameter]
+    public StackAlign Align { get; set; } = StackAlign.Stretch;
+
+    /// <summary>Distribution along the direction.</summary>
+    [Parameter]
+    public StackJustify Justify { get; set; } = StackJustify.Start;
+
+    /// <summary>Lets the children continue on a new line when they do not fit.</summary>
+    [Parameter]
+    public bool Wrap { get; set; }
+
+    /// <summary>Turns a horizontal stack into a vertical one on phones (below 640px).</summary>
+    [Parameter]
+    public bool StackOnMobile { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string DirectionClass => Direction == StackDirection.Vertical
+        ? "trazos-stack-vertical"
+        : StackOnMobile ? "trazos-stack-responsive" : "trazos-stack-horizontal";
+
+    private static string Name<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();
+}

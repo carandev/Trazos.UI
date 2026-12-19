@@ -36,7 +36,7 @@ export interface PhoneInputProps
   defaultValue?: string | null;
   /** Called with `'+57 3001234567'` on every change, or `null` when the number is empty. */
   onValueChange?: (value: string | null) => void;
-  /** Country choices. Defaults to defaultPhoneCountries. */
+  /** Country choices. Defaults to defaultPhoneCountries. With a single country the code shows as plain text. */
   countries?: readonly PhoneCountry[];
   /** Dial code selected while the value is empty. Defaults to the first country. */
   defaultDialCode?: string;
@@ -107,6 +107,8 @@ export function PhoneInput({
   const available = countries.some((c) => c.dialCode === parts.dial)
     ? countries
     : [{ dialCode: parts.dial, name: parts.dial }, ...countries];
+  // With nothing to choose from, the dial code is plain text instead of a picker.
+  const onlyCountry = available.length === 1 ? available[0] : undefined;
 
   const commit = (next: PhoneParts) => {
     setParts(next);
@@ -135,19 +137,25 @@ export function PhoneInput({
       error={error}
       className={className}
     >
-      <select
-        className="trazos-phone-country"
-        aria-label={countryLabel ?? localization.phoneCountryLabel}
-        disabled={disabled}
-        value={parts.dial}
-        onChange={handleCountry}
-      >
-        {available.map((country) => (
-          <option key={country.dialCode} value={country.dialCode}>
-            {country.dialCode === country.name ? country.dialCode : `${country.dialCode} · ${country.name}`}
-          </option>
-        ))}
-      </select>
+      {onlyCountry ? (
+        <span className="trazos-phone-country trazos-phone-prefix" title={onlyCountry.name}>
+          {onlyCountry.dialCode}
+        </span>
+      ) : (
+        <select
+          className="trazos-phone-country"
+          aria-label={countryLabel ?? localization.phoneCountryLabel}
+          disabled={disabled}
+          value={parts.dial}
+          onChange={handleCountry}
+        >
+          {available.map((country) => (
+            <option key={country.dialCode} value={country.dialCode}>
+              {country.dialCode === country.name ? country.dialCode : `${country.dialCode} · ${country.name}`}
+            </option>
+          ))}
+        </select>
+      )}
       <input
         autoComplete="tel-national"
         {...rest}

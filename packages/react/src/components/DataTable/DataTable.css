@@ -80,6 +80,29 @@
     white-space: nowrap;
 }
 
+/* Header row of a group (GroupBy). It is one cell, so the stacked layout only needs block display. */
+.trazos-table-group-cell {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-align: left;
+    color: var(--trazos-text-light);
+    background: var(--trazos-surface-inset);
+    border-bottom: 1px solid var(--trazos-divider);
+}
+
+.trazos-table-stacked-always .trazos-table-group,
+.trazos-table-stacked-always .trazos-table-group-cell {
+    display: block;
+}
+
+@media (max-width: 40rem) {
+    .trazos-table-stacked-breakpoint .trazos-table-group,
+    .trazos-table-stacked-breakpoint .trazos-table-group-cell {
+        display: block;
+    }
+}
+
 /* Footer / totals row. */
 .trazos-table-foot {
     background-color: var(--trazos-surface-muted);
@@ -512,6 +535,11 @@
         display: none;
     }
 
+    .trazos-table-stacked-auto .trazos-table-group,
+    .trazos-table-stacked-auto .trazos-table-group-cell {
+        display: block;
+    }
+
     .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row {
         display: block;
         padding: 0.75rem 1rem;
@@ -650,6 +678,11 @@
 
         .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head .trazos-table-actions-head {
             display: none;
+        }
+
+        .trazos-table-stacked-auto .trazos-table-group,
+        .trazos-table-stacked-auto .trazos-table-group-cell {
+            display: block;
         }
 
         .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row {

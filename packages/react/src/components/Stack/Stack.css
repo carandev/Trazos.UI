@@ -1,0 +1,100 @@
+/* ========================================
+   STACK - Trazos UI
+   ======================================== */
+
+.trazos-stack {
+    min-width: 0;
+}
+
+.trazos-stack-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: var(--trazos-stack-gap);
+}
+
+.trazos-stack-horizontal {
+    display: flex;
+    flex-direction: row;
+    gap: var(--trazos-stack-gap);
+}
+
+/* The two ranges do not overlap, so each one gets its own fallback for Safari 12-14. */
+@media (max-width: 639.98px) {
+    .trazos-stack-responsive {
+        display: flex;
+        flex-direction: column;
+        gap: var(--trazos-stack-gap);
+    }
+}
+
+@media (min-width: 640px) {
+    .trazos-stack-responsive {
+        display: flex;
+        flex-direction: row;
+        gap: var(--trazos-stack-gap);
+    }
+}
+
+.trazos-stack-wrap {
+    flex-wrap: wrap;
+}
+
+.trazos-stack-gap-none {
+    --trazos-stack-gap: 0px;
+}
+
+.trazos-stack-gap-xs {
+    --trazos-stack-gap: var(--trazos-space-xs);
+}
+
+.trazos-stack-gap-sm {
+    --trazos-stack-gap: var(--trazos-space-sm);
+}
+
+.trazos-stack-gap-md {
+    --trazos-stack-gap: var(--trazos-space-md);
+}
+
+.trazos-stack-gap-lg {
+    --trazos-stack-gap: var(--trazos-space-lg);
+}
+
+.trazos-stack-gap-xl {
+    --trazos-stack-gap: var(--trazos-space-xl);
+}
+
+.trazos-stack-align-stretch {
+    align-items: stretch;
+}
+
+.trazos-stack-align-start {
+    align-items: flex-start;
+}
+
+.trazos-stack-align-center {
+    align-items: center;
+}
+
+.trazos-stack-align-end {
+    align-items: flex-end;
+}
+
+.trazos-stack-align-baseline {
+    align-items: baseline;
+}
+
+.trazos-stack-justify-start {
+    justify-content: flex-start;
+}
+
+.trazos-stack-justify-center {
+    justify-content: center;
+}
+
+.trazos-stack-justify-end {
+    justify-content: flex-end;
+}
+
+.trazos-stack-justify-between {
+    justify-content: space-between;
+}

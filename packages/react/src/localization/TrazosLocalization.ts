@@ -46,6 +46,8 @@ export interface TrazosLocalization {
   autocompleteSelectClearText: string;
   /** Label of the option that creates a new item when no option matches. `{0}` is the typed text. */
   autocompleteSelectCreateTextFormat: string;
+  /** Text of the create option while the new item is being created. `{0}` is the typed text. */
+  autocompleteSelectCreatingTextFormat: string;
 
   // Date fields
   /** Letters of the day in the date pattern, used in the placeholder of a culture-aware date field. */
@@ -220,6 +222,7 @@ export const localizationDefault: TrazosLocalization = {
   autocompleteSelectSearchingText: 'Searching…',
   autocompleteSelectClearText: 'Clear selection',
   autocompleteSelectCreateTextFormat: 'Create «{0}»',
+  autocompleteSelectCreatingTextFormat: 'Creating «{0}»…',
 
   datePlaceholderDay: 'dd',
   datePlaceholderMonth: 'mm',
@@ -332,6 +335,7 @@ export const localizationEs: TrazosLocalization = {
   autocompleteSelectSearchingText: 'Buscando…',
   autocompleteSelectClearText: 'Quitar selección',
   autocompleteSelectCreateTextFormat: 'Crear «{0}»',
+  autocompleteSelectCreatingTextFormat: 'Creando «{0}»…',
   datePlaceholderYear: 'aaaa',
   dateRangeInvalidMessage: 'La fecha final debe ser igual o posterior a la inicial.',
   dateRangeStartLabel: 'Fecha de inicio',

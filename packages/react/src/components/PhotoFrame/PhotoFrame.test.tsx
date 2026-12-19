@@ -50,4 +50,13 @@ describe('PhotoFrame', () => {
     const { container } = render(<PhotoFrame src="/me.jpg" alt="Portrait" caption="Hi" tape />);
     await expectNoA11yViolations(container);
   });
+
+  it('keeps the natural size by default and fills the container with a fit', () => {
+    const { rerender } = render(<PhotoFrame src="/me.jpg" alt="Portrait" />);
+    expect(screen.getByRole('figure')).not.toHaveClass('trazos-photo-frame-fit');
+    for (const fit of ['contain', 'cover', 'fill'] as const) {
+      rerender(<PhotoFrame src="/me.jpg" alt="Portrait" fit={fit} />);
+      expect(screen.getByRole('figure')).toHaveClass('trazos-photo-frame-fit', `trazos-photo-frame-${fit}`);
+    }
+  });
 });

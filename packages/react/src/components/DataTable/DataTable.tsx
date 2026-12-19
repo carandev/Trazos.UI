@@ -10,6 +10,14 @@ import { DataTableSortContext, DataTableStackedContext } from './sortContext';
 import type { DataTableSortContextValue, TableSort, TableStackedMode } from './sortContext';
 import './DataTable.css';
 
+/** Consecutive rows of a `DataTable` that share the same key. */
+export interface DataTableGroup<T> {
+  /** The value returned by `groupBy` for these rows. */
+  key: unknown;
+  /** The rows of the group, in their order. */
+  items: readonly T[];
+}
+
 export interface DataTableProps<T> extends ComponentPropsWithRef<'div'> {
   items?: readonly T[] | null;
   /** Header cells (`<th>` or `SortHeader` elements) rendered inside the `<thead>` row. */
@@ -56,6 +64,13 @@ export interface DataTableProps<T> extends ComponentPropsWithRef<'div'> {
   onRowClick?: (item: T) => void;
   /** Accessible name for each interactive row, e.g. `(item) => `Ver detalle de ${item.name}``. */
   rowAriaLabel?: (item: T) => string;
+  /**
+   * Key of each row's group, such as its date. A header row goes before every run of consecutive
+   * rows with the same key. The table does not reorder `items`: sort them by this key first.
+   */
+  groupBy?: (item: T) => unknown;
+  /** Content of each group header. Without it the header shows the key. Needs `groupBy`. */
+  groupHeaderTemplate?: (group: DataTableGroup<T>) => ReactNode;
   /** Row key; defaults to the row index. */
   getRowKey?: (item: T, index: number) => Key;
 }
@@ -180,6 +195,13 @@ function fromActions(event: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTML
   return cell !== null && event.currentTarget.contains(cell);
 }
 
+/** The groups of consecutive rows with the same key, by the index of their first row. */
+function groupStarts<T>(items: readonly T[], groupBy: (item: T) => unknown): Map<number, DataTableGroup<T>> {
+  const keys = items.map(groupBy);
+  const starts = keys.flatMap((key, i) => (i === 0 || !Object.is(key, keys[i - 1]) ? [i] : []));
+  return new Map(starts.map((start, n) => [start, { key: keys[start], items: items.slice(start, starts[n + 1]) }]));
+}
+
 export function DataTable<T>({
   items,
   tableHeader,
@@ -202,6 +224,8 @@ export function DataTable<T>({
   loadingRows = 3,
   onRowClick,
   rowAriaLabel,
+  groupBy,
+  groupHeaderTemplate,
   getRowKey,
   className,
   ...rest
@@ -262,7 +286,8 @@ export function DataTable<T>({
       </tr>
     );
   } else {
-    body = items.map((item, index) => (
+    const groupAt = groupBy && groupStarts(items, groupBy);
+    const renderRow = (item: T, index: number) => (
       <tr
         key={getRowKey ? getRowKey(item, index) : index}
         className={cx('trazos-table-row', interactive && 'trazos-table-row-interactive')}
@@ -294,11 +319,30 @@ export function DataTable<T>({
           </td>
         )}
       </tr>
-    ));
+    );
+    body = items.map((item, index) => {
+      const group = groupAt?.get(index);
+      if (!group) return renderRow(item, index);
+      return (
+        <Fragment key={getRowKey ? getRowKey(item, index) : index}>
+          <tr className="trazos-table-group" role={isStacked ? 'row' : undefined}>
+            <th
+              colSpan={100}
+              scope="colgroup"
+              className="trazos-table-group-cell"
+              role={isStacked ? 'rowheader' : undefined}
+            >
+              {groupHeaderTemplate ? groupHeaderTemplate(group) : String(group.key)}
+            </th>
+          </tr>
+          {renderRow(item, index)}
+        </Fragment>
+      );
+    });
   }
 
   return (
-    <div {...rest} className={cx('trazos-table-wrapper', stackedClassMap[stacked], className)}>
+    <div data-trazos-block="" {...rest} className={cx('trazos-table-wrapper', stackedClassMap[stacked], className)}>
       {toolbar != null && <div className="trazos-table-toolbar">{toolbar}</div>}
       <div className="trazos-table-container">
         <DataTableStackedContext value={isStacked}>
