@@ -399,6 +399,7 @@
         new("ClearText", "string", "\"Quitar selección\"", L.T("Accessible label of the clear button.", "Etiqueta accesible del botón para limpiar.")),
         new("OnCreate", "EventCallback<string>", null, L.T("Called with the trimmed query when the user chooses the create row. Shown as the last option when the query is non-empty and does not exactly match any result.", "Se llama con el texto recortado cuando el usuario elige la fila para crear. Se muestra como última opción si el texto no está vacío y no coincide exactamente con ningún resultado.")),
         new("CreateTextFormat", "string", "\"Create «{0}»\"", L.T("Format string for the create row. {0} is replaced by the trimmed query.", "Formato de la fila para crear. {0} se reemplaza por el texto recortado.")),
+        new("CreatingTextFormat", "string", "\"Creating «{0}»…\"", L.T("Text of the create row while OnCreate runs. The field waits, so a slow request cannot run twice.", "Texto de la fila para crear mientras OnCreate se ejecuta. El campo espera, así una petición lenta no se ejecuta dos veces.")),
         new("Label", "string?", null, L.T("Visible label.", "Etiqueta visible.")),
         new("Placeholder", "string?", null, L.T("Placeholder text.", "Texto de marcador de posición.")),
         new("HelperText", "string?", null, L.T("Hint below the field.", "Ayuda debajo del campo.")),
@@ -426,8 +427,9 @@
         new("noResultsText", "string", "'Sin resultados'", L.T("Text when the search returns nothing.", "Texto cuando la búsqueda no devuelve nada.")),
         new("searchingText", "string", "'Buscando…'", L.T("Text while searching.", "Texto mientras se busca.")),
         new("clearText", "string", "'Quitar selección'", L.T("Accessible label of the clear button.", "Etiqueta accesible del botón para limpiar.")),
-        new("onCreate", "(text: string) => void", null, L.T("Called with the trimmed query when the user chooses the create row. Shown as the last option when the query is non-empty and does not exactly match any result.", "Se llama con el texto recortado cuando el usuario elige la fila para crear. Se muestra como última opción si el texto no está vacío y no coincide exactamente con ningún resultado.")),
+        new("onCreate", "(text: string) => unknown", null, L.T("Called with the trimmed query when the user chooses the create row. Shown as the last option when the query is non-empty and does not exactly match any result.", "Se llama con el texto recortado cuando el usuario elige la fila para crear. Se muestra como última opción si el texto no está vacío y no coincide exactamente con ningún resultado.")),
         new("createTextFormat", "string", "'Create «{0}»'", L.T("Format string for the create row. {0} is replaced by the trimmed query.", "Formato de la fila para crear. {0} se reemplaza por el texto recortado.")),
+        new("creatingTextFormat", "string", "'Creating «{0}»…'", L.T("Text of the create row while the promise of onCreate is pending. The field waits, so a slow request cannot run twice.", "Texto de la fila para crear mientras la promesa de onCreate está pendiente. El campo espera, así una petición lenta no se ejecuta dos veces.")),
         new("label", "string", null, L.T("Visible label.", "Etiqueta visible.")),
         new("placeholder", "string", null, L.T("Placeholder text.", "Texto de marcador de posición.")),
         new("helperText", "string", null, L.T("Hint below the field.", "Ayuda debajo del campo.")),
@@ -455,7 +457,7 @@
         new("noResultsText", "string", "'No results'", L.T("Text when nothing matches.", "Texto cuando nada coincide.")),
         new("searchingText", "string", "'Searching…'", L.T("Text while searching.", "Texto mientras se busca.")),
         new("clearText", "string", "'Clear selection'", L.T("Accessible label of the clear button.", "Etiqueta accesible del botón para limpiar.")),
-        new("onCreate, createTextFormat", "", null, L.T("Same as Autocomplete.", "Igual que en Autocomplete.")),
+        new("onCreate, createTextFormat, creatingTextFormat", "", null, L.T("Same as Autocomplete.", "Igual que en Autocomplete.")),
         new("label, placeholder, helperText, error, required, disabled, id, className", "", null, L.T("Same as Autocomplete.", "Igual que en Autocomplete.")),
     ];
 }

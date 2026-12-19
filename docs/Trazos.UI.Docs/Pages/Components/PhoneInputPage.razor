@@ -19,6 +19,12 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("A single country", "Un solo país")"
+               Description="@L.T("With one country there is nothing to choose, so the code is plain text. The list comes back if the value has another code.", "Con un solo país no hay nada que elegir, así que el indicativo es texto. La lista vuelve si el valor tiene otro indicativo.")"
+               Code="@SingleCode" React="phone-input/single">
+        <PhoneInput Label="@L.T("Phone", "Teléfono")" Countries="_colombia" DefaultDialCode="+57" @bind-Value="_local" />
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
 
     <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
@@ -121,6 +127,17 @@
 
         <!-- Your own, translated list -->
         <PhoneInput Label="Phone" Countries="@([new("+57", "Colombia"), new("+1", "Estados Unidos")])" @bind-Value="_phone" />
+        """;
+
+    private static readonly PhoneCountry[] _colombia = [new("+57", "Colombia")];
+    private string? _local;
+
+    private const string SingleCode = """
+        <PhoneInput Label="Phone" Countries="_countries" DefaultDialCode="+57" @bind-Value="_phone" />
+
+        @code {
+            private static readonly PhoneCountry[] _countries = [new("+57", "Colombia")];
+        }
         """;
 
     private IReadOnlyList<ApiParam> Params =>

@@ -478,6 +478,11 @@ svg.h-6 { height: 1.5rem; }
     max-width: 46rem;
 }
 
+/* The reading width is for prose, not for the lists of a component. */
+.docs-demo li {
+    max-width: none;
+}
+
 .docs-page :not(pre) > code {
     padding: 0.1rem 0.35rem;
     background-color: var(--trazos-color-parchment-200);

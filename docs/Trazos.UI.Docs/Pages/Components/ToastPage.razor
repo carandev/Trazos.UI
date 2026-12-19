@@ -35,6 +35,13 @@
         </p>
     }
 
+    @if (!F.IsReact)
+    {
+        <h2 class="docs-h2">@L.T("IToastService", "IToastService")</h2>
+        <p>@L.T("AddTrazosUI also registers IToastService, with the same four methods. Prefer it on Blazor Server: the static methods use the last container rendered by the process, which can belong to another user. It also keeps the history that NotificationHistory shows.", "AddTrazosUI también registra IToastService, con los mismos cuatro métodos. Prefiérelo en Blazor Server: los métodos estáticos usan el último contenedor que renderizó el proceso, que puede ser de otro usuario. También guarda el historial que muestra NotificationHistory.")</p>
+        <CodeBlock Code="@ServiceCode" />
+    }
+
     <ApiTable Title="@F.Pick(L.T("Static methods", "Métodos estáticos"), "useToast()")" Params="Params" ReactParams="ReactParams" />
     <ApiTable Title="ToastProvider" ReactParams="ProviderParams" />
 </DocPage>
@@ -45,6 +52,12 @@
         Toast.ShowError("We could not reach the server.", "Error");
         Toast.ShowWarning("Only two seats left.");
         Toast.ShowInfo("The meeting starts at 9:00 am.");
+        """;
+
+    private const string ServiceCode = """
+        @inject IToastService Toasts
+
+        <Button OnClick="@(() => Toasts.ShowSuccess("Your sign-up was saved."))">Save</Button>
         """;
 
     private IReadOnlyList<ApiParam> Params =>
@@ -77,5 +90,6 @@
     [
         new("children", "ReactNode", null, L.T("The part of the app that can call useToast().", "La parte de la app que puede llamar a useToast().")),
         new("closeButtonAriaLabel", "string", "'Cerrar notificación'", L.T("Accessible label of each toast's dismiss button.", "Etiqueta accesible del botón para descartar cada toast.")),
+        new("historyLimit", "number", "50", L.T("How many recent notifications useNotificationHistory() and NotificationHistory keep.", "Cuántas notificaciones recientes guardan useNotificationHistory() y NotificationHistory.")),
     ];
 }
