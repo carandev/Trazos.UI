@@ -267,6 +267,11 @@ export function watchMenu(trigger, popup, align, dotnet) {
         popup.style.top = `${top}px`;
         popup.style.left = `${left}px`;
         popup.style.maxHeight = `${Math.max(0, viewportHeight - top - gap)}px`;
+
+        // An ancestor with a transform (an animated modal) is the origin of fixed elements.
+        const placed = popup.getBoundingClientRect();
+        if (placed.top !== top) popup.style.top = `${2 * top - placed.top}px`;
+        if (placed.left !== left) popup.style.left = `${2 * left - placed.left}px`;
     };
 
     place();
@@ -282,6 +287,25 @@ export function watchMenu(trigger, popup, align, dotnet) {
     window.addEventListener('resize', place);
 
     menus.set(trigger, { popup, place, onPointerDown });
+}
+
+const calendarKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'];
+
+/**
+ * Like watchMenu, for the calendar of a date field: its navigation keys do not scroll the page,
+ * and it closes when the focus leaves it. The popup leaves the page on close, with these listeners.
+ */
+export function watchCalendar(trigger, popup, dotnet) {
+    watchMenu(trigger, popup, 'end', dotnet);
+    popup.addEventListener('keydown', (event) => {
+        if (calendarKeys.includes(event.key)) event.preventDefault();
+    });
+    popup.addEventListener('focusout', (event) => {
+        const next = event.relatedTarget;
+        if (next instanceof Node && !popup.contains(next) && !trigger.contains(next)) {
+            dotnet.invokeMethodAsync('CloseMenu');
+        }
+    });
 }
 
 /** Removes the listeners of a menu. */

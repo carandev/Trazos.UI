@@ -1,0 +1,19 @@
+/* ========================================
+   FORM WIZARD - Trazos UI
+   ======================================== */
+
+.trazos-form-wizard-form {
+    margin-top: var(--trazos-space-lg);
+}
+
+.trazos-form-wizard-step:focus {
+    outline: none;
+}
+
+.trazos-form-wizard-step[hidden] {
+    display: none;
+}
+
+.trazos-form-wizard-actions {
+    margin-top: var(--trazos-space-lg);
+}

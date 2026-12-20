@@ -36,6 +36,10 @@ public partial class DateRangeInput<TValue> : IDisposable
     [CascadingParameter]
     private EditContext? CascadedEditContext { get; set; }
 
+    // Lets a wizard validate the fields of one step.
+    [CascadingParameter]
+    private FormWizardStep? WizardStep { get; set; }
+
     private TrazosLocalization _localization = TrazosLocalization.Default();
     private bool _localizationResolved;
     private EditContext? _subscribedContext;
@@ -217,6 +221,7 @@ public partial class DateRangeInput<TValue> : IDisposable
     {
         _startField = StartExpression is null ? null : FieldIdentifier.Create(StartExpression);
         _endField = EndExpression is null ? null : FieldIdentifier.Create(EndExpression);
+        WizardStep?.Track(this, _startField, _endField);
 
         var context = CascadedEditContext;
         if (!ReferenceEquals(context, _subscribedContext))

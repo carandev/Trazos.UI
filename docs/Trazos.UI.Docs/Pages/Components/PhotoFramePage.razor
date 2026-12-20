@@ -11,6 +11,17 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("Fit", "Ajuste")"
+               Description="@L.T("When the frame has a fixed size, Fit chooses how the photo adapts: Contain shows all of it, Cover fills the frame and crops, Fill stretches it.", "Cuando el marco tiene un tamaño fijo, Fit elige cómo se adapta la foto: Contain la muestra completa, Cover llena el marco y recorta, Fill la estira.")"
+               Code="@FitCode" React="photo-frame/fit">
+        @foreach (var fit in new[] { PhotoFrameFit.Contain, PhotoFrameFit.Cover, PhotoFrameFit.Fill })
+        {
+            <PhotoFrame Src="demo-photo.svg" Alt="@L.T("A sun over the mountains", "Un sol sobre las montañas")" Fit="fit" style="width: 12rem; height: 9rem;">
+                <Caption>@fit</Caption>
+            </PhotoFrame>
+        }
+    </DemoBlock>
+
     <ApiTable Params="Params" ReactParams="ReactParams" />
 </DocPage>
 
@@ -22,11 +33,16 @@
         </PhotoFrame>
         """;
 
+    private const string FitCode = """
+        <PhotoFrame Src="me.jpg" Alt="Portrait" Fit="PhotoFrameFit.Cover" style="width: 12rem; height: 9rem;" />
+        """;
+
     private IReadOnlyList<ApiParam> Params =>
     [
         new("Src", "string", null, L.T("Image source. Required.", "Origen de la imagen. Obligatorio.")),
         new("Alt", "string", null, L.T("Alternative text. Required.", "Texto alternativo. Obligatorio.")),
         new("Caption", "RenderFragment?", null, L.T("Handwritten text below the image.", "Texto manuscrito bajo la imagen.")),
+        new("Fit", "PhotoFrameFit", "Auto", L.T("How the photo adapts to the frame: Auto (its natural ratio), Contain, Cover or Fill.", "Cómo se adapta la foto al marco: Auto (su proporción natural), Contain, Cover o Fill.")),
         new("ShowTape", "bool", "false", L.T("Pins the frame with a strip of tape.", "Fija el marco con una tira de cinta.")),
         new("TapeColor", "string?", null, L.T("Color of the tape.", "Color de la cinta.")),
         new("TapeRotate", "double?", null, L.T("Rotation of the tape in degrees.", "Rotación de la cinta en grados.")),
@@ -41,6 +57,7 @@
         new("src", "string", null, L.T("Image source. Required.", "Origen de la imagen. Obligatorio.")),
         new("alt", "string", null, L.T("Alternative text. Required.", "Texto alternativo. Obligatorio.")),
         new("caption", "ReactNode", null, L.T("Handwritten text below the image.", "Texto manuscrito bajo la imagen.")),
+        new("fit", "'auto' | 'contain' | 'cover' | 'fill'", "'auto'", L.T("How the photo adapts to the frame. auto keeps its natural ratio.", "Cómo se adapta la foto al marco. auto conserva su proporción natural.")),
         new("tape", "boolean | TapeProps", "false", L.T("true pins the frame with default tape; an object sets its color, rotate and position.", "true fija el marco con la cinta por defecto; un objeto define su color, rotate y position.")),
         new("imgProps", "ComponentPropsWithRef<'img'>", null, L.T("Extra attributes for the image, such as loading. src and alt are not allowed.", "Atributos adicionales de la imagen, como loading. No admite src ni alt.")),
         new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),

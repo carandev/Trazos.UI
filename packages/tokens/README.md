@@ -46,6 +46,7 @@ The fonts are not bundled. Load Marcellus, Caveat and Plus Jakarta Sans (for exa
 |--------|----------|
 | Typography | `--trazos-font-display`, `--trazos-font-hand`, `--trazos-font-sans`, `--trazos-font-ui` |
 | Sketch radii | `--trazos-radius-sketch`, `-card`, `-sm`, `-btn` |
+| Spacing | `--trazos-space-xs`, `-sm`, `-md`, `-lg`, `-xl` |
 | Surfaces | `--trazos-page`, `--trazos-panel`, `--trazos-surface`, `--trazos-field`, ... |
 | Borders | `--trazos-border`, `--trazos-border-soft`, `--trazos-border-input`, ... |
 | Text | `--trazos-text`, `--trazos-text-muted`, `--trazos-on-accent`, ... |

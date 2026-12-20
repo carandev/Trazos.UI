@@ -1,7 +1,7 @@
 @namespace Trazos.UI.Components
 @using Trazos.UI.Internal
 
-<dl class="trazos-dl @VariantClass trazos-dl-cols-@Math.Clamp(Columns, 1, 4) @(Bordered ? "is-bordered" : "") @Class" @attributes="AdditionalAttributes" style="@StyleValue">
+<dl data-trazos-block class="trazos-dl @VariantClass trazos-dl-cols-@Math.Clamp(Columns, 1, 4) @(Bordered ? "is-bordered" : "") @Class" @attributes="AdditionalAttributes" style="@StyleValue">
     @ChildContent
 </dl>
 

@@ -34,6 +34,7 @@ export function DescriptionList({
     minItemWidth || style ? ({ ...(minItemWidth && { '--trazos-dl-min': minItemWidth }), ...style } as CSSProperties) : undefined;
   return (
     <dl
+      data-trazos-block=""
       {...rest}
       className={cx('trazos-dl', `trazos-dl-${variant}`, `trazos-dl-cols-${cols}`, bordered && 'trazos-dl-bordered', className)}
       style={custom}

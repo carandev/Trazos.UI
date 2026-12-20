@@ -4,13 +4,20 @@
 <FieldShell For="@Id" Label="@Label" KeepCase="@KeepCase" Required="@Required" Disabled="@Disabled"
             HelperText="@HelperText" HelperId="@HelperId" ErrorMessage="@ErrorMessage" ErrorId="@ErrorId"
             StateClass="@FieldStateClass" Class="@Class">
-    <select class="trazos-phone-country" aria-label="@CountryLabel" disabled="@Disabled"
-            value="@_dial" @onchange="OnCountryChanged">
-        @foreach (var country in AvailableCountries)
-        {
-            <option value="@country.DialCode">@country.DialCode · @country.Name</option>
-        }
-    </select>
+    @if (AvailableCountries is [var onlyCountry])
+    {
+        <span class="trazos-phone-country trazos-phone-prefix" title="@onlyCountry.Name">@onlyCountry.DialCode</span>
+    }
+    else
+    {
+        <select class="trazos-phone-country" aria-label="@CountryLabel" disabled="@Disabled"
+                value="@_dial" @onchange="OnCountryChanged">
+            @foreach (var country in AvailableCountries)
+            {
+                <option value="@country.DialCode">@country.DialCode · @country.Name</option>
+            }
+        </select>
+    }
     <input id="@Id"
            type="tel"
            inputmode="tel"

@@ -53,7 +53,7 @@ export function Alert({
   const role = tone === 'warning' || tone === 'danger' ? 'alert' : 'status';
 
   return (
-    <div role={role} {...rest} className={cx('trazos-alert', `trazos-alert-${tone}`, className)}>
+    <div data-trazos-block="" role={role} {...rest} className={cx('trazos-alert', `trazos-alert-${tone}`, className)}>
       <span className="trazos-alert-icon" aria-hidden="true">
         {icon ?? (
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">

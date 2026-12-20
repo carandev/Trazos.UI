@@ -59,6 +59,31 @@
 }
 
 /* ==========================================================================
+   Space between blocks
+   Alerts, tables and form rows placed one after another inside a card or a
+   modal body do not touch. Zero specificity, so any margin set by the host app
+   wins; in normal flow the margins collapse, so they never add up.
+   ========================================================================== */
+
+:where([data-trazos-flow] > [data-trazos-block]:not(:last-child)) {
+    margin-bottom: var(--trazos-space-md);
+}
+
+:where([data-trazos-flow] > * + [data-trazos-block]) {
+    margin-top: var(--trazos-space-md);
+}
+
+@supports not (inset: 0) {
+    [data-trazos-flow] > [data-trazos-block]:not(:last-child) {
+        margin-bottom: var(--trazos-space-md);
+    }
+
+    [data-trazos-flow] > * + [data-trazos-block] {
+        margin-top: var(--trazos-space-md);
+    }
+}
+
+/* ==========================================================================
    Scrollbars (global, themed)
    Every scrollable area of the app reads the --trazos-scrollbar-* tokens,
    which the dark theme redefines, so the scrollbars follow the theme.

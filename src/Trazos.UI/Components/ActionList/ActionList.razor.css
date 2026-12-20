@@ -1,0 +1,13 @@
+/* ========================================
+   ACTION LIST - Trazos UI
+   ======================================== */
+
+.trazos-action-list {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    background: var(--trazos-surface);
+    border: 1.5px solid var(--trazos-border);
+    border-radius: 14px 18px 12px 16px / 16px 12px 18px 14px;
+}

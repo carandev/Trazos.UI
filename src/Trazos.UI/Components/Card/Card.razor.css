@@ -8,7 +8,7 @@
     border: 1.5px solid var(--trazos-border);
     border-radius: 20px 24px 18px 22px / 22px 18px 24px 20px;
     box-shadow: 2px 3px 0px rgb(var(--trazos-shadow-rgb) / calc(0.04 * var(--trazos-shadow-strength))), 0 6px 20px -4px rgb(var(--trazos-shadow-warm-rgb) / calc(0.05 * var(--trazos-shadow-strength)));
-    padding: 1.5rem;
+    padding: var(--trazos-space-lg);
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 

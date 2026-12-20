@@ -1,0 +1,66 @@
+/* ========================================
+   GRID - Trazos UI
+   ======================================== */
+
+.trazos-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--trazos-grid-cols), minmax(0, 1fr));
+    gap: var(--trazos-grid-gap);
+}
+
+.trazos-grid-gap-none {
+    --trazos-grid-gap: 0px;
+}
+
+.trazos-grid-gap-xs {
+    --trazos-grid-gap: var(--trazos-space-xs);
+}
+
+.trazos-grid-gap-sm {
+    --trazos-grid-gap: var(--trazos-space-sm);
+}
+
+.trazos-grid-gap-md {
+    --trazos-grid-gap: var(--trazos-space-md);
+}
+
+.trazos-grid-gap-lg {
+    --trazos-grid-gap: var(--trazos-space-lg);
+}
+
+.trazos-grid-gap-xl {
+    --trazos-grid-gap: var(--trazos-space-xl);
+}
+
+@media (min-width: 640px) {
+    .trazos-grid {
+        grid-template-columns: repeat(var(--trazos-grid-cols-sm), minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .trazos-grid {
+        grid-template-columns: repeat(var(--trazos-grid-cols-lg), minmax(0, 1fr));
+    }
+}
+
+.trazos-grid.trazos-grid-auto {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--trazos-grid-min)), 1fr));
+}
+
+.trazos-grid-item {
+    grid-column: span var(--trazos-grid-span);
+    min-width: 0;
+}
+
+@media (min-width: 640px) {
+    .trazos-grid-item {
+        grid-column: span var(--trazos-grid-span-sm);
+    }
+}
+
+@media (min-width: 1024px) {
+    .trazos-grid-item {
+        grid-column: span var(--trazos-grid-span-lg);
+    }
+}

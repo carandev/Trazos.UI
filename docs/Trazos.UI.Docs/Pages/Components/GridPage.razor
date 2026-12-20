@@ -1,0 +1,96 @@
+@page "/components/grid"
+
+<DocPage Title="Grid" Category="@L.T("Page structure", "Estructura de página")"
+         Lead="@L.T("A grid of equal columns that changes with the width of the screen or of its container.", "Una cuadrícula de columnas iguales que cambia con el ancho de la pantalla o de su contenedor.")">
+
+    <DemoBlock Title="@L.T("Columns by screen", "Columnas por pantalla")"
+               Description="@L.T("One column on phones, two from 640px and four from 1024px. GridItem takes more than one column.", "Una columna en celulares, dos desde 640px y cuatro desde 1024px. GridItem ocupa más de una columna.")"
+               Code="@ColumnsCode" React="grid/columns">
+        <div class="docs-stack">
+            <Grid Columns="1" ColumnsSm="2" ColumnsLg="4">
+                <GridItem Span="1" SpanSm="2"><Card>@L.T("Takes two columns", "Ocupa dos columnas")</Card></GridItem>
+                <Card>@L.T("Employees", "Empleados")</Card>
+                <Card>@L.T("Payroll", "Nómina")</Card>
+            </Grid>
+        </div>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("As many as fit", "Tantas como quepan")"
+               Description="@L.T("MinItemWidth ignores the screen: the grid fits as many columns of that width as it can.", "MinItemWidth ignora la pantalla: la cuadrícula pone tantas columnas de ese ancho como quepan.")"
+               Code="@AutoCode" React="grid/auto">
+        <div class="docs-stack">
+            <Grid MinItemWidth="12rem" Gap="SpaceSize.Sm">
+                <Card>@L.T("Design", "Diseño")</Card>
+                <Card>@L.T("Engineering", "Ingeniería")</Card>
+                <Card>@L.T("Marketing", "Mercadeo")</Card>
+                <Card>@L.T("Finance", "Finanzas")</Card>
+            </Grid>
+        </div>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("Notes", "Notas")</h2>
+    <ul>
+        <li>@L.T("Only an item that takes more than one column needs GridItem.", "Solo necesita GridItem un elemento que ocupe más de una columna.")</li>
+        <li>@L.T("Keep each span within the columns of that screen width; a larger one adds columns to the grid.", "Mantén cada span dentro de las columnas de ese ancho de pantalla; uno mayor agrega columnas a la cuadrícula.")</li>
+    </ul>
+
+    <ApiTable Title="Grid" Params="GridParams" ReactParams="ReactGridParams" />
+    <ApiTable Title="GridItem" Params="ItemParams" ReactParams="ReactItemParams" />
+</DocPage>
+
+@code {
+    private const string ColumnsCode = """
+        <Grid Columns="1" ColumnsSm="2" ColumnsLg="4">
+            <GridItem Span="1" SpanSm="2"><Card>Takes two columns</Card></GridItem>
+            <Card>Employees</Card>
+            <Card>Payroll</Card>
+        </Grid>
+        """;
+
+    private const string AutoCode = """
+        <Grid MinItemWidth="12rem" Gap="SpaceSize.Sm">
+            <Card>Design</Card>
+            <Card>Engineering</Card>
+        </Grid>
+        """;
+
+    private IReadOnlyList<ApiParam> GridParams =>
+    [
+        new("Columns", "int", "1", L.T("Columns on every screen, or on phones when ColumnsSm or ColumnsLg is set. 1 to 12.", "Columnas en todas las pantallas, o en celulares si defines ColumnsSm o ColumnsLg. De 1 a 12.")),
+        new("ColumnsSm", "int?", "Columns", L.T("Columns from 640px.", "Columnas desde 640px.")),
+        new("ColumnsLg", "int?", "ColumnsSm", L.T("Columns from 1024px.", "Columnas desde 1024px.")),
+        new("MinItemWidth", "string?", null, L.T("Minimum width of an item, such as 16rem. Replaces the column counts.", "Ancho mínimo de un elemento, como 16rem. Reemplaza las cantidades de columnas.")),
+        new("Gap", "SpaceSize", "Md", L.T("Space between items.", "Espacio entre elementos.")),
+        new("ChildContent", "RenderFragment?", null, L.T("Content.", "Contenido.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes.", "Atributos HTML adicionales.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactGridParams =>
+    [
+        new("columns", "number", "1", L.T("Columns on every screen, or on phones when columnsSm or columnsLg is set. 1 to 12.", "Columnas en todas las pantallas, o en celulares si defines columnsSm o columnsLg. De 1 a 12.")),
+        new("columnsSm", "number", "columns", L.T("Columns from 640px.", "Columnas desde 640px.")),
+        new("columnsLg", "number", "columnsSm", L.T("Columns from 1024px.", "Columnas desde 1024px.")),
+        new("minItemWidth", "string", null, L.T("Minimum width of an item, such as 16rem. Replaces the column counts.", "Ancho mínimo de un elemento, como 16rem. Reemplaza las cantidades de columnas.")),
+        new("gap", "SpaceSize", "'md'", L.T("Space between items.", "Espacio entre elementos.")),
+        new("children", "ReactNode", null, L.T("Content.", "Contenido.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other attribute, including ref.", "Cualquier otro atributo, incluido ref.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ItemParams =>
+    [
+        new("Span / SpanSm / SpanLg", "int / int? / int?", "1", L.T("Columns the item takes on phones, from 640px and from 1024px. Each one defaults to the previous.", "Columnas que ocupa en celulares, desde 640px y desde 1024px. Cada una usa la anterior por defecto.")),
+        new("ChildContent", "RenderFragment?", null, L.T("Content.", "Contenido.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes.", "Atributos HTML adicionales.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactItemParams =>
+    [
+        new("span / spanSm / spanLg", "number", "1", L.T("Columns the item takes on phones, from 640px and from 1024px. Each one defaults to the previous.", "Columnas que ocupa en celulares, desde 640px y desde 1024px. Cada una usa la anterior por defecto.")),
+        new("children", "ReactNode", null, L.T("Content.", "Contenido.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other attribute, including ref.", "Cualquier otro atributo, incluido ref.")),
+    ];
+}

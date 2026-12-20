@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ChangeEvent, ComponentPropsWithRef, KeyboardEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
 import { useTrazosLocalization } from '../../localization';
+import { VisuallyHidden } from '../VisuallyHidden';
 import '../Input/TextInput.css';
 import './Autocomplete.css';
 
@@ -62,11 +63,15 @@ export interface AutocompleteProps<T> extends Omit<ComponentPropsWithRef<'div'>,
   /**
    * Called with the trimmed query when the user chooses the "create new" row.
    * When set, the row appears as the last option whenever the query is non-empty
-   * and does not exactly match any result.
+   * and does not exactly match any result. When it returns a promise, the list
+   * stays open with the row disabled until it settles, so it cannot run twice;
+   * if it rejects, the typed text is kept.
    */
-  onCreate?: (text: string) => void;
+  onCreate?: (text: string) => unknown;
   /** Format string for the create row. `{0}` is replaced by the trimmed query. */
   createTextFormat?: string;
+  /** Format string for the create row while the promise of `onCreate` is pending. `{0}` is replaced by the trimmed query. */
+  creatingTextFormat?: string;
 }
 
 export interface SearchAbortController {
@@ -89,6 +94,9 @@ export function createAbortController(): SearchAbortController {
     },
   };
 }
+
+const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
+  typeof value === 'object' && value !== null && 'then' in value && typeof value.then === 'function';
 
 export function Autocomplete<T>({
   id,
@@ -114,6 +122,7 @@ export function Autocomplete<T>({
   clearText,
   onCreate,
   createTextFormat,
+  creatingTextFormat,
   className,
   ...rest
 }: AutocompleteProps<T>) {
@@ -130,6 +139,7 @@ export function Autocomplete<T>({
   const [isSearching, setIsSearching] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [internalSelected, setInternalSelected] = useState<T | null>(defaultSelectedItem);
 
@@ -149,7 +159,7 @@ export function Autocomplete<T>({
   useEffect(() => cancelSearch, []);
 
   const hasError = error != null && error !== '';
-  const isOpen = hasFocus && query.trim().length >= minChars && (hasSearched || isSearching);
+  const isOpen = isCreating || (hasFocus && query.trim().length >= minChars && (hasSearched || isSearching));
 
   const canCreateFor = (term: string, list: T[]) => {
     if (!onCreate || term.length === 0) return false;
@@ -158,8 +168,9 @@ export function Autocomplete<T>({
   };
 
   const trimmedQuery = query.trim();
-  const showCreate = !isSearching && hasSearched && canCreateFor(trimmedQuery, results);
+  const showCreate = isCreating || (!isSearching && hasSearched && canCreateFor(trimmedQuery, results));
   const resolvedCreateFormat = createTextFormat ?? localization.autocompleteSelectCreateTextFormat;
+  const creatingText = (creatingTextFormat ?? localization.autocompleteSelectCreatingTextFormat).replace('{0}', trimmedQuery);
 
   const resetQuery = () => {
     cancelSearch();
@@ -235,15 +246,31 @@ export function Autocomplete<T>({
   };
 
   const select = (item: T) => {
+    if (isCreating) return;
     resetQuery();
     if (!clearOnSelect && !isControlled) setInternalSelected(item);
     onSelectedItemChange?.(item);
   };
 
   const createNew = () => {
-    const text = query.trim();
-    resetQuery();
-    onCreate?.(text);
+    if (isCreating) return;
+    const result = onCreate?.(query.trim());
+    if (!isPromiseLike(result)) {
+      resetQuery();
+      return;
+    }
+    setIsCreating(true);
+    setActiveIndex(results.length);
+    result.then(
+      () => {
+        setIsCreating(false);
+        resetQuery();
+      },
+      (reason: unknown) => {
+        setIsCreating(false);
+        console.error(reason);
+      },
+    );
   };
 
   const clearSelection = () => {
@@ -252,6 +279,10 @@ export function Autocomplete<T>({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (isCreating) {
+      if (event.key === 'Enter') event.preventDefault();
+      return;
+    }
     const totalOptions = results.length + (showCreate ? 1 : 0);
     if (!isOpen || totalOptions === 0) {
       if (event.key === 'Escape') resetQuery();
@@ -326,7 +357,7 @@ export function Autocomplete<T>({
             )}
           >
             <span className="trazos-autocomplete-icon" aria-hidden="true">
-              {isSearching ? (
+              {isSearching || isCreating ? (
                 <span className="trazos-autocomplete-spinner" />
               ) : (
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
@@ -353,6 +384,7 @@ export function Autocomplete<T>({
               aria-describedby={describedBy}
               placeholder={placeholder}
               disabled={disabled}
+              readOnly={isCreating}
               value={query}
               onChange={handleInput}
               onKeyDown={handleKeyDown}
@@ -362,7 +394,7 @@ export function Autocomplete<T>({
           </div>
 
           {isOpen && (
-            <ul id={listId} className="trazos-autocomplete-list" role="listbox">
+            <ul id={listId} className="trazos-autocomplete-list" role="listbox" aria-busy={isCreating || undefined}>
               {results.length === 0 && !showCreate ? (
                 <li className="trazos-autocomplete-empty" role="presentation">
                   {isSearching ? (searchingText ?? localization.autocompleteSearchingText) : (noResultsText ?? localization.autocompleteNoResultsText)}
@@ -381,7 +413,7 @@ export function Autocomplete<T>({
                         event.preventDefault();
                         select(item);
                       }}
-                      onMouseEnter={() => { setActiveIndex(index); }}
+                      onMouseEnter={() => { if (!isCreating) setActiveIndex(index); }}
                     >
                       {renderContent(item)}
                     </li>
@@ -392,18 +424,20 @@ export function Autocomplete<T>({
                       id={optionId(results.length)}
                       role="option"
                       aria-selected={results.length === activeIndex}
+                      aria-disabled={isCreating || undefined}
                       className={cx(
                         'trazos-autocomplete-option',
                         'trazos-autocomplete-create',
+                        isCreating && 'trazos-autocomplete-creating',
                         results.length === activeIndex && 'trazos-autocomplete-option-active',
                       )}
                       onMouseDown={(event) => {
                         event.preventDefault();
                         createNew();
                       }}
-                      onMouseEnter={() => { setActiveIndex(results.length); }}
+                      onMouseEnter={() => { if (!isCreating) setActiveIndex(results.length); }}
                     >
-                      {resolvedCreateFormat.replace('{0}', trimmedQuery)}
+                      {isCreating ? creatingText : resolvedCreateFormat.replace('{0}', trimmedQuery)}
                     </li>
                   )}
                 </>
@@ -412,6 +446,8 @@ export function Autocomplete<T>({
           )}
         </>
       )}
+
+      {onCreate && <VisuallyHidden role="status">{isCreating ? creatingText : null}</VisuallyHidden>}
 
       {!hasError && helperText != null && helperText !== '' && (
         <p id={helperId} className="trazos-input-helper trazos-autocomplete-helper">

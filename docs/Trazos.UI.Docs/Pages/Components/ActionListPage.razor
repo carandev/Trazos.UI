@@ -1,0 +1,85 @@
+@page "/components/action-list"
+
+<DocPage Title="ActionList" Category="@L.T("Display", "Visualización")"
+         Lead="@L.T("Rows with free content. Each row can be a link, a button or plain content, with its own buttons at the end.", "Filas con contenido libre. Cada fila puede ser un enlace, un botón o solo contenido, con sus propios botones al final.")">
+
+    <DemoBlock Title="@L.T("Rows that open something", "Filas que abren algo")"
+               Description="@L.T("The whole row is the link or the button. Trailing stays outside of it, so its buttons have their own click.", "Toda la fila es el enlace o el botón. Trailing queda por fuera, así sus botones tienen su propio clic.")"
+               Code="@Code" React="action-list/basic">
+        <div class="docs-stack">
+            <ActionList>
+                @foreach (var name in _names)
+                {
+                    <ActionListItem OnClick="() => _selected = name" Selected="_selected == name">
+                        <ChildContent><strong>@name</strong></ChildContent>
+                        <Trailing><Badge Variant="BadgeVariant.Success">@L.T("Active", "Activo")</Badge></Trailing>
+                    </ActionListItem>
+                }
+                <ActionListItem Href="components/data-table">@L.T("See everyone in a table", "Ver a todos en una tabla")</ActionListItem>
+            </ActionList>
+            <p class="docs-demo-output">@L.T("Selected:", "Seleccionado:") <strong>@(_selected ?? "—")</strong></p>
+        </div>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("Notes", "Notas")</h2>
+    <ul>
+        <li>@L.T("Use DataTable when people compare values across columns, and LinkList for a compact list of links on a website.", "Usa DataTable cuando se comparan valores entre columnas y LinkList para una lista compacta de enlaces en un sitio web.")</li>
+        <li>@L.T("Do not put buttons or links inside the content of a clickable row: use Trailing.", "No pongas botones ni enlaces dentro del contenido de una fila clicable: usa Trailing.")</li>
+    </ul>
+
+    <ApiTable Title="ActionList" Params="ListParams" ReactParams="ReactListParams" />
+    <ApiTable Title="ActionListItem" Params="ItemParams" ReactParams="ReactItemParams" />
+</DocPage>
+
+@code {
+    private readonly string[] _names = ["Ana María Restrepo", "Julián Ospina"];
+    private string? _selected;
+
+    private const string Code = """
+        <ActionList>
+            <ActionListItem OnClick="Open" Selected="true">
+                <ChildContent><strong>Ana María Restrepo</strong></ChildContent>
+                <Trailing><Badge Variant="BadgeVariant.Success">Active</Badge></Trailing>
+            </ActionListItem>
+            <ActionListItem Href="/employees">See everyone in a table</ActionListItem>
+        </ActionList>
+        """;
+
+    private IReadOnlyList<ApiParam> ListParams =>
+    [
+        new("ChildContent", "RenderFragment?", null, L.T("Content.", "Contenido.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes.", "Atributos HTML adicionales.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactListParams =>
+    [
+        new("children", "ReactNode", null, L.T("Content.", "Contenido.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'ul'>", null, L.T("Any other attribute, including ref.", "Cualquier otro atributo, incluido ref.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ItemParams =>
+    [
+        new("Href", "string?", null, L.T("Makes the row a link.", "Convierte la fila en un enlace.")),
+        new("OnClick", "EventCallback<MouseEventArgs>", null, L.T("Makes the row a button, or runs along with the link.", "Convierte la fila en un botón, o se ejecuta junto con el enlace.")),
+        new("Selected", "bool", "false", L.T("Marks the row as the current one.", "Marca la fila como la actual.")),
+        new("Disabled", "bool", "false", L.T("Disables the row.", "Deshabilita la fila.")),
+        new("Trailing", "RenderFragment?", null, L.T("Buttons, menus or badges at the end, outside the clickable area.", "Botones, menús o insignias al final, fuera del área clicable.")),
+        new("ChildContent", "RenderFragment?", null, L.T("Content.", "Contenido.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes.", "Atributos HTML adicionales.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactItemParams =>
+    [
+        new("href", "string", null, L.T("Makes the row a link.", "Convierte la fila en un enlace.")),
+        new("onClick", "(event) => void", null, L.T("Makes the row a button, or runs along with the link.", "Convierte la fila en un botón, o se ejecuta junto con el enlace.")),
+        new("selected", "boolean", "false", L.T("Marks the row as the current one.", "Marca la fila como la actual.")),
+        new("disabled", "boolean", "false", L.T("Disables the row.", "Deshabilita la fila.")),
+        new("trailing", "ReactNode", null, L.T("Buttons, menus or badges at the end, outside the clickable area.", "Botones, menús o insignias al final, fuera del área clicable.")),
+        new("children", "ReactNode", null, L.T("Content.", "Contenido.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'li'>", null, L.T("Any other attribute, including ref.", "Cualquier otro atributo, incluido ref.")),
+    ];
+}

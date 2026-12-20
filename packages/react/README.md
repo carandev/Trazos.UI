@@ -139,7 +139,7 @@ export function RenameFlow() {
 | `TextInput`, `TextArea`, `SelectInput` | `label`, `helperText`, `error`, `required`; `value` + `onValueChange` or `defaultValue`. `TextInput` takes text `prefix` / `suffix`; `SelectInput` takes typed `options` |
 | `NumberInput` | `value: number \| null`, `mode`: `number` `currency` `percent` (percent binds the fraction), `locale`, `currency`, `min`, `max`, `step` (arrow keys), `decimals` |
 | `QuantityStepper` | Compact `−` / value / `+` integer stepper with 44px touch targets: `value` / `defaultValue` + `onValueChange`, `min`, `max`, `step`, `aria-label` |
-| `DateInput` | ISO `'yyyy-MM-dd'` values, `monthOnly`, `min`, `max`; with a `locale` it reads and writes the date the way the culture writes it, `native` keeps the picker |
+| `DateInput` | ISO `'yyyy-MM-dd'` values, `monthOnly`, `min`, `max`; with a `locale` it reads and writes the date the way the culture writes it and opens its own calendar, `native` keeps the picker |
 | `DateRangeInput` | Two dates with one label and one error: `start`, `end`, `onChange` (`{ start, end }`), `onStartChange`, `onEndChange`, `locale`, `native`, `min`, `max`, `rangeErrorMessage` |
 | `SearchInput` | Debounced `onValueChange` (`debounce`, default 300 ms), clear button, Escape clears |
 | `PhoneInput` | Country code picker + number, value `"+57 3001234567"`, `countries` |
@@ -161,6 +161,9 @@ export function RenameFlow() {
 | `Stat` | `label`, `value`, `delta`, `trend`, `inverted`, `icon` |
 | `Money`, `NumberDisplay` | Amounts and quantities written the way the culture writes them (`$ 1.750.905` in `es-CO`): `value`, `currency`, `locale`, `decimals`, `maximumDecimals`. The helpers `formatMoney` and `formatNumber` do the same in code |
 | `ProgressBar`, `Stepper` | Progress with `valueText` or `indeterminate`; steps with `current` |
+| `FormWizard`, `FormWizardStep` | Multi-step form: `validate` per step, `onFinish`, `current` + `onCurrentChange` |
+| `Stack`, `Grid`, `GridItem` | Layout with the spacing scale: `direction`, `gap`, `align`; `columns` / `columnsSm` / `columnsLg` or `minItemWidth` |
+| `ActionList`, `ActionListItem` | Rows with free content: `href` or `onClick`, `selected`, `trailing` |
 | `WorkflowStatus` | The state of a workflow: `states` (`key`, `label`), `current`, `actions` (`label`, `target`, `danger?`, `disabled?`, `allowedFrom?`, `onAction?`), `label`, `completedText`, `onAction` |
 | `Tabs` / `TabItem` | `variant`: `underline` `pills` `contained`; controlled by `activeIndex` or `activeKey` (`TabItem tabKey`); `bindToQuery` + `queryParameter` keep the active tab in the URL |
 | `MonthCalendar<T>` | `items` + `startSelector`/`endSelector`/`titleSelector`/`toneSelector`, `month`, `selectedDate`, `onItemClick`; helpers `getGridStart`, `getGridEndExclusive` |
@@ -169,6 +172,7 @@ export function RenameFlow() {
 | `ConfirmDialogProvider` + `useConfirm()` | `await confirm(message, overrides?)` or `confirm(options)` (with optional `requireText`) → `Promise<boolean>`. `useConfirmDelete()` requires typing the item name; `usePrompt()` asks for a typed reason → `{ confirmed, text }` |
 | `Alert` | Inline persistent message: `tone`, `title`, `actions`, `dismissible` + `onDismiss` |
 | `ToastProvider` + `useToast()` | `showSuccess` `showError` `showWarning` `showInfo` `(message, title?)` |
+| `NotificationHistory` + `useNotificationHistory()` | Recent toasts of the provider (`historyLimit`), with a clear button |
 | `SketchUnderline`, `SketchCircle`, `SketchArrow`, `SketchSquiggle` | Decorative hand-drawn strokes: `color`, `strokeWidth`, `animated` |
 | `Tape` | Decorative tape, needs a positioned parent: `color`, `rotate`, `position`: `top` `top-left` `top-right` |
 | `PhotoFrame` | `src`, `alt`, `caption`, `tape`, `imgProps` |

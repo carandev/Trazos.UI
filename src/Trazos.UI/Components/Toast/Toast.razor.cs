@@ -3,9 +3,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Trazos.UI.Services;
 
 namespace Trazos.UI.Components;
 
+/// <summary>
+/// Shows the notifications of <see cref="IToastService"/>, or of the static methods of this class.
+/// Render it once, at the root of the app.
+/// </summary>
 public partial class Toast : IDisposable
 {
 
@@ -17,14 +23,28 @@ public partial class Toast : IDisposable
     private TrazosLocalization? _texts;
     private readonly List<ToastItem> _toasts = [];
     private static Toast? _instance;
+    private IToastService? _service;
 
     protected override void OnInitialized()
     {
         _instance = this;
+        _service = TrazosServices.GetService<IToastService>();
+        if (_service is not null)
+        {
+            _service.Shown += HandleShown;
+        }
     }
+
+    private void HandleShown(ToastNotification notification) =>
+        _ = InvokeAsync(() => AddToast(notification.Message, notification.Type, notification.Title));
 
     public void Dispose()
     {
+        if (_service is not null)
+        {
+            _service.Shown -= HandleShown;
+        }
+
         if (_instance == this)
         {
             _instance = null;
@@ -45,7 +65,20 @@ public partial class Toast : IDisposable
 
     private static void Show(string message, ToastType type, string? title = null)
     {
-        _instance?.AddToast(message, type, title);
+        if (_instance is not { } instance)
+        {
+            return;
+        }
+
+        // Through the service when there is one, so the history has these too.
+        if (instance._service is { } service)
+        {
+            service.Show(type, message, title);
+        }
+        else
+        {
+            instance.AddToast(message, type, title);
+        }
     }
 
     private void AddToast(string message, ToastType type, string? title)

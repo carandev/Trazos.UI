@@ -3,7 +3,7 @@
 
 <CascadingValue TValue="IDataTableSortContext" Value="this" IsFixed="true">
 <CascadingValue Name="TrazosTableStacked" Value="IsStacked">
-<div class="@WrapperClass">
+<div data-trazos-block class="@WrapperClass">
     @if (Toolbar != null)
     {
         <div class="trazos-table-toolbar">@Toolbar</div>
@@ -55,22 +55,40 @@
                 else
                 {
                     var labels = IsStacked ? TableStackedHelper.ExtractHeaderLabels(TableHeader) : Array.Empty<string?>();
-                    @foreach (var item in Items)
+                    @foreach (var group in GroupRows(Items))
                     {
-                        <tr class="trazos-table-row @(IsInteractive ? "interactive" : "")"
-                            role="@(IsStacked ? "row" : null)"
-                            tabindex="@(IsInteractive ? "0" : null)"
-                            aria-label="@(IsInteractive ? RowAriaLabel?.Invoke(item) : null)"
-                            @onclick="() => HandleRowClick(item)"
-                            @onkeydown="e => HandleRowKeyDown(e, item)">
-                            @RenderRow(item, labels)
-                            @if (RowActions != null)
-                            {
-                                <td class="trazos-table-actions @(StickyLastColumn ? "trazos-table-sticky-last" : "")" role="@(IsStacked ? "cell" : null)" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
-                                    <div class="trazos-table-actions-inner">@RowActions(item)</div>
-                                </td>
-                            }
-                        </tr>
+                        @if (GroupBy != null)
+                        {
+                            <tr class="trazos-table-group" role="@(IsStacked ? "row" : null)">
+                                <th colspan="100" scope="colgroup" class="trazos-table-group-cell" role="@(IsStacked ? "rowheader" : null)">
+                                    @if (GroupHeaderTemplate != null)
+                                    {
+                                        @GroupHeaderTemplate(group)
+                                    }
+                                    else
+                                    {
+                                        @group.Key
+                                    }
+                                </th>
+                            </tr>
+                        }
+                        @foreach (var item in group.Items)
+                        {
+                            <tr class="trazos-table-row @(IsInteractive ? "interactive" : "")"
+                                role="@(IsStacked ? "row" : null)"
+                                tabindex="@(IsInteractive ? "0" : null)"
+                                aria-label="@(IsInteractive ? RowAriaLabel?.Invoke(item) : null)"
+                                @onclick="() => HandleRowClick(item)"
+                                @onkeydown="e => HandleRowKeyDown(e, item)">
+                                @RenderRow(item, labels)
+                                @if (RowActions != null)
+                                {
+                                    <td class="trazos-table-actions @(StickyLastColumn ? "trazos-table-sticky-last" : "")" role="@(IsStacked ? "cell" : null)" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                                        <div class="trazos-table-actions-inner">@RowActions(item)</div>
+                                    </td>
+                                }
+                            </tr>
+                        }
                     }
                 }
             </tbody>

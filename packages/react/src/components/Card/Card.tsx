@@ -114,7 +114,7 @@ export function Card({
       {badge != null && <div className="trazos-card-badge">{badge}</div>}
       {media != null && <div className="trazos-card-media">{media}</div>}
       {header != null && <div className="trazos-card-header">{header}</div>}
-      <div className="trazos-card-body">{children}</div>
+      <div className="trazos-card-body" data-trazos-flow={fill ? undefined : ''}>{children}</div>
       {footer != null && <div className="trazos-card-footer">{footer}</div>}
     </div>
   );

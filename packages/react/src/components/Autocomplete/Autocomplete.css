@@ -129,6 +129,11 @@
     border-top: 1px solid var(--trazos-border);
 }
 
+.trazos-autocomplete-create.trazos-autocomplete-creating {
+    color: var(--trazos-text-muted);
+    cursor: progress;
+}
+
 .trazos-autocomplete-empty {
     padding: 0.75rem;
     font-size: 0.8125rem;

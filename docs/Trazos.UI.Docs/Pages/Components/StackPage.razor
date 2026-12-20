@@ -1,0 +1,65 @@
+@page "/components/stack"
+
+<DocPage Title="Stack" Category="@L.T("Page structure", "Estructura de página")"
+         Lead="@L.T("Lays its children in a column or a row with a consistent space between them.", "Ordena sus hijos en una columna o una fila con un espacio uniforme entre ellos.")">
+
+    <DemoBlock Title="@L.T("Column and row", "Columna y fila")"
+               Description="@L.T("A column by default. StackOnMobile turns a row into a column below 640px.", "Una columna por defecto. StackOnMobile convierte una fila en columna por debajo de 640px.")"
+               Code="@Code" React="stack/basic">
+        <div class="docs-stack">
+            <Stack>
+                <Alert Type="AlertType.Info">@L.T("The contract ends this month.", "El contrato termina este mes.")</Alert>
+                <Stack Direction="StackDirection.Horizontal" Gap="SpaceSize.Sm" Justify="StackJustify.End" StackOnMobile="true">
+                    <Button Variant="ButtonVariant.Outline">@L.T("Cancel", "Cancelar")</Button>
+                    <Button>@L.T("Renew", "Renovar")</Button>
+                </Stack>
+            </Stack>
+        </div>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("Notes", "Notas")</h2>
+    <ul>
+        <li>@L.T("Use PageStack for the sections of a page, Stack for the blocks inside one, and Grid for equal columns.", "Usa PageStack para las secciones de una página, Stack para los bloques dentro de una y Grid para columnas iguales.")</li>
+        <li>@L.T("Card and Modal bodies already separate library blocks such as Alert, DataTable and the form layout; Stack is for your own elements or another spacing.", "El cuerpo de Card y de Modal ya separa los bloques de la librería, como Alert, DataTable y el diseño de formularios; Stack sirve para tus propios elementos o para otro espacio.")</li>
+    </ul>
+
+    <ApiTable Title="Stack" Params="Params" ReactParams="ReactParams" />
+</DocPage>
+
+@code {
+    private const string Code = """
+        <Stack>
+            <Alert Type="AlertType.Info">The contract ends this month.</Alert>
+            <Stack Direction="StackDirection.Horizontal" Gap="SpaceSize.Sm" Justify="StackJustify.End" StackOnMobile="true">
+                <Button Variant="ButtonVariant.Outline">Cancel</Button>
+                <Button>Renew</Button>
+            </Stack>
+        </Stack>
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("Direction", "StackDirection", "Vertical", L.T("Vertical or Horizontal.", "Vertical u Horizontal.")),
+        new("Gap", "SpaceSize", "Md", L.T("Space between children: None, Xs, Sm, Md, Lg or Xl.", "Espacio entre hijos: None, Xs, Sm, Md, Lg o Xl.")),
+        new("Align", "StackAlign", "Stretch", L.T("Across the direction: Stretch, Start, Center, End or Baseline.", "En el eje transversal: Stretch, Start, Center, End o Baseline.")),
+        new("Justify", "StackJustify", "Start", L.T("Along the direction: Start, Center, End or Between.", "En la dirección: Start, Center, End o Between.")),
+        new("Wrap", "bool", "false", L.T("Continues on a new line when the children do not fit.", "Continúa en otra línea cuando los hijos no caben.")),
+        new("StackOnMobile", "bool", "false", L.T("Turns a row into a column below 640px.", "Convierte una fila en columna por debajo de 640px.")),
+        new("ChildContent", "RenderFragment?", null, L.T("Content.", "Contenido.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes.", "Atributos HTML adicionales.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("direction", "'vertical' | 'horizontal'", "'vertical'", L.T("Column or row.", "Columna o fila.")),
+        new("gap", "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'", "'md'", L.T("Space between children.", "Espacio entre hijos.")),
+        new("align", "'stretch' | 'start' | 'center' | 'end' | 'baseline'", "'stretch'", L.T("Alignment across the direction.", "Alineación en el eje transversal.")),
+        new("justify", "'start' | 'center' | 'end' | 'between'", "'start'", L.T("Distribution along the direction.", "Distribución en la dirección.")),
+        new("wrap", "boolean", "false", L.T("Continues on a new line when the children do not fit.", "Continúa en otra línea cuando los hijos no caben.")),
+        new("stackOnMobile", "boolean", "false", L.T("Turns a row into a column below 640px.", "Convierte una fila en columna por debajo de 640px.")),
+        new("children", "ReactNode", null, L.T("Content.", "Contenido.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other attribute, including ref.", "Cualquier otro atributo, incluido ref.")),
+    ];
+}

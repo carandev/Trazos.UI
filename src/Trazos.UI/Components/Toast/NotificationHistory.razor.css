@@ -1,0 +1,124 @@
+/* ========================================
+   NOTIFICATION HISTORY - Trazos UI
+   ======================================== */
+
+.trazos-notifications {
+    color: var(--trazos-text);
+}
+
+.trazos-notifications-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--trazos-space-sm);
+}
+
+.trazos-notifications-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.trazos-notifications-clear {
+    padding: 0.25rem 0.5rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--trazos-olive-text-strong);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.trazos-notifications-clear:hover {
+    background: var(--trazos-olive-soft);
+}
+
+.trazos-notifications-clear:focus-visible {
+    outline: 2px solid var(--trazos-focus);
+    outline-offset: 1px;
+}
+
+.trazos-notifications-empty {
+    margin: 0;
+    padding: var(--trazos-space-lg) 0;
+    font-size: 0.875rem;
+    text-align: center;
+    color: var(--trazos-text-muted);
+}
+
+.trazos-notifications-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trazos-notifications-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--trazos-divider);
+}
+
+.trazos-notifications-item:last-child {
+    border-bottom: 0;
+}
+
+.trazos-notifications-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 8px 10px 7px 9px / 9px 7px 10px 8px;
+}
+
+.trazos-notifications-icon svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.trazos-notifications-success .trazos-notifications-icon {
+    color: var(--trazos-olive-text);
+    background: var(--trazos-olive-tint-alt);
+}
+
+.trazos-notifications-error .trazos-notifications-icon {
+    color: var(--trazos-wine-text);
+    background: var(--trazos-wine-tint);
+}
+
+.trazos-notifications-warning .trazos-notifications-icon {
+    color: var(--trazos-gold-text);
+    background: var(--trazos-gold-tint);
+}
+
+.trazos-notifications-info .trazos-notifications-icon {
+    color: var(--trazos-sky-text);
+    background: var(--trazos-sky-tint);
+}
+
+.trazos-notifications-content {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.trazos-notifications-item-title {
+    display: block;
+}
+
+.trazos-notifications-message {
+    margin: 0;
+    color: var(--trazos-text-light);
+}
+
+.trazos-notifications-time {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--trazos-text-muted);
+}

@@ -13,7 +13,7 @@ export interface FormGridProps extends ComponentPropsWithRef<'div'> {
 /** Places form fields in 1 to 4 responsive columns. */
 export function FormGrid({ columns = 2, className, ...rest }: FormGridProps) {
   const count = Math.min(4, Math.max(1, Math.trunc(columns) || 1));
-  return <div {...rest} className={cx('trazos-form-grid', `trazos-form-grid-cols-${count}`, className)} />;
+  return <div data-trazos-block="" {...rest} className={cx('trazos-form-grid', `trazos-form-grid-cols-${count}`, className)} />;
 }
 
 export type FormActionsAlign = 'end' | 'start' | 'between';
@@ -29,6 +29,7 @@ export interface FormActionsProps extends ComponentPropsWithRef<'div'> {
 export function FormActions({ align = 'end', sticky = false, className, ...rest }: FormActionsProps) {
   return (
     <div
+      data-trazos-block=""
       {...rest}
       className={cx('trazos-form-actions', `trazos-form-actions-${align}`, sticky && 'trazos-form-actions-sticky', className)}
     />
@@ -45,7 +46,7 @@ export interface FilterBarProps extends Omit<ComponentPropsWithRef<'div'>, 'role
 /** Groups filter fields above a list. The fields grow to fill the row and wrap on narrow screens. */
 export function FilterBar({ label, actions, className, children, ...rest }: FilterBarProps) {
   return (
-    <div {...rest} className={cx('trazos-filter-bar', className)} role="search" aria-label={label}>
+    <div data-trazos-block="" {...rest} className={cx('trazos-filter-bar', className)} role="search" aria-label={label}>
       <div className="trazos-filter-bar-fields">{children}</div>
       {actions != null && <div className="trazos-filter-bar-actions">{actions}</div>}
     </div>

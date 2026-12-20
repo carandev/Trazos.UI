@@ -79,4 +79,29 @@ public class ChoiceFieldTests : BunitContext
         Assert.Equal("tel", cut.Find("input").GetAttribute("type"));
         Assert.Equal("Country code", cut.Find("select").GetAttribute("aria-label"));
     }
+
+    [Fact]
+    public void PhoneInput_with_one_country_shows_the_code_as_text()
+    {
+        string? value = null;
+        var cut = Render<PhoneInput>(p => p
+            .Add(x => x.Countries, [new PhoneCountry("+57", "Colombia")])
+            .Add(x => x.ValueChanged, v => value = v));
+
+        Assert.Empty(cut.FindAll("select"));
+        Assert.Equal("+57", cut.Find(".trazos-phone-prefix").TextContent);
+
+        cut.Find("input").Input("300 123");
+        Assert.Equal("+57 300123", value);
+    }
+
+    [Fact]
+    public void PhoneInput_with_one_country_keeps_the_picker_for_another_bound_code()
+    {
+        var cut = Render<PhoneInput>(p => p
+            .Add(x => x.Countries, [new PhoneCountry("+57", "Colombia")])
+            .Add(x => x.Value, "+34 612345678"));
+
+        Assert.Equal(2, cut.FindAll("select option").Count);
+    }
 }

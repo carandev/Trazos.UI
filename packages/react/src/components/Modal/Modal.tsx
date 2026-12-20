@@ -108,7 +108,7 @@ export function Modal({
             </button>
           )}
         </div>
-        <div className="trazos-modal-body">{children}</div>
+        <div className="trazos-modal-body" data-trazos-flow="">{children}</div>
         {footer != null && <div className="trazos-modal-footer">{footer}</div>}
       </div>
     </div>

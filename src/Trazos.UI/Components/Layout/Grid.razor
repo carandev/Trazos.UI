@@ -1,0 +1,51 @@
+@namespace Trazos.UI.Components
+@using Trazos.UI.Internal
+
+<div class="trazos-grid @(IsAuto ? "trazos-grid-auto" : "") trazos-grid-gap-@Gap.ToString().ToLowerInvariant() @Class" @attributes="AdditionalAttributes" style="@StyleValue">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>Columns on every screen, or on phones when <see cref="ColumnsSm"/> or <see cref="ColumnsLg"/> is set. 1 to 12.</summary>
+    [Parameter]
+    public int Columns { get; set; } = 1;
+
+    /// <summary>Columns from 640px. Defaults to <see cref="Columns"/>.</summary>
+    [Parameter]
+    public int? ColumnsSm { get; set; }
+
+    /// <summary>Columns from 1024px. Defaults to <see cref="ColumnsSm"/>.</summary>
+    [Parameter]
+    public int? ColumnsLg { get; set; }
+
+    /// <summary>
+    /// Minimum width of an item, as a CSS length such as <c>16rem</c>. When set, the grid fits as many
+    /// equal columns as the space allows and ignores the column counts.
+    /// </summary>
+    [Parameter]
+    public string? MinItemWidth { get; set; }
+
+    /// <summary>Space between items.</summary>
+    [Parameter]
+    public SpaceSize Gap { get; set; } = SpaceSize.Md;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool IsAuto => !string.IsNullOrWhiteSpace(MinItemWidth);
+
+    // Every value is always written, so a nested grid never inherits the ones of its parent.
+    private string? StyleValue => StyleAttribute.Merge(
+        IsAuto
+            ? $"--trazos-grid-min: {MinItemWidth}"
+            : $"--trazos-grid-cols: {Clamp(Columns)}; --trazos-grid-cols-sm: {Clamp(ColumnsSm ?? Columns)}; --trazos-grid-cols-lg: {Clamp(ColumnsLg ?? ColumnsSm ?? Columns)}",
+        AdditionalAttributes);
+
+    private static int Clamp(int columns) => Math.Clamp(columns, 1, 12);
+}

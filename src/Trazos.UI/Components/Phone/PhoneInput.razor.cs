@@ -44,7 +44,7 @@ public partial class PhoneInput : FormFieldBase<string?>
     {
     }
 
-    /// <summary>Country choices. Defaults to <see cref="PhoneCountry.Defaults"/>.</summary>
+    /// <summary>Country choices. Defaults to <see cref="PhoneCountry.Defaults"/>. With a single country the code shows as plain text.</summary>
     [Parameter]
     public IReadOnlyList<PhoneCountry>? Countries { get; set; }
 

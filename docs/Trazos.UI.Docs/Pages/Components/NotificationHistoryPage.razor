@@ -1,0 +1,64 @@
+@page "/components/notification-history"
+@using Trazos.UI.Services
+@inject IToastService Toasts
+
+<DocPage Title="NotificationHistory" Category="@L.T("Overlays & feedback", "Superposiciones y avisos")"
+         Lead="@L.T("The recent toasts of the session, for people who missed one. Put it in a page, a Drawer or a Modal.", "Los toasts recientes de la sesión, para quien se perdió alguno. Ponlo en una página, un Drawer o un Modal.")">
+
+    <DemoBlock Title="@L.T("In a drawer", "En un panel lateral")"
+               Code="@Code" React="notification-history/basic">
+        <Button OnClick="@(() => Toasts.ShowSuccess(L.T("Your sign-up was saved.", "Tu inscripción se guardó."), L.T("Done", "Listo")))">@L.T("Notify", "Notificar")</Button>
+        <Button Variant="ButtonVariant.Wine" OnClick="@(() => Toasts.ShowError(L.T("We could not reach the server.", "No pudimos conectar con el servidor.")))">@L.T("Fail", "Fallar")</Button>
+        <Button Variant="ButtonVariant.Outline" OnClick="() => _open = true">@L.T("See notifications", "Ver notificaciones")</Button>
+        <Drawer @bind-IsOpen="_open" Title="@L.T("Recent", "Recientes")">
+            <NotificationHistory Title="@L.T("Notifications", "Notificaciones")" EmptyText="@L.T("No notifications yet.", "Aún no hay notificaciones.")" />
+        </Drawer>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("Where the history lives", "Dónde vive el historial")</h2>
+    @if (F.IsReact)
+    {
+        <p>@L.T("ToastProvider keeps the last 50 notifications in memory; historyLimit changes that. useNotificationHistory() returns history and clearHistory, for example to show a counter. Reloading the page empties it.", "ToastProvider guarda en memoria las últimas 50 notificaciones; historyLimit cambia esa cantidad. useNotificationHistory() devuelve history y clearHistory, por ejemplo para mostrar un contador. Recargar la página lo vacía.")</p>
+    }
+    else
+    {
+        <p>@L.T("IToastService, registered by AddTrazosUI, keeps the last 50 notifications of each user session; NotificationHistoryLimit in the options changes that. History, HistoryChanged and ClearHistory let you build your own view, such as a counter. Reloading the page empties it.", "IToastService, que registra AddTrazosUI, guarda las últimas 50 notificaciones de cada sesión de usuario; NotificationHistoryLimit en las opciones cambia esa cantidad. History, HistoryChanged y ClearHistory permiten crear tu propia vista, como un contador. Recargar la página lo vacía.")</p>
+    }
+
+    <ApiTable Title="NotificationHistory" Params="Params" ReactParams="ReactParams" />
+</DocPage>
+
+@code {
+    private bool _open;
+
+    private const string Code = """
+        @inject IToastService Toasts
+
+        <Button OnClick="@(() => Toasts.ShowSuccess("Your sign-up was saved.", "Done"))">Notify</Button>
+        <Button OnClick="() => _open = true">See notifications</Button>
+
+        <Drawer @bind-IsOpen="_open" Title="Recent">
+            <NotificationHistory />
+        </Drawer>
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("Title", "string?", "\"Notifications\"", L.T("Heading of the panel.", "Encabezado del panel.")),
+        new("EmptyText", "string?", "\"No notifications yet.\"", L.T("Text shown when there are none.", "Texto que se muestra cuando no hay ninguna.")),
+        new("MaxItems", "int?", null, L.T("Most notifications to show.", "Cantidad máxima de notificaciones a mostrar.")),
+        new("TimeFormat", "Func<ToastNotification, string>?", "short time", L.T("Text of the time. Set it on Blazor Server when users are in other time zones than the server.", "Texto de la hora. Defínelo en Blazor Server cuando los usuarios están en otra zona horaria que el servidor.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes.", "Atributos HTML adicionales.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("title", "string", "'Notifications'", L.T("Heading of the panel.", "Encabezado del panel.")),
+        new("emptyText", "string", "'No notifications yet.'", L.T("Text shown when there are none.", "Texto que se muestra cuando no hay ninguna.")),
+        new("maxItems", "number", null, L.T("Most notifications to show.", "Cantidad máxima de notificaciones a mostrar.")),
+        new("timeFormat", "(notification: ToastNotification) => string", "short time", L.T("Text of the time.", "Texto de la hora.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'section'>", null, L.T("Any other attribute, including ref.", "Cualquier otro atributo, incluido ref.")),
+    ];
+}

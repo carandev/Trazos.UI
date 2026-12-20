@@ -127,4 +127,19 @@ describe('PhoneInput', () => {
     const { container } = render(<PhoneInput label="Phone" value="+57 3001234567" helperText="Mobile" required />);
     await expectNoA11yViolations(container);
   });
+
+  it('shows the code as text with a single country', async () => {
+    const { container } = render(<Controlled countries={[{ dialCode: '+57', name: 'Colombia' }]} />);
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(container.querySelector('.trazos-phone-prefix')).toHaveTextContent('+57');
+    await userEvent.type(number(), '300123');
+    expect(screen.getByRole('status')).toHaveTextContent('"+57 300123"');
+    await expectNoA11yViolations(container);
+  });
+
+  it('keeps the picker when the value has a code outside a single country', () => {
+    render(<Controlled initial="+34 612345678" countries={[{ dialCode: '+57', name: 'Colombia' }]} />);
+    expect(country()).toHaveValue('+34');
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+  });
 });

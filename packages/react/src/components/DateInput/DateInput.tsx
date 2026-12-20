@@ -1,5 +1,6 @@
 import {
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type ComponentPropsWithRef,
@@ -8,6 +9,9 @@ import {
 } from 'react';
 import { FieldShell, useFieldIds } from '../../internal/field/FieldShell';
 import { useTrazosLocalization } from '../../localization';
+import { DatePickerPopup } from './DatePickerPopup';
+import { localeFirstDay } from './calendar';
+import './DateInput.css';
 import { datePlaceholder, formatDate, parseDateWithPattern, shortDateFormatter, toIsoDate } from '../../localization/culture';
 
 export interface DateInputProps
@@ -35,6 +39,8 @@ export interface DateInputProps
   locale?: string;
   /** Keeps the native date picker even when a locale is configured. */
   native?: boolean;
+  /** First day of the week in the calendar of a culture-aware field: 0 is Sunday, 1 is Monday. Defaults to the one of the locale. */
+  firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   helperText?: string;
   /** Error message; when set it replaces the helper text and the parse error. */
   error?: string;
@@ -68,7 +74,7 @@ function parseDate(text: string, monthOnly: boolean): string | undefined {
  *
  * With a `locale` (or the locale of the provider) the field shows a text box
  * instead: the date is read and written the way the culture writes it, such as
- * `27/11/2026` in `es-CO`. `native` keeps the picker even with a locale.
+ * `27/11/2026` in `es-CO`, and a button opens a calendar in that culture. `native` keeps the picker even with a locale.
  */
 export function DateInput({
   id,
@@ -84,6 +90,7 @@ export function DateInput({
   max,
   locale,
   native = false,
+  firstDayOfWeek,
   helperText,
   error,
   parseErrorMessage,
@@ -95,6 +102,7 @@ export function DateInput({
   className,
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
+  'aria-label': ariaLabel,
   ...rest
 }: DateInputProps) {
   const { localization, locale: providerLocale } = useTrazosLocalization();
@@ -183,8 +191,23 @@ export function DateInput({
     onBlur?.(event);
   };
 
-  // The text box has no picker to grey out the days out of range, so the field
-  // keeps the limits itself.
+  const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const pickerId = `${ids.inputId}-picker`;
+  // With the name of the field, so two calendars on a page have different names.
+  const pickerLabel = [
+    monthOnly ? localization.datePickerOpenMonthLabel : localization.datePickerOpenLabel,
+    label || ariaLabel,
+  ]
+    .filter(Boolean)
+    .join(': ');
+
+  const closePicker = (returnFocus: boolean) => {
+    setIsOpen(false);
+    if (returnFocus) triggerRef.current?.focus();
+  };
+
+  // The user can type a date out of range, so the field keeps the limits itself.
   const cultureProps = withCulture ? { inputMode: 'numeric' as const, placeholder } : {};
 
   return (
@@ -203,6 +226,7 @@ export function DateInput({
       <input
         {...rest}
         {...cultureProps}
+        aria-label={ariaLabel}
         id={ids.inputId}
         type={withCulture ? 'text' : monthOnly ? 'month' : 'date'}
         className="trazos-input-control"
@@ -217,6 +241,43 @@ export function DateInput({
         aria-invalid={ids.hasError ? true : ariaInvalid}
         aria-describedby={ids.describedBy}
       />
+      {withCulture && !readOnly && (
+        <button
+          type="button"
+          ref={triggerRef}
+          className="trazos-date-trigger"
+          disabled={disabled}
+          aria-label={pickerLabel}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? pickerId : undefined}
+          onClick={() => {
+            setIsOpen((open) => !open);
+          }}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+          </svg>
+        </button>
+      )}
+      {withCulture && !readOnly && !disabled && isOpen && (
+        <DatePickerPopup
+          id={pickerId}
+          label={pickerLabel}
+          trigger={triggerRef}
+          value={current}
+          min={min}
+          max={max}
+          monthOnly={monthOnly}
+          locale={effectiveLocale as string}
+          firstDayOfWeek={firstDayOfWeek ?? localeFirstDay(effectiveLocale as string)}
+          onPick={(iso) => {
+            commit(iso);
+            closePicker(true);
+          }}
+          onClose={closePicker}
+        />
+      )}
     </FieldShell>
   );
 }

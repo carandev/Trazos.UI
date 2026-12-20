@@ -21,6 +21,14 @@
     text-overflow: ellipsis;
 }
 
+/* A single country: the dial code as plain text. */
+.trazos-phone-prefix {
+    display: flex;
+    align-items: center;
+    padding-right: 0.75rem;
+    cursor: default;
+}
+
 .trazos-phone-country:focus-visible {
     color: var(--trazos-text);
     background: var(--trazos-hover-tint-strong);

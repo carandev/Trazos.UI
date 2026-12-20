@@ -689,4 +689,34 @@ describe('DataTable stacked mode', () => {
     expect(plain.container.querySelector('thead')).not.toHaveClass('trazos-table-head-sortable');
     expect(plain.container.querySelector('tbody tr')).toHaveClass('trazos-table-row-empty');
   });
+
+  describe('groups', () => {
+    const entries = [['15', 'A'], ['15', 'B'], ['16', 'C'], ['15', 'D']] as const;
+    const texts = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('tbody tr'), (row) => row.textContent);
+
+    it('puts a header before each run of equal keys, in the given order', () => {
+      const { container } = render(
+        <DataTable items={entries} rowTemplate={(e) => <td>{e[1]}</td>} groupBy={(e) => e[0]} />,
+      );
+      expect(texts(container)).toEqual(['15', 'A', 'B', '16', 'C', '15', 'D']);
+      expect(container.querySelector('.trazos-table-group th')).toHaveAttribute('scope', 'colgroup');
+    });
+
+    it('gives the template the key and the rows of the group', () => {
+      const { container } = render(
+        <DataTable
+          items={entries}
+          stacked="always"
+          rowTemplate={(e) => <td>{e[1]}</td>}
+          groupBy={(e) => e[0]}
+          groupHeaderTemplate={(g) => `Day ${String(g.key)} (${String(g.items.length)})`}
+        />,
+      );
+      expect(Array.from(container.querySelectorAll('.trazos-table-group'), (r) => r.textContent)).toEqual([
+        'Day 15 (2)', 'Day 16 (1)', 'Day 15 (1)',
+      ]);
+      expect(container.querySelector('.trazos-table-group th')).toHaveAttribute('role', 'rowheader');
+    });
+  });
 });

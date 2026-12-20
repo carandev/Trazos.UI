@@ -1,0 +1,147 @@
+/* ========================================
+   DATE PICKER - Trazos UI
+   The calendar of a culture-aware date field.
+   ======================================== */
+
+.trazos-date-picker {
+    /* The script places it next to its button and flips it up when there is no room. */
+    position: absolute;
+    top: calc(100% + 0.3rem);
+    right: 0;
+    z-index: 60;
+    box-sizing: border-box;
+    width: 19rem;
+    max-width: 100vw;
+    padding: 0.75rem;
+    overflow-y: auto;
+    color: var(--trazos-text);
+    background: var(--trazos-surface);
+    border: 1.5px solid var(--trazos-border);
+    border-radius: 14px 16px 12px 15px / 15px 12px 16px 14px;
+    box-shadow: 0 10px 30px -5px rgb(var(--trazos-shadow-rgb) / calc(0.15 * var(--trazos-shadow-strength)));
+}
+
+.trazos-date-picker-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.trazos-date-picker-title {
+    flex: 1;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.trazos-date-picker-nav {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: var(--trazos-text-light);
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.trazos-date-picker-nav:hover {
+    background: var(--trazos-hover);
+}
+
+.trazos-date-picker-nav svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.trazos-date-picker-grid {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.trazos-date-picker-grid th {
+    padding: 0.25rem 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--trazos-text-muted);
+}
+
+.trazos-date-picker-grid td {
+    padding: 1px;
+}
+
+.trazos-date-picker-cell {
+    display: block;
+    width: 100%;
+    height: 2.25rem;
+    padding: 0;
+    font: inherit;
+    font-size: 0.875rem;
+    color: inherit;
+    text-align: center;
+    background: transparent;
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.trazos-date-picker-cell:hover {
+    background: var(--trazos-hover);
+}
+
+.trazos-date-picker-cell.trazos-date-picker-today {
+    font-weight: 700;
+    border-color: var(--trazos-olive-border);
+}
+
+.trazos-date-picker-cell.trazos-date-picker-selected {
+    font-weight: 700;
+    color: var(--trazos-on-accent);
+    background: var(--trazos-olive);
+    border-color: var(--trazos-olive);
+}
+
+.trazos-date-picker-cell[aria-disabled='true'] {
+    color: var(--trazos-text-disabled);
+    background: transparent;
+    cursor: not-allowed;
+}
+
+.trazos-date-picker-footer {
+    margin-top: 0.5rem;
+    text-align: center;
+}
+
+.trazos-date-picker-now {
+    padding: 0.375rem 0.75rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--trazos-olive-text-strong);
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.trazos-date-picker-now:hover:not(:disabled) {
+    background: var(--trazos-olive-soft);
+}
+
+.trazos-date-picker-now:disabled {
+    color: var(--trazos-text-disabled);
+    cursor: not-allowed;
+}
+
+.trazos-date-picker-nav:focus-visible,
+.trazos-date-picker-cell:focus-visible,
+.trazos-date-picker-now:focus-visible {
+    outline: 2px solid var(--trazos-focus);
+    outline-offset: 1px;
+}

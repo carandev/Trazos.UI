@@ -1,0 +1,7 @@
+.trazos-form-wizard-step:focus {
+    outline: none;
+}
+
+.trazos-form-wizard-step[hidden] {
+    display: none;
+}

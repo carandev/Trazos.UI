@@ -1,0 +1,137 @@
+@page "/components/form-wizard"
+@using System.ComponentModel.DataAnnotations
+
+<DocPage Title="FormWizard" Category="@L.T("Forms", "Formularios")"
+         Lead="@L.T("A long form split into steps. Each step is validated before the next one, and what the user typed is kept when they move between steps.", "Un formulario largo dividido en pasos. Cada paso se valida antes del siguiente, y lo que el usuario escribió se conserva al moverse entre pasos.")">
+
+    <DemoBlock Title="@L.T("New employee", "Nuevo empleado")"
+               Description="@L.T("Press Next with the name empty: only the fields of the current step show errors.", "Presiona Siguiente con el nombre vacío: solo los campos del paso actual muestran errores.")"
+               Code="@Code" React="form-wizard/basic">
+        <div class="docs-stack">
+            <FormWizard Model="_employee" @bind-Current="_step" OnValidSubmit="Finish" Label="@L.T("New employee", "Nuevo empleado")"
+                        BackText="@L.T("Back", "Atrás")" NextText="@L.T("Next", "Siguiente")" FinishText="@L.T("Finish", "Finalizar")">
+                <FormWizardStep Title="@L.T("Person", "Persona")">
+                    <TextInput Label="@L.T("Full name", "Nombre completo")" Required="true" @bind-Value="_employee.Name" />
+                </FormWizardStep>
+                <FormWizardStep Title="@L.T("Job", "Cargo")" Description="@L.T("Takes a moment to check", "Tarda un momento en revisarse")" Validate="CheckJob">
+                    <TextInput Label="@L.T("Position", "Cargo")" Required="true" @bind-Value="_employee.Job" />
+                </FormWizardStep>
+                <FormWizardStep Title="@L.T("Review", "Revisión")">
+                    <p>@_employee.Name · @_employee.Job</p>
+                </FormWizardStep>
+            </FormWizard>
+            <p class="docs-demo-output">@L.T("Saved:", "Guardado:") <strong>@(_saved ?? "—")</strong></p>
+        </div>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("Validation", "Validación")</h2>
+    @if (F.IsReact)
+    {
+        <p>@L.T("Each step has an optional validate: set your own errors there and return false to stay. The last step runs them all again before onFinish, and goes back to the first one that fails.", "Cada paso tiene un validate opcional: define allí tus propios errores y devuelve false para quedarte en el paso. El último paso los ejecuta todos de nuevo antes de onFinish y vuelve al primero que falle.")</p>
+    }
+    else
+    {
+        <p>@L.T("FormWizard is the form: do not wrap it in an EditForm. Next validates the fields bound with @bind-Value in the current step, using the data annotations of the model. Validate adds a rule of your own or a call to the server. The last step validates the whole model before OnValidSubmit, and goes back to the first step with an error.", "FormWizard es el formulario: no lo envuelvas en un EditForm. Siguiente valida los campos enlazados con @bind-Value en el paso actual, con las anotaciones de datos del modelo. Validate agrega una regla propia o una llamada al servidor. El último paso valida todo el modelo antes de OnValidSubmit y vuelve al primer paso con un error.")</p>
+    }
+
+    <h2 class="docs-h2">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h2>
+    <ul>
+        <li>@L.T("Enter in a field works like the Next button.", "Enter en un campo funciona como el botón Siguiente.")</li>
+        <li>@L.T("The focus moves to the new step, or to the first invalid field when the step has errors.", "El foco pasa al nuevo paso, o al primer campo inválido cuando el paso tiene errores.")</li>
+        <li>@L.T("Back never validates. The buttons wait while a validation or the submit is pending.", "Atrás nunca valida. Los botones esperan mientras hay una validación o un envío en curso.")</li>
+    </ul>
+
+    <ApiTable Title="FormWizard" Params="Params" ReactParams="ReactParams" />
+    <ApiTable Title="FormWizardStep" Params="StepParams" ReactParams="ReactStepParams" />
+</DocPage>
+
+@code {
+    private readonly Employee _employee = new();
+    private int _step;
+    private string? _saved;
+
+    private static async Task<bool> CheckJob()
+    {
+        await Task.Delay(800);
+        return true;
+    }
+
+    private void Finish() => _saved = $"{_employee.Name} · {_employee.Job}";
+
+    private sealed class Employee
+    {
+        [Required]
+        public string? Name { get; set; }
+
+        [Required]
+        public string? Job { get; set; }
+    }
+
+    private const string Code = """
+        <FormWizard Model="_employee" OnValidSubmit="Save" Label="New employee">
+            <FormWizardStep Title="Person">
+                <TextInput Label="Full name" Required="true" @bind-Value="_employee.Name" />
+            </FormWizardStep>
+            <FormWizardStep Title="Job" Validate="CheckJobAsync">
+                <TextInput Label="Position" Required="true" @bind-Value="_employee.Job" />
+            </FormWizardStep>
+            <FormWizardStep Title="Review">
+                <p>@_employee.Name · @_employee.Job</p>
+            </FormWizardStep>
+        </FormWizard>
+
+        @code {
+            private readonly Employee _employee = new();
+
+            // Optional: false keeps the user on the step.
+            private Task<bool> CheckJobAsync() => Api.JobExistsAsync(_employee.Job);
+
+            private Task Save() => Api.CreateAsync(_employee);
+        }
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("Model", "object?", null, L.T("The object the fields are bound to. Set this or EditContext.", "El objeto al que se enlazan los campos. Define este o EditContext.")),
+        new("EditContext", "EditContext?", null, L.T("Your own edit context, for other validators.", "Tu propio contexto de edición, para otros validadores.")),
+        new("Current", "int", "0", L.T("Index of the current step. Supports @bind-Current.", "Índice del paso actual. Admite @bind-Current.")),
+        new("OnValidSubmit", "EventCallback<EditContext>", null, L.T("Raised on the last step when the whole form is valid.", "Se dispara en el último paso cuando todo el formulario es válido.")),
+        new("Label", "string?", null, L.T("Accessible name of the list of steps.", "Nombre accesible de la lista de pasos.")),
+        new("BackText / NextText / FinishText", "string", "\"Back\" / \"Next\" / \"Finish\"", L.T("Texts of the buttons. They follow the localization.", "Textos de los botones. Siguen la localización.")),
+        new("ChildContent", "RenderFragment?", null, L.T("Content.", "Contenido.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes.", "Atributos HTML adicionales.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("current / defaultCurrent", "number", "0", L.T("Index of the current step, controlled or initial.", "Índice del paso actual, controlado o inicial.")),
+        new("onCurrentChange", "(current: number) => void", null, L.T("Called when the step changes.", "Se llama cuando cambia el paso.")),
+        new("onFinish", "() => unknown", null, L.T("Called on the last step when every step is valid. A promise keeps the button busy.", "Se llama en el último paso cuando todos son válidos. Una promesa mantiene ocupado el botón.")),
+        new("label", "string", null, L.T("Accessible name of the list of steps.", "Nombre accesible de la lista de pasos.")),
+        new("backText / nextText / finishText", "string", "'Back' / 'Next' / 'Finish'", L.T("Texts of the buttons. They follow the localization.", "Textos de los botones. Siguen la localización.")),
+        new("children", "ReactNode", null, L.T("Content.", "Contenido.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other attribute, including ref.", "Cualquier otro atributo, incluido ref.")),
+    ];
+
+    private IReadOnlyList<ApiParam> StepParams =>
+    [
+        new("Title", "string", "required", L.T("Title of the step.", "Título del paso.")),
+        new("Description", "string?", null, L.T("Short text under the title.", "Texto corto bajo el título.")),
+        new("Validate", "Func<Task<bool>>?", null, L.T("Extra check after the fields are valid. false stays on the step.", "Revisión adicional después de validar los campos. false se queda en el paso.")),
+        new("ChildContent", "RenderFragment?", null, L.T("Content.", "Contenido.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("AdditionalAttributes", "Dictionary<string, object>?", null, L.T("Extra HTML attributes.", "Atributos HTML adicionales.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactStepParams =>
+    [
+        new("title", "string", "required", L.T("Title of the step.", "Título del paso.")),
+        new("description", "string", null, L.T("Short text under the title.", "Texto corto bajo el título.")),
+        new("validate", "() => boolean | Promise<boolean>", null, L.T("Checks the step before moving on. false stays on the step.", "Revisa el paso antes de avanzar. false se queda en el paso.")),
+        new("children", "ReactNode", null, L.T("Content.", "Contenido.")),
+        new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+        new("...rest", "ComponentPropsWithRef<'div'>", null, L.T("Any other attribute, including ref.", "Cualquier otro atributo, incluido ref.")),
+    ];
+}

@@ -46,6 +46,8 @@ export interface TrazosLocalization {
   autocompleteSelectClearText: string;
   /** Label of the option that creates a new item when no option matches. `{0}` is the typed text. */
   autocompleteSelectCreateTextFormat: string;
+  /** Text of the create option while the new item is being created. `{0}` is the typed text. */
+  autocompleteSelectCreatingTextFormat: string;
 
   // Date fields
   /** Letters of the day in the date pattern, used in the placeholder of a culture-aware date field. */
@@ -54,6 +56,22 @@ export interface TrazosLocalization {
   datePlaceholderMonth: string;
   /** Letters of the year in the date pattern, used in the placeholder of a culture-aware date field. */
   datePlaceholderYear: string;
+  /** Accessible name of the button that opens the calendar of a date field, and of the calendar. */
+  datePickerOpenLabel: string;
+  /** Accessible name of the button that opens the month picker of a date field, and of the picker. */
+  datePickerOpenMonthLabel: string;
+  /** Accessible name of the previous-month button of the calendar of a date field. */
+  datePickerPreviousMonthLabel: string;
+  /** Accessible name of the next-month button of the calendar of a date field. */
+  datePickerNextMonthLabel: string;
+  /** Accessible name of the previous-year button of the calendar of a date field. */
+  datePickerPreviousYearLabel: string;
+  /** Accessible name of the next-year button of the calendar of a date field. */
+  datePickerNextYearLabel: string;
+  /** Text of the button that picks the current day. */
+  datePickerTodayText: string;
+  /** Text of the button that picks the current month. */
+  datePickerThisMonthText: string;
   /** Shown when the end date of a range falls before its start date. */
   dateRangeInvalidMessage: string;
   /** Accessible name of the first field of a date range. */
@@ -152,6 +170,26 @@ export interface TrazosLocalization {
   alertDismissLabel: string;
   /** Accessible name of the toast's dismiss button. */
   toastCloseLabel: string;
+  /** Screen-reader name of a success notification in the history. */
+  toastSuccessLabel: string;
+  /** Screen-reader name of an error notification in the history. */
+  toastErrorLabel: string;
+  /** Screen-reader name of a warning notification in the history. */
+  toastWarningLabel: string;
+  /** Screen-reader name of an information notification in the history. */
+  toastInfoLabel: string;
+  /** Heading of the notification history. */
+  notificationHistoryTitle: string;
+  /** Shown when the notification history is empty. */
+  notificationHistoryEmptyText: string;
+  /** Text of the button that empties the notification history. */
+  notificationHistoryClearText: string;
+  /** Text of the previous-step button of a form wizard. */
+  wizardBackText: string;
+  /** Text of the next-step button of a form wizard. */
+  wizardNextText: string;
+  /** Text of the last button of a form wizard. */
+  wizardFinishText: string;
   /** Accessible name of the drawer's close button. */
   drawerCloseLabel: string;
   /** Accessible name of the modal's close button. */
@@ -220,10 +258,19 @@ export const localizationDefault: TrazosLocalization = {
   autocompleteSelectSearchingText: 'Searching…',
   autocompleteSelectClearText: 'Clear selection',
   autocompleteSelectCreateTextFormat: 'Create «{0}»',
+  autocompleteSelectCreatingTextFormat: 'Creating «{0}»…',
 
   datePlaceholderDay: 'dd',
   datePlaceholderMonth: 'mm',
   datePlaceholderYear: 'yyyy',
+  datePickerOpenLabel: 'Choose date',
+  datePickerOpenMonthLabel: 'Choose month',
+  datePickerPreviousMonthLabel: 'Previous month',
+  datePickerNextMonthLabel: 'Next month',
+  datePickerPreviousYearLabel: 'Previous year',
+  datePickerNextYearLabel: 'Next year',
+  datePickerTodayText: 'Today',
+  datePickerThisMonthText: 'This month',
   dateRangeInvalidMessage: 'The end date must be on or after the start date.',
   dateRangeStartLabel: 'Start date',
   dateRangeEndLabel: 'End date',
@@ -272,6 +319,16 @@ export const localizationDefault: TrazosLocalization = {
 
   alertDismissLabel: 'Dismiss',
   toastCloseLabel: 'Cerrar notificación',
+  toastSuccessLabel: 'Success',
+  toastErrorLabel: 'Error',
+  toastWarningLabel: 'Warning',
+  toastInfoLabel: 'Information',
+  notificationHistoryTitle: 'Notifications',
+  notificationHistoryEmptyText: 'No notifications yet.',
+  notificationHistoryClearText: 'Clear all',
+  wizardBackText: 'Back',
+  wizardNextText: 'Next',
+  wizardFinishText: 'Finish',
   drawerCloseLabel: 'Cerrar menú',
   modalCloseLabel: 'Cerrar',
   whatsAppTitle: 'Enviar mensaje por WhatsApp',
@@ -332,7 +389,16 @@ export const localizationEs: TrazosLocalization = {
   autocompleteSelectSearchingText: 'Buscando…',
   autocompleteSelectClearText: 'Quitar selección',
   autocompleteSelectCreateTextFormat: 'Crear «{0}»',
+  autocompleteSelectCreatingTextFormat: 'Creando «{0}»…',
   datePlaceholderYear: 'aaaa',
+  datePickerOpenLabel: 'Elegir fecha',
+  datePickerOpenMonthLabel: 'Elegir mes',
+  datePickerPreviousMonthLabel: 'Mes anterior',
+  datePickerNextMonthLabel: 'Mes siguiente',
+  datePickerPreviousYearLabel: 'Año anterior',
+  datePickerNextYearLabel: 'Año siguiente',
+  datePickerTodayText: 'Hoy',
+  datePickerThisMonthText: 'Este mes',
   dateRangeInvalidMessage: 'La fecha final debe ser igual o posterior a la inicial.',
   dateRangeStartLabel: 'Fecha de inicio',
   dateRangeEndLabel: 'Fecha final',
@@ -358,6 +424,16 @@ export const localizationEs: TrazosLocalization = {
   stepperCompletedLabel: 'Completado',
   shellEnvironmentBadgeFormat: 'Ejecutando en modo {0}',
   alertDismissLabel: 'Descartar',
+  toastSuccessLabel: 'Éxito',
+  toastErrorLabel: 'Error',
+  toastWarningLabel: 'Advertencia',
+  toastInfoLabel: 'Información',
+  notificationHistoryTitle: 'Notificaciones',
+  notificationHistoryEmptyText: 'Aún no hay notificaciones.',
+  notificationHistoryClearText: 'Borrar todo',
+  wizardBackText: 'Atrás',
+  wizardNextText: 'Siguiente',
+  wizardFinishText: 'Finalizar',
   rowActionsLabel: 'Más acciones',
   userMenuLabel: 'Menú de usuario',
   contextSwitcherLabel: 'Contexto activo',

@@ -208,6 +208,22 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("Groups of rows", "Grupos de filas")"
+               Description="@L.T("GroupBy adds a header before every run of rows with the same key. Sort the rows by that key first: the table does not move them.", "GroupBy agrega un encabezado antes de cada serie de filas con la misma clave. Ordena antes las filas por esa clave: la tabla no las mueve.")"
+               Code="@GroupCode" React="data-table/groups">
+        <DataTable TItem="Person" Items="GroupedPeople" GroupBy="p => p.Group" AriaLabel="@L.T("People by team", "Personas por equipo")">
+            <TableHeader>
+                <th>@L.T("Name", "Nombre")</th>
+                <th>@L.T("Status", "Estado")</th>
+            </TableHeader>
+            <GroupHeaderTemplate Context="group">@group.Key (@group.Items.Count)</GroupHeaderTemplate>
+            <RowTemplate Context="person">
+                <td>@person.Name</td>
+                <td>@(person.Active ? L.T("Active", "Activo") : L.T("Inactive", "Inactivo"))</td>
+            </RowTemplate>
+        </DataTable>
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
 
     <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
@@ -557,6 +573,27 @@
         fetch(`/api/payslips?${query}`);
         """;
 
+    private IReadOnlyList<Person> GroupedPeople =>
+    [
+        new("Ana María Restrepo", L.T("Design", "Diseño"), true),
+        new("Tomás Arango", L.T("Design", "Diseño"), true),
+        new("Julián Ospina", L.T("Engineering", "Ingeniería"), false),
+    ];
+
+    private const string GroupCode = """
+        <DataTable TItem="Person" Items="_people.OrderBy(p => p.Team)" GroupBy="p => p.Team" AriaLabel="People by team">
+            <TableHeader>
+                <th>Name</th>
+                <th>Status</th>
+            </TableHeader>
+            <GroupHeaderTemplate Context="group">@group.Key (@group.Items.Count)</GroupHeaderTemplate>
+            <RowTemplate Context="person">
+                <td>@person.Name</td>
+                <td>@person.Status</td>
+            </RowTemplate>
+        </DataTable>
+        """;
+
     private IReadOnlyList<ApiParam> SortHeaderParams =>
     [
         new("Field", "string", "required", L.T("Name reported in TableSort.Field.", "Nombre informado en TableSort.Field.")),
@@ -674,6 +711,8 @@
         new("EmptyContent", "RenderFragment?", null, L.T("Replaces the default empty message.", "Reemplaza el mensaje vacío predeterminado.")),
         new("EmptyMessage", "string", "\"No hay registros disponibles.\"", L.T("Default empty message.", "Mensaje vacío predeterminado.")),
         new("Loading", "bool", "false", L.T("Shows skeleton rows instead of data.", "Muestra filas esqueleto en lugar de datos.")),
+        new("GroupBy", "Func<TItem, object?>?", null, L.T("Key of the group of each row. Sort Items by it first.", "Clave del grupo de cada fila. Ordena antes Items por ella.")),
+        new("GroupHeaderTemplate", "RenderFragment<DataTableGroup<TItem>>?", null, L.T("Content of each group header, with its Key and Items. Defaults to the key.", "Contenido del encabezado de cada grupo, con su Key y sus Items. Por defecto muestra la clave.")),
         new("LoadingRows", "int", "3", L.T("Number of skeleton rows while loading.", "Cantidad de filas esqueleto mientras carga.")),
         new("OnRowClick", "EventCallback<TItem>", null, L.T("Makes rows interactive and reports the clicked item. Rows become focusable and open with Enter.", "Hace las filas interactivas e informa el elemento en el que se hizo clic. Las filas reciben foco y se abren con Enter.")),
         new("Sort", "TableSort?", null, L.T("Current sort (Field, Descending). The table does not sort Items.", "Orden actual (Field, Descending). La tabla no ordena Items.")),
@@ -702,6 +741,8 @@
         new("emptyContent", "ReactNode", null, L.T("Replaces the default empty message.", "Reemplaza el mensaje vacío predeterminado.")),
         new("emptyMessage", "string", "'No hay registros disponibles.'", L.T("Default empty message.", "Mensaje vacío predeterminado.")),
         new("loading", "boolean", "false", L.T("Shows skeleton rows instead of data.", "Muestra filas esqueleto en lugar de datos.")),
+        new("groupBy", "(item: T) => unknown", null, L.T("Key of the group of each row. Sort items by it first.", "Clave del grupo de cada fila. Ordena antes items por ella.")),
+        new("groupHeaderTemplate", "(group: DataTableGroup<T>) => ReactNode", null, L.T("Content of each group header, with its key and items. Defaults to the key.", "Contenido del encabezado de cada grupo, con su key y sus items. Por defecto muestra la clave.")),
         new("loadingRows", "number", "3", L.T("Number of skeleton rows while loading.", "Cantidad de filas esqueleto mientras carga.")),
         new("onRowClick", "(item: T) => void", null, L.T("Makes rows interactive (focusable, Enter and Space activate) and reports the clicked item.", "Hace las filas interactivas (enfocables, Enter y Espacio las activan) e informa el elemento en el que se hizo clic.")),
         new("sort", "TableSort | null", null, L.T("Current sort { field, descending } (controlled). The table does not sort items.", "Orden actual { field, descending } (controlado). La tabla no ordena items.")),

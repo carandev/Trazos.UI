@@ -34,6 +34,22 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("Buttons inside the field", "Botones dentro del campo")"
+               Description="@L.T("LeadingIcon and TrailingIcon accept any content, such as a button to show a password or to copy a value. Give each button an accessible name.", "LeadingIcon y TrailingIcon aceptan cualquier contenido, como un botón para mostrar una contraseña o copiar un valor. Dale a cada botón un nombre accesible.")"
+               Code="@GroupCode" React="text-input/buttons">
+        <div class="docs-grid-2">
+            <TextInput Label="@L.T("Password", "Contraseña")" Type="@(_showPassword ? "text" : "password")" @bind-Value="_password">
+                <TrailingIcon>
+                    <Button Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" aria-pressed="@(_showPassword ? "true" : "false")"
+                            OnClick="() => _showPassword = !_showPassword">@L.T("Show", "Mostrar")</Button>
+                </TrailingIcon>
+            </TextInput>
+            <TextInput Label="@L.T("API key", "Clave de API")" Value="@ApiKey" ReadOnly="true">
+                <TrailingIcon><CopyButton Value="@ApiKey" Label="@L.T("Copy the key", "Copiar la clave")" CopiedLabel="@L.T("Copied", "Copiada")" /></TrailingIcon>
+            </TextInput>
+        </div>
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
 
     <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
@@ -148,6 +164,23 @@
     private const string StatesCode = """
         <TextInput Label="Disabled" Value="Not editable" Disabled="true" />
         <TextInput Label="Read-only" Value="Selectable, not editable" ReadOnly="true" />
+        """;
+
+    private const string ApiKey = "demo-1234-abcd";
+    private string? _password = "trazos";
+    private bool _showPassword;
+
+    private const string GroupCode = """
+        <TextInput Label="Password" Type="@(_show ? "text" : "password")" @bind-Value="_password">
+            <TrailingIcon>
+                <Button Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" aria-pressed="@(_show ? "true" : "false")"
+                        OnClick="() => _show = !_show">Show</Button>
+            </TrailingIcon>
+        </TextInput>
+
+        <TextInput Label="API key" Value="@_apiKey" ReadOnly="true">
+            <TrailingIcon><CopyButton Value="@_apiKey" Label="Copy the key" CopiedLabel="Copied" /></TrailingIcon>
+        </TextInput>
         """;
 
     private IReadOnlyList<ApiParam> Params =>

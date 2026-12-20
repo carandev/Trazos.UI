@@ -34,10 +34,29 @@ const noProvider: ToastApi = { showSuccess: noop, showError: noop, showWarning: 
 
 const ToastContext = createContext<ToastApi>(noProvider);
 
+/** A notification that was shown to the user. */
+export interface ToastNotification {
+  id: number;
+  type: ToastType;
+  message: string;
+  title: string | undefined;
+  createdAt: Date;
+}
+
+export interface NotificationHistoryApi {
+  /** The recent notifications, newest first. */
+  history: readonly ToastNotification[];
+  clearHistory: () => void;
+}
+
+const HistoryContext = createContext<NotificationHistoryApi>({ history: [], clearHistory: noop });
+
 export interface ToastProviderProps {
   children?: ReactNode;
   /** Accessible label of each toast's dismiss button. */
   closeButtonAriaLabel?: string;
+  /** How many recent notifications `useNotificationHistory` keeps. Defaults to 50. */
+  historyLimit?: number;
 }
 
 const svgProps = {
@@ -49,7 +68,7 @@ const svgProps = {
   'aria-hidden': true,
 } as const;
 
-const iconPaths: Record<ToastType, string> = {
+export const toastIconPaths: Record<ToastType, string> = {
   success: 'm4.5 12.75 6 6 9-13.5',
   error: 'M6 18 18 6M6 6l12 12',
   warning:
@@ -60,9 +79,10 @@ const iconPaths: Record<ToastType, string> = {
 /**
  * Renders the toast stack (Razor `<Toast />`) and provides `useToast()` to its descendants.
  */
-export function ToastProvider({ children, closeButtonAriaLabel }: ToastProviderProps) {
+export function ToastProvider({ children, closeButtonAriaLabel, historyLimit = 50 }: ToastProviderProps) {
   const { localization } = useTrazosLocalization();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [history, setHistory] = useState<readonly ToastNotification[]>([]);
   const nextId = useRef(0);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
@@ -96,11 +116,12 @@ export function ToastProvider({ children, closeButtonAriaLabel }: ToastProviderP
     (type: ToastType, message: string, title?: string) => {
       const id = nextId.current++;
       setToasts((list) => [...list, { id, message, title, type, exiting: false }]);
+      setHistory((list) => [{ id, type, message, title, createdAt: new Date() }, ...list].slice(0, Math.max(0, historyLimit)));
       schedule(() => {
         remove(id);
       }, TOAST_DURATION_MS);
     },
-    [schedule, remove],
+    [schedule, remove, historyLimit],
   );
 
   const api = useMemo<ToastApi>(
@@ -121,9 +142,19 @@ export function ToastProvider({ children, closeButtonAriaLabel }: ToastProviderP
     [add],
   );
 
+  const historyApi = useMemo<NotificationHistoryApi>(
+    () => ({
+      history,
+      clearHistory: () => {
+        setHistory([]);
+      },
+    }),
+    [history],
+  );
+
   return (
     <ToastContext value={api}>
-      {children}
+      <HistoryContext value={historyApi}>{children}</HistoryContext>
       <div className="trazos-toast-container">
         {toasts.map((toast) => (
           <div
@@ -134,7 +165,7 @@ export function ToastProvider({ children, closeButtonAriaLabel }: ToastProviderP
           >
             <div className="trazos-toast-icon">
               <svg {...svgProps} className="w-5 h-5">
-                <path strokeLinecap="round" strokeLinejoin="round" d={iconPaths[toast.type]} />
+                <path strokeLinecap="round" strokeLinejoin="round" d={toastIconPaths[toast.type]} />
               </svg>
             </div>
             <div className="trazos-toast-content">
@@ -150,7 +181,7 @@ export function ToastProvider({ children, closeButtonAriaLabel }: ToastProviderP
               aria-label={closeButtonAriaLabel ?? localization.toastCloseLabel}
             >
               <svg {...svgProps} className="w-4 h-4">
-                <path strokeLinecap="round" strokeLinejoin="round" d={iconPaths.error} />
+                <path strokeLinecap="round" strokeLinejoin="round" d={toastIconPaths.error} />
               </svg>
             </button>
           </div>
@@ -158,6 +189,11 @@ export function ToastProvider({ children, closeButtonAriaLabel }: ToastProviderP
       </div>
     </ToastContext>
   );
+}
+
+/** The recent notifications of the nearest `ToastProvider`; empty outside one. */
+export function useNotificationHistory(): NotificationHistoryApi {
+  return useContext(HistoryContext);
 }
 
 /** Returns the toast API of the nearest `ToastProvider`; its methods are no-ops outside one. */

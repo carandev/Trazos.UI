@@ -350,4 +350,50 @@ describe('AutocompleteSelect', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  describe('while onCreate is pending', () => {
+    const renderPending = async (onCreate: (text: string) => Promise<void>) => {
+      const view = render(
+        <AutocompleteSelect<Employee, number>
+          label="Employee"
+          items={employees}
+          itemText={(e) => e.name}
+          valueSelector={(e) => e.id}
+          debounceMs={0}
+          onCreate={onCreate}
+        />,
+      );
+      await userEvent.type(screen.getByRole('combobox'), 'Carlos');
+      await userEvent.click(await screen.findByRole('option', { name: 'Create «Carlos»' }));
+      return view;
+    };
+
+    it('keeps the row busy, runs once and closes at the end', async () => {
+      let finish = () => {};
+      const onCreate = vi.fn(() => new Promise<void>((resolve) => { finish = resolve; }));
+      const { container } = await renderPending(onCreate);
+
+      const row = screen.getByRole('option', { name: 'Creating «Carlos»…' });
+      expect(row).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.getByRole('status')).toHaveTextContent('Creating «Carlos»…');
+      expect(container.querySelector('.trazos-autocomplete-spinner')).not.toBeNull();
+      await userEvent.click(row);
+      await userEvent.type(screen.getByRole('combobox'), 'x{Enter}');
+      expect(onCreate).toHaveBeenCalledTimes(1);
+
+      finish();
+      await waitFor(() => { expect(screen.queryByRole('listbox')).not.toBeInTheDocument(); });
+      expect(screen.getByRole('combobox')).toHaveValue('');
+    });
+
+    it('keeps the text when it fails, to try again', async () => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      await renderPending(() => Promise.reject(new Error('No connection')));
+      const row = await screen.findByRole('option', { name: 'Create «Carlos»' });
+      expect(row).not.toHaveAttribute('aria-disabled');
+      expect(screen.getByRole('combobox')).toHaveValue('Carlos');
+      expect(log).toHaveBeenCalledOnce();
+      log.mockRestore();
+    });
+  });
 });
