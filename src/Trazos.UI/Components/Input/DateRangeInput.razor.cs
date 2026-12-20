@@ -6,6 +6,7 @@ using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 
 namespace Trazos.UI.Components;
 
@@ -134,6 +135,89 @@ public partial class DateRangeInput<TValue> : IDisposable
     public bool Native { get; set; }
 
     /// <summary>The start date, as a calendar day.</summary>
+    /// <summary>First day of the week of the calendar. Defaults to the one of the culture.</summary>
+    [Parameter]
+    public DayOfWeek? FirstDayOfWeek { get; set; }
+
+    /// <summary>
+    /// Days that cannot be picked as the start or the end of the range, besides the ones out of
+    /// <see cref="Min"/> and <see cref="Max"/>. A range can still go across them.
+    /// </summary>
+    [Parameter]
+    public Func<DateOnly, bool>? IsDateDisabled { get; set; }
+
+    /// <summary>
+    /// Shortcuts of the calendar, such as <c>DateRangePreset.LastDays("Last 7 days", 7)</c>. Shown only
+    /// with a culture, where the range has its own calendar.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<DateRangePreset>? Presets { get; set; }
+
+    private ElementReference _trigger;
+    private bool _isOpen;
+
+    // Changes when a range is picked, so both fields drop the text and the error they had.
+    private int _pickVersion;
+
+    private CultureInfo? EffectiveCulture => Culture ?? _localization.Culture;
+
+    /// <summary>With a culture the range has one calendar, which picks both dates, instead of one per field.</summary>
+    private bool UsesRangeCalendar => !Native && !ReadOnly && EffectiveCulture is not null;
+
+    private DayOfWeek EffectiveFirstDayOfWeek => FirstDayOfWeek ?? EffectiveCulture!.DateTimeFormat.FirstDayOfWeek;
+
+    private string PickerId => $"{Id}-picker";
+
+    private string PickerLabel =>
+        string.IsNullOrEmpty(Label) ? _localization.DatePickerOpenRangeLabel : $"{_localization.DatePickerOpenRangeLabel}: {Label}";
+
+    private async Task PickRangeAsync((DateOnly Start, DateOnly End) range)
+    {
+        _pickVersion++;
+        await ClosePickerAsync(returnFocus: true);
+
+        // Both values are kept before the callbacks: the parent re-renders after the first one and
+        // would pass the old end back.
+        var start = ToValue(range.Start, Start);
+        var end = ToValue(range.End, End);
+        Start = start;
+        End = end;
+        await StartChanged.InvokeAsync(start);
+        await EndChanged.InvokeAsync(end);
+        NotifyDatesChanged();
+    }
+
+    /// <summary>The date as the bound type. A <c>DateTime</c> keeps its time of day.</summary>
+    private static TValue ToValue(DateOnly date, TValue previous)
+    {
+        if (UnderlyingType == typeof(DateOnly))
+        {
+            return (TValue)(object)date;
+        }
+
+        var time = previous is DateTime current ? current.TimeOfDay : TimeSpan.Zero;
+        var kind = previous is DateTime old ? old.Kind : DateTimeKind.Unspecified;
+        return (TValue)(object)DateTime.SpecifyKind(date.ToDateTime(TimeOnly.FromTimeSpan(time)), kind);
+    }
+
+    private async Task ClosePickerAsync(bool returnFocus)
+    {
+        _isOpen = false;
+        if (!returnFocus)
+        {
+            return;
+        }
+
+        try
+        {
+            await _trigger.FocusAsync();
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+            // Without JavaScript the focus stays where it was.
+        }
+    }
+
     private DateOnly? StartDate => ToDateOnly(Start);
 
     /// <summary>The end date, as a calendar day.</summary>

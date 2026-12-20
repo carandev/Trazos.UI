@@ -93,4 +93,48 @@ describe('DateInput calendar', () => {
     expect(localeFirstDay('en-US')).toBe(0);
     expect(localeFirstDay('es-ES')).toBe(1);
   });
+
+  it('opens the months from the title, and a month opens its days', async () => {
+    const { onValueChange } = await open();
+    await userEvent.click(screen.getByRole('button', { name: 'Noviembre 2026: Choose month and year' }));
+    expect(screen.getByRole('grid', { name: '2026' })).toBeInTheDocument();
+    expect(screen.getAllByRole('gridcell')).toHaveLength(12);
+    expect(focusedDay()).toBe('Nov.');
+    await userEvent.click(screen.getByRole('button', { name: 'marzo de 2026' }));
+    expect(screen.getByRole('grid', { name: 'Marzo 2026' })).toBeInTheDocument();
+    expect(focusedDay()).toBe('27');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('opens a page of years from the months, and moves by page', async () => {
+    await open();
+    await userEvent.click(screen.getByRole('button', { name: /Choose month and year/ }));
+    await userEvent.click(screen.getByRole('button', { name: '2026: Choose year' }));
+    expect(screen.getByRole('grid', { name: '2016–2027' })).toBeInTheDocument();
+    expect(focusedDay()).toBe('2026');
+    await userEvent.keyboard('{PageUp}');
+    expect(screen.getByRole('grid', { name: '2004–2015' })).toBeInTheDocument();
+    expect(focusedDay()).toBe('2014');
+    await userEvent.click(screen.getByRole('button', { name: '2010' }));
+    expect(screen.getByRole('grid', { name: '2010' })).toBeInTheDocument();
+    expect(focusedDay()).toBe('Nov.');
+  });
+
+  it('disables the months and the years out of range', async () => {
+    await open({ min: '2026-03-15', max: '2027-02-01' });
+    await userEvent.click(screen.getByRole('button', { name: /Choose month and year/ }));
+    expect(screen.getByRole('button', { name: 'febrero de 2026' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'marzo de 2026' })).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(screen.getByRole('button', { name: /Choose year/ }));
+    expect(screen.getByRole('button', { name: '2025' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: '2027' })).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('does not pick a day that the field does not allow', async () => {
+    const { onValueChange } = await open({ isDateDisabled: (d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 0 });
+    const sunday = screen.getByRole('button', { name: /29 de noviembre/ });
+    expect(sunday).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(sunday);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
 });

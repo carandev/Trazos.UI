@@ -145,3 +145,81 @@
     outline: 2px solid var(--trazos-focus);
     outline-offset: 1px;
 }
+
+/* The title opens the months, and the months open the years. */
+.trazos-date-picker-title-button {
+    padding: 0.25rem 0.5rem;
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.trazos-date-picker-title-button:hover {
+    background: var(--trazos-hover);
+}
+
+.trazos-date-picker-title-button:focus-visible {
+    outline: 2px solid var(--trazos-focus);
+    outline-offset: 1px;
+}
+
+/* A range: its two ends are filled, the days between them tinted. */
+.trazos-date-picker-cell.trazos-date-picker-in-range {
+    color: var(--trazos-olive-text-strong);
+    background: var(--trazos-olive-tint);
+    border-radius: 4px;
+}
+
+.trazos-date-picker-cell.trazos-date-picker-range-start,
+.trazos-date-picker-cell.trazos-date-picker-range-end {
+    font-weight: 700;
+    color: var(--trazos-on-accent);
+    background: var(--trazos-olive);
+    border-color: var(--trazos-olive);
+}
+
+.trazos-date-picker-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--trazos-border);
+}
+
+.trazos-date-picker-preset {
+    padding: 0.3rem 0.625rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--trazos-text);
+    background: transparent;
+    border: 1.5px solid var(--trazos-border);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.trazos-date-picker-preset:hover:not(:disabled) {
+    background: var(--trazos-olive-soft);
+    border-color: var(--trazos-olive-border);
+}
+
+.trazos-date-picker-preset:focus-visible {
+    outline: 2px solid var(--trazos-focus);
+    outline-offset: 1px;
+}
+
+.trazos-date-picker-preset:disabled {
+    color: var(--trazos-text-disabled);
+    cursor: not-allowed;
+}
+
+.trazos-date-picker-hint {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--trazos-text-muted);
+}

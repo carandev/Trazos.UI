@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DateInput, type DateInputProps } from './index';
 import { localizationEs } from '../../localization';
@@ -181,12 +182,98 @@ describe('DateInput', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid date.');
   });
 
-  it('keeps the limits when the date is typed', () => {
+  it('keeps a typed date out of the limits with an error that names the limit', () => {
     const onValueChange = vi.fn();
     render(<DateInput label="Start" locale="es-CO" min="2026-01-01" max="2026-12-31" onValueChange={onValueChange} />);
     fireEvent.change(input(), { target: { value: '01/01/2020' } });
-    expect(onValueChange).toHaveBeenCalledWith('2026-01-01');
+    fireEvent.blur(input());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(input()).toHaveValue('01/01/2020');
+    expect(screen.getByText('Enter a date on or after 01/01/2026.')).toBeInTheDocument();
     fireEvent.change(input(), { target: { value: '01/01/2030' } });
-    expect(onValueChange).toHaveBeenCalledWith('2026-12-31');
+    fireEvent.blur(input());
+    expect(screen.getByText('Enter a date on or before 31/12/2026.')).toBeInTheDocument();
+    fireEvent.change(input(), { target: { value: '15/06/2026' } });
+    expect(onValueChange).toHaveBeenCalledWith('2026-06-15');
+  });
+
+  it('rejects a typed day that the field does not allow', () => {
+    const onValueChange = vi.fn();
+    render(
+      <TrazosLocalizationProvider localization={localizationEs}>
+        <DateInput label="Start" locale="es-CO" isDateDisabled={(d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 0} onValueChange={onValueChange} />
+      </TrazosLocalizationProvider>,
+    );
+    fireEvent.change(input(), { target: { value: '29/11/2026' } });
+    fireEvent.blur(input());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByText('Esta fecha no está disponible.')).toBeInTheDocument();
+  });
+
+  it('keeps the limits of a native field too', () => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Start" max="2026-12-31" onValueChange={onValueChange} />);
+    fireEvent.change(input(), { target: { value: '2030-01-01' } });
+    fireEvent.blur(input());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
+  it.each(['27112026', '27-11-2026', '27.11.2026', '27 11 2026'])('reads %s with another separator or none', (text) => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Start" locale="es-CO" onValueChange={onValueChange} />);
+    fireEvent.change(input(), { target: { value: text } });
+    expect(onValueChange).toHaveBeenCalledWith('2026-11-27');
+  });
+
+  it.each(['2711202', '27/11/2026x', '31/02/2026', '27/11'])('rejects %s', (text) => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Start" locale="es-CO" onValueChange={onValueChange} />);
+    fireEvent.change(input(), { target: { value: text } });
+    fireEvent.blur(input());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByText('Enter a valid date.')).toBeInTheDocument();
+  });
+
+  it('reads digits in the order of the culture', () => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Start" locale="en-US" onValueChange={onValueChange} />);
+    fireEvent.change(input(), { target: { value: '11272026' } });
+    expect(onValueChange).toHaveBeenCalledWith('2026-11-27');
+  });
+
+  it('adds the separators while the date is typed', async () => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Start" locale="es-CO" onValueChange={onValueChange} />);
+    await userEvent.type(input(), '27112026');
+    expect(input()).toHaveValue('27/11/2026');
+    expect(onValueChange).toHaveBeenLastCalledWith('2026-11-27');
+  });
+
+  it('does not rewrite a separator the user typed, nor a day of one digit', async () => {
+    render(<DateInput label="Start" locale="es-CO" />);
+    await userEvent.type(input(), '27/');
+    expect(input()).toHaveValue('27/');
+    await userEvent.clear(input());
+    await userEvent.type(input(), '1/5/2026');
+    expect(input()).toHaveValue('1/5/2026');
+  });
+
+  it('does not rewrite the date while it is being edited', async () => {
+    const onValueChange = vi.fn();
+    render(<Controlled locale="es-CO" initial="2026-11-27" onValueChange={onValueChange} />);
+    await userEvent.click(input());
+    // Delete the 7 of 27: the day 2 is already a date, but the text stays as typed.
+    (input() as HTMLInputElement).setSelectionRange(2, 2);
+    await userEvent.keyboard('{Backspace}');
+    expect(input()).toHaveValue('2/11/2026');
+    expect(onValueChange).toHaveBeenLastCalledWith('2026-11-02');
+    fireEvent.blur(input());
+    expect(input()).toHaveValue('02/11/2026');
+  });
+
+  it('can hide the calendar button', () => {
+    render(<DateInput label="Start" locale="es-CO" showCalendarButton={false} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

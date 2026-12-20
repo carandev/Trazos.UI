@@ -230,14 +230,21 @@ public abstract class FormFieldBase<TValue> : ComponentBase, IDisposable
             return;
         }
 
-        _parseError = ParseErrorMessage;
+        var message = GetParseErrorMessage(text);
+        _parseError = message;
         if (EditContext is { } context && FieldIdentifier is { } fieldId && _parseErrorStore is not null)
         {
             _parseErrorStore.Clear(fieldId);
-            _parseErrorStore.Add(fieldId, ParseErrorMessage);
+            _parseErrorStore.Add(fieldId, message);
             context.NotifyValidationStateChanged();
         }
     }
+
+    /// <summary>
+    /// The message shown when <paramref name="text"/> could not be converted. By default
+    /// <see cref="ParseErrorMessage"/>; a field can tell apart why the text was rejected.
+    /// </summary>
+    protected virtual string GetParseErrorMessage(string? text) => ParseErrorMessage;
 
     /// <summary>Formats a value for an HTML control.</summary>
     protected virtual string? FormatValueAsString(TValue value) =>

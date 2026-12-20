@@ -78,6 +78,28 @@ export interface TrazosLocalization {
   dateRangeStartLabel: string;
   /** Accessible name of the second field of a date range. */
   dateRangeEndLabel: string;
+  /** Accessible name of the title button of the calendar that shows the months of the year. */
+  datePickerShowMonthsLabel: string;
+  /** Accessible name of the title button of the calendar that shows a block of years. */
+  datePickerShowYearsLabel: string;
+  /** Accessible name of the button that shows the previous block of years. */
+  datePickerPreviousYearsLabel: string;
+  /** Accessible name of the button that shows the next block of years. */
+  datePickerNextYearsLabel: string;
+  /** Accessible name of the button that opens the calendar of a date range, and of the calendar. */
+  datePickerOpenRangeLabel: string;
+  /** Shown in the calendar of a date range while the start date is being picked. */
+  datePickerRangeStartHint: string;
+  /** Shown in the calendar of a date range while the end date is being picked. */
+  datePickerRangeEndHint: string;
+  /** Accessible name of the group of shortcuts of the calendar of a date range. */
+  datePickerPresetsLabel: string;
+  /** Shown when a typed date falls before the earliest date of the field. {0} = earliest date. */
+  dateMinMessageFormat: string;
+  /** Shown when a typed date falls after the latest date of the field. {0} = latest date. */
+  dateMaxMessageFormat: string;
+  /** Shown when a typed date is one of the days the field does not allow. */
+  dateUnavailableMessage: string;
 
   // Form fields
   /** Shown when the typed text is not a valid value. */
@@ -274,6 +296,17 @@ export const localizationDefault: TrazosLocalization = {
   dateRangeInvalidMessage: 'The end date must be on or after the start date.',
   dateRangeStartLabel: 'Start date',
   dateRangeEndLabel: 'End date',
+  datePickerShowMonthsLabel: 'Choose month and year',
+  datePickerShowYearsLabel: 'Choose year',
+  datePickerPreviousYearsLabel: 'Previous years',
+  datePickerNextYearsLabel: 'Next years',
+  datePickerOpenRangeLabel: 'Choose dates',
+  datePickerRangeStartHint: 'Choose the start date.',
+  datePickerRangeEndHint: 'Choose the end date.',
+  datePickerPresetsLabel: 'Quick ranges',
+  dateMinMessageFormat: 'Enter a date on or after {0}.',
+  dateMaxMessageFormat: 'Enter a date on or before {0}.',
+  dateUnavailableMessage: 'This date is not available.',
 
   invalidValueMessage: 'Enter a valid value.',
   invalidDateMessage: 'Enter a valid date.',
@@ -402,6 +435,17 @@ export const localizationEs: TrazosLocalization = {
   dateRangeInvalidMessage: 'La fecha final debe ser igual o posterior a la inicial.',
   dateRangeStartLabel: 'Fecha de inicio',
   dateRangeEndLabel: 'Fecha final',
+  datePickerShowMonthsLabel: 'Elegir mes y año',
+  datePickerShowYearsLabel: 'Elegir año',
+  datePickerPreviousYearsLabel: 'Años anteriores',
+  datePickerNextYearsLabel: 'Años siguientes',
+  datePickerOpenRangeLabel: 'Elegir fechas',
+  datePickerRangeStartHint: 'Elige la fecha de inicio.',
+  datePickerRangeEndHint: 'Elige la fecha final.',
+  datePickerPresetsLabel: 'Rangos rápidos',
+  dateMinMessageFormat: 'Ingresa una fecha igual o posterior a {0}.',
+  dateMaxMessageFormat: 'Ingresa una fecha igual o anterior a {0}.',
+  dateUnavailableMessage: 'Esta fecha no está disponible.',
   invalidValueMessage: 'Ingresa un valor válido.',
   invalidDateMessage: 'Ingresa una fecha válida.',
   invalidNumberMessage: 'Ingresa un número válido.',

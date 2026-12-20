@@ -15,8 +15,9 @@
         }
     </legend>
 
-    <div class="trazos-date-range-fields">
-        <DateInput TValue="TValue"
+    <div class="trazos-date-range-fields @(UsesRangeCalendar ? "trazos-date-range-fields-with-calendar" : null)">
+        <DateInput @key="@($"start-{_pickVersion}")"
+                   TValue="TValue"
                    Value="@Start"
                    ValueChanged="@OnStartChanged"
                    Culture="@Culture"
@@ -25,10 +26,14 @@
                    Max="@Max"
                    Disabled="@Disabled"
                    ReadOnly="@ReadOnly"
+                   FirstDayOfWeek="@FirstDayOfWeek"
+                   IsDateDisabled="@IsDateDisabled"
+                   ShowCalendarButton="@(!UsesRangeCalendar)"
                    Invalid="@StartInvalid"
                    aria-label="@_localization.DateRangeStartLabel"
                    Class="trazos-date-range-field" />
-        <DateInput TValue="TValue"
+        <DateInput @key="@($"end-{_pickVersion}")"
+                   TValue="TValue"
                    Value="@End"
                    ValueChanged="@OnEndChanged"
                    Culture="@Culture"
@@ -37,9 +42,36 @@
                    Max="@Max"
                    Disabled="@Disabled"
                    ReadOnly="@ReadOnly"
+                   FirstDayOfWeek="@FirstDayOfWeek"
+                   IsDateDisabled="@IsDateDisabled"
+                   ShowCalendarButton="@(!UsesRangeCalendar)"
                    Invalid="@EndInvalid"
                    aria-label="@_localization.DateRangeEndLabel"
                    Class="trazos-date-range-field" />
+        @if (UsesRangeCalendar)
+        {
+            <div class="trazos-date-range-calendar">
+                <button type="button"
+                        @ref="_trigger"
+                        class="trazos-date-trigger trazos-date-range-trigger"
+                        disabled="@Disabled"
+                        aria-label="@PickerLabel"
+                        aria-haspopup="dialog"
+                        aria-expanded="@(_isOpen ? "true" : "false")"
+                        aria-controls="@(_isOpen ? PickerId : null)"
+                        @onclick="() => _isOpen = !_isOpen">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+                </button>
+                @if (_isOpen && !Disabled)
+                {
+                    <DatePickerPopup Id="@PickerId" Label="@PickerLabel" Trigger="_trigger" Range="true"
+                                     RangeStart="StartDate" RangeEnd="EndDate" Presets="Presets"
+                                     Min="Min" Max="Max" IsDateDisabled="IsDateDisabled"
+                                     Culture="EffectiveCulture!" FirstDayOfWeek="EffectiveFirstDayOfWeek"
+                                     OnPickRange="PickRangeAsync" OnClose="ClosePickerAsync" />
+                }
+            </div>
+        }
     </div>
 
     @if (!string.IsNullOrEmpty(HelperText) && messages.Count == 0)

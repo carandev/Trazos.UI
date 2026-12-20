@@ -20,9 +20,10 @@
            aria-invalid="@AriaInvalid"
            aria-describedby="@DescribedBy"
            aria-required="@(Required ? "true" : null)"
+           data-trazos-date-mask="@DateMask"
            @onchange="OnChanged"
-           @attributes="AdditionalAttributes" />
-    @if (!UsesNativePicker && !ReadOnly)
+           @attributes="InputAttributes" />
+    @if (!UsesNativePicker && !ReadOnly && ShowCalendarButton)
     {
         <button type="button"
                 @ref="_trigger"
@@ -38,7 +39,7 @@
         @if (_isOpen && !Disabled)
         {
             <DatePickerPopup Id="@PickerId" Label="@PickerLabel" Trigger="_trigger" Value="CurrentDate" Min="Min" Max="Max"
-                             MonthOnly="MonthOnly" Culture="EffectiveCulture!" FirstDayOfWeek="EffectiveFirstDayOfWeek"
+                             MonthOnly="MonthOnly" IsDateDisabled="IsDateDisabled" Culture="EffectiveCulture!" FirstDayOfWeek="EffectiveFirstDayOfWeek"
                              OnPick="PickAsync" OnClose="ClosePickerAsync" />
         }
     }

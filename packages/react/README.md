@@ -91,7 +91,7 @@ import { TrazosLocalizationProvider, localizationEs } from '@carandev/trazos-ui'
 
 The provider also takes a `currency`, the ISO 4217 code of the currency the app shows amounts in (`currency="COP"`). The money components use it, and the helpers `formatMoney` and `formatNumber` do the same formatting in code. Intl always needs a currency, so when the app configures none the money falls back to `USD`.
 
-The locale also changes the dates: a `DateInput` with a locale shows a text box that reads and writes the date the way the culture writes it (`27/11/2026` in `es-CO`), with the pattern of the culture as placeholder, instead of the native picker of the browser. `DateInput` takes a `locale` of its own, which wins over the one of the provider, and `native` keeps the picker even with a locale. `NumberInput` reads and writes the number with the locale, so `7,5` is seven and a half in `es-CO`. Without a locale every field keeps the behavior it had: the native date picker and the browser's locale for the numbers.
+The locale also changes the dates: a `DateInput` with a locale shows a text box that reads and writes the date the way the culture writes it (`27/11/2026` in `es-CO`), with the pattern of the culture as placeholder, instead of the native picker of the browser. It adds the separators while the user types and also reads the date with other separators or none, so the numeric keyboard of a phone is enough. `DateInput` takes a `locale` of its own, which wins over the one of the provider, and `native` keeps the picker even with a locale. `NumberInput` reads and writes the number with the locale, so `7,5` is seven and a half in `es-CO`. Without a locale every field keeps the behavior it had: the native date picker and the browser's locale for the numbers.
 
 ## Use
 
@@ -139,8 +139,8 @@ export function RenameFlow() {
 | `TextInput`, `TextArea`, `SelectInput` | `label`, `helperText`, `error`, `required`; `value` + `onValueChange` or `defaultValue`. `TextInput` takes text `prefix` / `suffix`; `SelectInput` takes typed `options` |
 | `NumberInput` | `value: number \| null`, `mode`: `number` `currency` `percent` (percent binds the fraction), `locale`, `currency`, `min`, `max`, `step` (arrow keys), `decimals` |
 | `QuantityStepper` | Compact `−` / value / `+` integer stepper with 44px touch targets: `value` / `defaultValue` + `onValueChange`, `min`, `max`, `step`, `aria-label` |
-| `DateInput` | ISO `'yyyy-MM-dd'` values, `monthOnly`, `min`, `max`; with a `locale` it reads and writes the date the way the culture writes it and opens its own calendar, `native` keeps the picker |
-| `DateRangeInput` | Two dates with one label and one error: `start`, `end`, `onChange` (`{ start, end }`), `onStartChange`, `onEndChange`, `locale`, `native`, `min`, `max`, `rangeErrorMessage` |
+| `DateInput` | ISO `'yyyy-MM-dd'` values, `monthOnly`, `min`, `max`, `isDateDisabled`; with a `locale` it reads and writes the date the way the culture writes it (separators added as you type, `27112026` also works) and opens its own calendar, whose title jumps to months and years; `native` keeps the picker |
+| `DateRangeInput` | Two dates with one label and one error: `start`, `end`, `onChange` (`{ start, end }`), `onStartChange`, `onEndChange`, `locale`, `native`, `min`, `max`, `rangeErrorMessage`; with a `locale` one calendar picks both dates, with `presets` (`dateRangePresets.lastDays`, `thisMonth`, `previousMonth`), `firstDayOfWeek` and `isDateDisabled` |
 | `SearchInput` | Debounced `onValueChange` (`debounce`, default 300 ms), clear button, Escape clears |
 | `PhoneInput` | Country code picker + number, value `"+57 3001234567"`, `countries` |
 | `FileInput` | Drop zone: `accept`, `maxFileSize`, `multiple`, `maxFiles`, file list with remove, rejection messages |

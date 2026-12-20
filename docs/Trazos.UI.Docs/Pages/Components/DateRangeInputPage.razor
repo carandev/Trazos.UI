@@ -22,6 +22,16 @@
         <p class="docs-demo-output">@L.T("Values:", "Valores:") <strong>@(_start?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "null")</strong> · <strong>@(_end?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "null")</strong></p>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("One calendar with shortcuts", "Un calendario con atajos")"
+               Description="@F.Pick(L.T("With a culture the range has one calendar for both dates: the first click picks the start, the second the end, and the days between them are highlighted. Presets add shortcuts; they get today's date from the browser of the user.", "Con una cultura el rango tiene un solo calendario para las dos fechas: el primer clic elige el inicio, el segundo el final, y los días entre ellos se resaltan. Presets agrega atajos; reciben la fecha de hoy del navegador del usuario."), L.T("With a locale the range has one calendar for both dates: the first click picks the start, the second the end, and the days between them are highlighted. presets adds shortcuts; they get today's date in the time zone of the user.", "Con un locale el rango tiene un solo calendario para las dos fechas: el primer clic elige el inicio, el segundo el final, y los días entre ellos se resaltan. presets agrega atajos; reciben la fecha de hoy en la zona horaria del usuario."))"
+               Code="@PresetsCode" React="date-range-input/presets">
+        <div class="docs-grid-2">
+            <DateRangeInput TValue="DateOnly?" Label="@L.T("Report", "Informe")" Culture="_colombia"
+                            Presets="_presets" @bind-Start="_reportStart" @bind-End="_reportEnd" />
+        </div>
+        <p class="docs-demo-output">@L.T("Values:", "Valores:") <strong>@(_reportStart?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "null")</strong> · <strong>@(_reportEnd?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "null")</strong></p>
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
 
     <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
@@ -34,7 +44,8 @@
         <li>@F.Pick(L.T("Bind the two dates with @bind-Start and @bind-End. The type is DateOnly, DateTime or their nullable forms.", "Enlaza las dos fechas con @bind-Start y @bind-End. El tipo es DateOnly, DateTime o sus versiones anulables."), L.T("Bind the two dates with start and end, and read both with onChange. The values are ISO date strings, 'yyyy-MM-dd'.", "Enlaza las dos fechas con start y end, y lee ambas con onChange. Los valores son textos de fecha ISO, 'yyyy-MM-dd'."))</li>
         <li>@F.Pick(L.T("Put the label of the period in Label. It names the group of the two dates; each date keeps its own name for the screen readers.", "Pon en Label la etiqueta del periodo. Nombra el grupo de las dos fechas; cada fecha conserva su nombre para los lectores de pantalla."), L.T("Put the label of the period in label. It names the group of the two dates; each date keeps its own name for the screen readers.", "Pon en label la etiqueta del periodo. Nombra el grupo de las dos fechas; cada fecha conserva su nombre para los lectores de pantalla."))</li>
         <li>@F.Pick(L.T("Inside an EditForm or a TrazosForm, bind the dates to the model: the range tells the form when a date moves, so the model is validated again and the message of the model is shown once.", "Dentro de un EditForm o un TrazosForm, enlaza las fechas al modelo: el rango avisa al formulario cuando una fecha se mueve, así que el modelo se vuelve a validar y el mensaje del modelo se muestra una sola vez."), L.T("Inside a form, bind the dates to your state: the range shows the message of the range when the end date falls before the start date.", "Dentro de un formulario, enlaza las fechas a tu estado: el rango muestra el mensaje del rango cuando la fecha final es anterior a la inicial."))</li>
-        <li>@F.Pick(L.T("Set Culture when the app has one, so the two dates read and write the date the way the culture writes it.", "Asigna Culture cuando la app tenga una, así las dos fechas leen y escriben la fecha como la cultura la escribe."), L.T("Set locale when the app has one, so the two dates read and write the date the way the culture writes it.", "Asigna locale cuando la app tenga uno, así las dos fechas leen y escriben la fecha como la cultura la escribe."))</li>
+        <li>@F.Pick(L.T("Set Culture when the app has one, so the two dates read and write the date the way the culture writes it, and both share one calendar.", "Asigna Culture cuando la app tenga una, así las dos fechas leen y escriben la fecha como la cultura la escribe, y comparten un solo calendario."), L.T("Set locale when the app has one, so the two dates read and write the date the way the culture writes it, and both share one calendar.", "Asigna locale cuando la app tenga uno, así las dos fechas leen y escriben la fecha como la cultura la escribe, y comparten un solo calendario."))</li>
+        <li>@F.Pick(L.T("Add shortcuts with Presets: DateRangePreset.LastDays, ThisMonth and PreviousMonth, or your own with a function that receives today's date. A shortcut out of Min and Max shows its button disabled.", "Agrega atajos con Presets: DateRangePreset.LastDays, ThisMonth y PreviousMonth, o los tuyos con una función que recibe la fecha de hoy. Un atajo fuera de Min y Max muestra su botón deshabilitado."), L.T("Add shortcuts with presets: dateRangePresets.lastDays, thisMonth and previousMonth, or your own with a function that receives today's date. A shortcut out of min and max shows its button disabled.", "Agrega atajos con presets: dateRangePresets.lastDays, thisMonth y previousMonth, o los tuyos con una función que recibe la fecha de hoy. Un atajo fuera de min y max muestra su botón deshabilitado."))</li>
     </ol>
 
     <h3 class="docs-h3">@L.T("Binding and validation", "Enlace y validación")</h3>
@@ -44,6 +55,7 @@
     <ul>
         <li>@F.Pick(L.T("The two dates are a group: the legend names the period and the error is announced once, with aria-describedby on the group.", "Las dos fechas son un grupo: la leyenda nombra el periodo y el error se anuncia una sola vez, con aria-describedby en el grupo."), L.T("The two dates are a group: the legend names the period and the error is announced once, with aria-describedby on the group.", "Las dos fechas son un grupo: la leyenda nombra el periodo y el error se anuncia una sola vez, con aria-describedby en el grupo."))</li>
         <li>@F.Pick(L.T("Each date keeps its own accessible name (start date and end date), so the screen reader says which one it is on.", "Cada fecha conserva su nombre accesible (fecha de inicio y fecha final), así que el lector de pantalla dice cuál es."), L.T("Each date keeps its own accessible name (start date and end date), so the screen reader says which one it is on.", "Cada fecha conserva su nombre accesible (start date y end date), así que el lector de pantalla dice cuál es."))</li>
+        <li>@L.T("In the calendar of the range the keyboard works as in DateInput. After the first pick, the hint under the calendar says that the end date is next, and moving the focus or the mouse previews the range.", "En el calendario del rango el teclado funciona como en DateInput. Después de la primera elección, la indicación bajo el calendario dice que sigue la fecha final, y al mover el foco o el mouse se previsualiza el rango.")</li>
         <li>@F.Pick(L.T("The date that is not a date shows the parse error of the field, under that date.", "La fecha que no es una fecha muestra el error de lectura del campo, bajo esa fecha."), L.T("The date that is not a date shows the parse error of the field, under that date.", "La fecha que no es una fecha muestra el error de lectura del campo, bajo esa fecha."))</li>
     </ul>
 
@@ -60,6 +72,38 @@
     private DateOnly? _start = new(2026, 11, 27);
     private DateOnly? _end = new(2026, 12, 1);
     private readonly CultureInfo _colombia = CultureInfo.GetCultureInfo("es-CO");
+    private DateOnly? _reportStart;
+    private DateOnly? _reportEnd;
+
+    private IReadOnlyList<DateRangePreset> _presets =>
+    [
+        DateRangePreset.LastDays(L.T("Last 7 days", "Últimos 7 días"), 7),
+        DateRangePreset.LastDays(L.T("Last 30 days", "Últimos 30 días"), 30),
+        DateRangePreset.ThisMonth(L.T("This month", "Este mes")),
+        DateRangePreset.PreviousMonth(L.T("Last month", "Mes pasado")),
+        new(L.T("Year to date", "En lo que va del año"), today => (new DateOnly(today.Year, 1, 1), today)),
+    ];
+
+    private const string PresetsCode = """
+        <DateRangeInput TValue="DateOnly?" Label="Report"
+                        Culture="@CultureInfo.GetCultureInfo("es-CO")"
+                        Presets="_presets" @bind-Start="_start" @bind-End="_end" />
+
+        @code {
+            private DateOnly? _start;
+            private DateOnly? _end;
+
+            private readonly DateRangePreset[] _presets =
+            [
+                DateRangePreset.LastDays("Last 7 days", 7),
+                DateRangePreset.LastDays("Last 30 days", 30),
+                DateRangePreset.ThisMonth("This month"),
+                DateRangePreset.PreviousMonth("Last month"),
+                // Your own: a function of today's date in the browser.
+                new("Year to date", today => (new DateOnly(today.Year, 1, 1), today)),
+            ];
+        }
+        """;
 
     private const string Code = """
         <DateRangeInput TValue="DateOnly?" Label="Vacations" @bind-Start="_start" @bind-End="_end" />
@@ -112,6 +156,9 @@
         new("Min / Max", "DateOnly?", null, L.T("Earliest and latest date the two fields offer.", "Fecha más temprana y más tardía que ofrecen los dos campos.")),
         new("Culture", "CultureInfo?", L.T("none", "ninguna"), L.T("Culture that shows and parses the dates. It wins over the culture of the localization.", "Cultura que muestra y lee las fechas. Tiene prioridad sobre la cultura de la localización.")),
         new("Native", "bool", "false", L.T("Keeps the native date pickers even with a culture.", "Mantiene los selectores nativos aunque haya una cultura.")),
+        new("Presets", "IReadOnlyList<DateRangePreset>?", null, L.T("Shortcuts of the calendar, such as DateRangePreset.LastDays(\"Last 7 days\", 7). Shown only with a culture.", "Atajos del calendario, como DateRangePreset.LastDays(\"Últimos 7 días\", 7). Solo se muestran con una cultura.")),
+        new("FirstDayOfWeek", "DayOfWeek?", L.T("from the culture", "de la cultura"), L.T("First day of the week of the calendar.", "Primer día de la semana del calendario.")),
+        new("IsDateDisabled", "Func<DateOnly, bool>?", null, L.T("Days that cannot be the start or the end of the range. A range can still go across them.", "Días que no pueden ser el inicio ni el final del rango. Un rango sí puede pasar por encima de ellos.")),
         new("RangeErrorMessage", "string?", null, L.T("Message shown when the end date falls before the start date. Defaults to the message of the localization.", "Mensaje mostrado cuando la fecha final es anterior a la inicial. Por defecto, el mensaje de la localización.")),
         new("Error", "string?", null, L.T("Error message. When set, it replaces the messages of the range and of the model.", "Mensaje de error. Cuando se asigna, reemplaza los mensajes del rango y del modelo.")),
         new("HelperText, Required, Disabled, ReadOnly, Class", "", null, L.T("Same as DateInput.", "Igual que en DateInput.")),
@@ -126,6 +173,9 @@
         new("min / max", "string", null, L.T("Earliest and latest date the two fields offer, as 'yyyy-MM-dd'.", "Fecha más temprana y más tardía que ofrecen los dos campos, como 'yyyy-MM-dd'.")),
         new("locale", "string", L.T("browser locale", "locale del navegador"), L.T("BCP 47 locale used to show and parse the dates, such as 'es-CO'.", "Locale BCP 47 usado para mostrar y leer las fechas, como 'es-CO'.")),
         new("native", "boolean", "false", L.T("Keeps the native date pickers even with a locale.", "Mantiene los selectores nativos aunque haya un locale.")),
+        new("presets", "DateRangePreset[]", null, L.T("Shortcuts of the calendar, such as dateRangePresets.lastDays('Last 7 days', 7), or { label, range: (today) => ({ start, end }) }. Shown only with a locale.", "Atajos del calendario, como dateRangePresets.lastDays('Últimos 7 días', 7), o { label, range: (today) => ({ start, end }) }. Solo se muestran con un locale.")),
+        new("firstDayOfWeek", "0–6", L.T("from the locale", "del locale"), L.T("First day of the week of the calendar: 0 is Sunday, 1 is Monday.", "Primer día de la semana del calendario: 0 es domingo, 1 es lunes.")),
+        new("isDateDisabled", "(date: string) => boolean", null, L.T("Days that cannot be the start or the end of the range; receives 'yyyy-MM-dd'. A range can still go across them.", "Días que no pueden ser el inicio ni el final del rango; recibe 'yyyy-MM-dd'. Un rango sí puede pasar por encima de ellos.")),
         new("rangeErrorMessage", "string", null, L.T("Message shown when the end date falls before the start date. Defaults to the message of the localization.", "Mensaje mostrado cuando la fecha final es anterior a la inicial. Por defecto, el mensaje de la localización.")),
         new("error", "string", null, L.T("Error message. When set, it replaces the message of the range.", "Mensaje de error. Cuando se asigna, reemplaza el mensaje del rango.")),
         new("helperText, required, disabled, readOnly", "", null, L.T("Same as DateInput.", "Igual que en DateInput.")),
