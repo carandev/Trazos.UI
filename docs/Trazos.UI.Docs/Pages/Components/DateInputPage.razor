@@ -24,6 +24,16 @@
         <p class="docs-demo-output">@L.T("Values:", "Valores:") <strong>@(_cultureStart?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "null")</strong> · <strong>@_culturePeriod.ToString("MM/yyyy", CultureInfo.InvariantCulture)</strong></p>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("Far dates and unavailable days", "Fechas lejanas y días no disponibles")"
+               Description="@F.Pick(L.T("The title of the calendar opens the months and then the years, so a birth date is three clicks away. IsDateDisabled blocks days such as weekends; a typed date out of Min, Max or the allowed days shows an error instead of changing.", "El título del calendario abre los meses y luego los años, así que una fecha de nacimiento está a tres clics. IsDateDisabled bloquea días como los fines de semana; una fecha escrita fuera de Min, Max o de los días permitidos muestra un error en lugar de cambiar."), L.T("The title of the calendar opens the months and then the years, so a birth date is three clicks away. isDateDisabled blocks days such as weekends; a typed date out of min, max or the allowed days shows an error instead of changing.", "El título del calendario abre los meses y luego los años, así que una fecha de nacimiento está a tres clics. isDateDisabled bloquea días como los fines de semana; una fecha escrita fuera de min, max o de los días permitidos muestra un error en lugar de cambiar."))"
+               Code="@LimitsCode" React="date-input/limits">
+        <div class="docs-grid-2">
+            <DateInput Label="@L.T("Birth date", "Fecha de nacimiento")" Culture="_colombia" Min="new DateOnly(1920, 1, 1)" Max="new DateOnly(2008, 12, 31)" @bind-Value="_birthDate" />
+            <DateInput Label="@L.T("Delivery day", "Día de entrega")" Culture="_colombia" Min="new DateOnly(2026, 11, 2)" IsDateDisabled="IsWeekend" @bind-Value="_delivery" />
+        </div>
+        <p class="docs-demo-output">@L.T("Values:", "Valores:") <strong>@(_birthDate?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "null")</strong> · <strong>@(_delivery?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "null")</strong></p>
+    </DemoBlock>
+
     <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
 
     <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
@@ -37,7 +47,8 @@
         <li>@F.Pick(L.T("Bind a DateOnly? (or DateTime?) with @bind-Value. Use the nullable form when the field can start empty.", "Enlaza un DateOnly? (o DateTime?) con @bind-Value. Usa la versión anulable cuando el campo pueda empezar vacío."), L.T("Keep the value in state as string | null in ISO format, 'yyyy-MM-dd', and pass value and onValueChange (or defaultValue). Clearing the picker reports null.", "Guarda el valor en el estado como string | null en formato ISO, 'yyyy-MM-dd', y pasa value y onValueChange (o defaultValue). Borrar el selector informa null."))</li>
         <li>@F.Pick(L.T("Limit the range with Min and Max (DateOnly). The picker greys out the other days.", "Limita el rango con Min y Max (DateOnly). El selector atenúa los demás días."), L.T("Limit the range with min and max, also as 'yyyy-MM-dd'. The picker greys out the other days.", "Limita el rango con min y max, también como 'yyyy-MM-dd'. El selector atenúa los demás días."))</li>
         <li>@F.Pick(L.T("Set MonthOnly for a month picker. The bound value is the first day of the chosen month.", "Usa MonthOnly para un selector de mes. El valor enlazado es el primer día del mes elegido."), L.T("Set monthOnly for a month picker. The value is the first day of the chosen month, '2026-11-01'.", "Usa monthOnly para un selector de mes. El valor es el primer día del mes elegido, '2026-11-01'."))</li>
-        <li>@F.Pick(L.T("Validate inside an EditForm or with Error. Min and Max only guide the picker: check the range in your validation too.", "Valida dentro de un EditForm o con Error. Min y Max solo guían al selector: revisa el rango también en tu validación."), L.T("Validate with error. min and max only guide the picker: check the range in your validation too. ISO strings compare correctly as text: start <= end.", "Valida con error. min y max solo guían al selector: revisa el rango también en tu validación. Los textos ISO se comparan bien como texto: start <= end."))</li>
+        <li>@F.Pick(L.T("Validate inside an EditForm or with Error. The field keeps Min and Max: a typed date out of them stays as typed with an error that names the limit, and the bound value does not change. Check the range on the server too.", "Valida dentro de un EditForm o con Error. El campo respeta Min y Max: una fecha escrita fuera de ellos se queda como se escribió, con un error que nombra el límite, y el valor enlazado no cambia. Revisa el rango también en el servidor."), L.T("Validate with error. The field keeps min and max: a typed date out of them stays as typed with an error that names the limit, and onValueChange is not called. Check the range on the server too.", "Valida con error. El campo respeta min y max: una fecha escrita fuera de ellos se queda como se escribió, con un error que nombra el límite, y no se llama a onValueChange. Revisa el rango también en el servidor."))</li>
+        <li>@F.Pick(L.T("Block days such as weekends or holidays with IsDateDisabled. The calendar shows them disabled and a typed one shows an error.", "Bloquea días como fines de semana o festivos con IsDateDisabled. El calendario los muestra deshabilitados y uno escrito muestra un error."), L.T("Block days such as weekends or holidays with isDateDisabled. The calendar shows them disabled and a typed one shows an error.", "Bloquea días como fines de semana o festivos con isDateDisabled. El calendario los muestra deshabilitados y uno escrito muestra un error."))</li>
     </ol>
 
     <h3 class="docs-h3">@L.T("Binding and validation", "Enlace y validación")</h3>
@@ -48,7 +59,8 @@
         <li>@F.Pick(L.T("It is a native date input: Tab moves between day, month and year, arrow keys change the focused part, and typing digits fills it. The calendar button opens the browser's picker.", "Es un input de fecha nativo: Tab se mueve entre día, mes y año, las flechas cambian la parte enfocada y al escribir dígitos se completa. El botón de calendario abre el selector del navegador."), L.T("It is a native date input: Tab moves between day, month and year, arrow keys change the focused part, and typing digits fills it. The calendar button opens the browser's picker.", "Es un input de fecha nativo: Tab se mueve entre día, mes y año, las flechas cambian la parte enfocada y al escribir dígitos se completa. El botón de calendario abre el selector del navegador."))</li>
         <li>@F.Pick(L.T("The order of day, month and year and the month names follow the language of the browser, not the page. The value sent to your code never changes format.", "El orden de día, mes y año y los nombres de los meses siguen el idioma del navegador, no el de la página. El valor que recibe tu código nunca cambia de formato."), L.T("The order of day, month and year and the month names follow the language of the browser, not the page. The value sent to your code never changes format.", "El orden de día, mes y año y los nombres de los meses siguen el idioma del navegador, no el de la página. El valor que recibe tu código nunca cambia de formato."))</li>
         <li>@F.Pick(L.T("With a culture the field is a text box: the placeholder shows the pattern of the culture (dd/mm/aaaa) and the value sent to your code is still the ISO date.", "Con una cultura el campo es una caja de texto: el placeholder muestra el patrón de la cultura (dd/mm/aaaa) y el valor que recibe tu código sigue siendo la fecha ISO."), L.T("With a locale the field is a text box: the placeholder shows the pattern of the culture (dd/mm/aaaa) and the value sent to your code is still the ISO date.", "Con un locale el campo es una caja de texto: el placeholder muestra el patrón de la cultura (dd/mm/aaaa) y el valor que recibe tu código sigue siendo la fecha ISO."))</li>
-        <li>@L.T("In the calendar the arrow keys move by day and week, Home and End go to the edges of the week, Page Up and Page Down change the month (the year with Shift), Enter picks the day and Escape closes.", "En el calendario las flechas se mueven por día y semana, Inicio y Fin van a los extremos de la semana, Re Pág y Av Pág cambian el mes (el año con Mayús), Enter elige el día y Escape cierra.")</li>
+        <li>@L.T("With a culture the separators are added while the user types: 27112026 becomes 27/11/2026. The field also reads 27-11-2026, 27.11.2026 or the digits alone, so the numeric keyboard of a phone, which has no slash, is enough.", "Con una cultura los separadores se agregan mientras el usuario escribe: 27112026 queda como 27/11/2026. El campo también lee 27-11-2026, 27.11.2026 o solo los dígitos, así que basta el teclado numérico del teléfono, que no tiene barra.")</li>
+        <li>@L.T("In the calendar the arrow keys move by day and week, Home and End go to the edges of the week, Page Up and Page Down change the month (the year with Shift), Enter picks the day and Escape closes. The title opens the months of the year, and the months open a page of twelve years, to reach a far date such as a birth date quickly.", "En el calendario las flechas se mueven por día y semana, Inicio y Fin van a los extremos de la semana, Re Pág y Av Pág cambian el mes (el año con Mayús), Enter elige el día y Escape cierra. El título abre los meses del año, y los meses abren una página de doce años, para llegar rápido a una fecha lejana como una fecha de nacimiento.")</li>
         <li>@L.T("Label, helper text and error are linked with for/id and aria-describedby; an error sets aria-invalid.", "La etiqueta, el texto de ayuda y el error se vinculan con for/id y aria-describedby; un error agrega aria-invalid.")</li>
     </ul>
 
@@ -69,6 +81,25 @@
     private DateOnly? _cultureStart = new(2026, 11, 27);
     private DateOnly _culturePeriod = new(2026, 11, 1);
     private readonly CultureInfo _colombia = CultureInfo.GetCultureInfo("es-CO");
+    private DateOnly? _birthDate;
+    private DateOnly? _delivery;
+
+    private static bool IsWeekend(DateOnly date) => date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+
+    private const string LimitsCode = """
+        <DateInput Label="Birth date" Culture="@CultureInfo.GetCultureInfo("es-CO")"
+                   Min="new DateOnly(1920, 1, 1)" Max="new DateOnly(2008, 12, 31)" @bind-Value="_birthDate" />
+        <DateInput Label="Delivery day" Culture="@CultureInfo.GetCultureInfo("es-CO")"
+                   Min="new DateOnly(2026, 11, 2)" IsDateDisabled="IsWeekend" @bind-Value="_delivery" />
+
+        @code {
+            private DateOnly? _birthDate;
+            private DateOnly? _delivery;
+
+            private static bool IsWeekend(DateOnly date) =>
+                date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+        }
+        """;
 
     private const string BindCode = """
         <EditForm Model="_contract" OnValidSubmit="Save">
@@ -125,10 +156,12 @@
         new("ValueChanged", "EventCallback<TValue>", null, L.T("Raised when the date changes.", "Se dispara cuando cambia la fecha.")),
         new("ValueExpression", "Expression<Func<TValue>>?", null, L.T("Set by @bind-Value. Links the field to the EditContext of an EditForm.", "Lo asigna @bind-Value. Vincula el campo al EditContext de un EditForm.")),
         new("MonthOnly", "bool", "false", L.T("Picks a month. The bound value is the first day of that month.", "Elige un mes. El valor enlazado es el primer día de ese mes.")),
-        new("Min / Max", "DateOnly?", null, L.T("Earliest and latest date the picker offers.", "Fecha más temprana y más tardía que ofrece el selector.")),
+        new("Min / Max", "DateOnly?", null, L.T("Earliest and latest date of the field. A typed date out of them shows an error that names the limit.", "Fecha más temprana y más tardía del campo. Una fecha escrita fuera de ellas muestra un error que nombra el límite.")),
         new("Culture", "CultureInfo?", L.T("none", "ninguna"), L.T("Culture that shows and parses the date, such as es-CO. It wins over the culture of the localization. With a culture the field shows a text box with the pattern of the culture.", "Cultura que muestra y lee la fecha, como es-CO. Tiene prioridad sobre la cultura de la localización. Con una cultura el campo muestra una caja de texto con el patrón de la cultura.")),
         new("Native", "bool", "false", L.T("Keeps the native date picker even with a culture.", "Mantiene el selector nativo de fecha aunque haya una cultura.")),
         new("FirstDayOfWeek", "DayOfWeek?", "from the culture", L.T("First day of the week in the calendar of a field with a culture.", "Primer día de la semana en el calendario de un campo con cultura.")),
+        new("IsDateDisabled", "Func<DateOnly, bool>?", null, L.T("Days that cannot be picked, such as weekends or holidays. The calendar shows them disabled and a typed one shows an error. Not used with MonthOnly.", "Días que no se pueden elegir, como fines de semana o festivos. El calendario los muestra deshabilitados y uno escrito muestra un error. No se usa con MonthOnly.")),
+        new("ShowCalendarButton", "bool", "true", L.T("Shows the button that opens the calendar of a field with a culture.", "Muestra el botón que abre el calendario de un campo con cultura.")),
         new("ParseErrorMessage", "string", "\"Enter a valid date.\"", L.T("Shown when the browser sends a value that is not a date.", "Se muestra cuando el navegador envía un valor que no es una fecha.")),
         new("Label, HelperText, Error, Required, Disabled, ReadOnly", "", null, L.T("Same as TextInput.", "Igual que en TextInput.")),
         new("LeadingIcon / TrailingIcon", "RenderFragment?", null, L.T("Icons inside the field.", "Íconos dentro del campo.")),
@@ -140,10 +173,12 @@
         new("defaultValue", "string | null", "null", L.T("Initial value for uncontrolled use, as 'yyyy-MM-dd'.", "Valor inicial para uso no controlado, como 'yyyy-MM-dd'.")),
         new("onValueChange", "(value: string | null) => void", null, L.T("Called with 'yyyy-MM-dd' when a full date is picked, or null when the field is cleared.", "Se llama con 'yyyy-MM-dd' cuando se elige una fecha completa, o con null cuando se borra el campo.")),
         new("monthOnly", "boolean", "false", L.T("Picks a month. The value is the first day of that month.", "Elige un mes. El valor es el primer día de ese mes.")),
-        new("min / max", "string", null, L.T("Earliest and latest date the picker offers, as 'yyyy-MM-dd'.", "Fecha más temprana y más tardía que ofrece el selector, como 'yyyy-MM-dd'.")),
+        new("min / max", "string", null, L.T("Earliest and latest date of the field, as 'yyyy-MM-dd'. A typed date out of them shows an error that names the limit.", "Fecha más temprana y más tardía del campo, como 'yyyy-MM-dd'. Una fecha escrita fuera de ellas muestra un error que nombra el límite.")),
         new("locale", "string", L.T("browser locale", "locale del navegador"), L.T("BCP 47 locale used to show and parse the date, such as 'es-CO'. It wins over the locale of the provider. With a locale the field shows a text box with the pattern of the culture.", "Locale BCP 47 usado para mostrar y leer la fecha, como 'es-CO'. Tiene prioridad sobre el locale del provider. Con un locale el campo muestra una caja de texto con el patrón de la cultura.")),
         new("native", "boolean", "false", L.T("Keeps the native date picker even with a locale.", "Mantiene el selector nativo de fecha aunque haya un locale.")),
         new("firstDayOfWeek", "0–6", "from the locale", L.T("First day of the week in the calendar of a field with a locale: 0 is Sunday, 1 is Monday.", "Primer día de la semana en el calendario de un campo con locale: 0 es domingo, 1 es lunes.")),
+        new("isDateDisabled", "(date: string) => boolean", null, L.T("Days that cannot be picked, such as weekends or holidays; receives 'yyyy-MM-dd'. The calendar shows them disabled and a typed one shows an error. Not used with monthOnly.", "Días que no se pueden elegir, como fines de semana o festivos; recibe 'yyyy-MM-dd'. El calendario los muestra deshabilitados y uno escrito muestra un error. No se usa con monthOnly.")),
+        new("showCalendarButton", "boolean", "true", L.T("Shows the button that opens the calendar of a field with a locale.", "Muestra el botón que abre el calendario de un campo con locale.")),
         new("parseErrorMessage", "string", "'Enter a valid date.'", L.T("Shown on blur when a browser without a date picker gets text that is not a date.", "Se muestra al perder el foco cuando un navegador sin selector de fecha recibe un texto que no es una fecha.")),
         new("label, helperText, error, required, disabled, readOnly", "", null, L.T("Same as TextInput.", "Igual que en TextInput.")),
         new("leadingIcon / trailingIcon", "ReactNode", null, L.T("Icons inside the field.", "Íconos dentro del campo.")),

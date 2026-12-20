@@ -1,0 +1,8 @@
+@* A parent that re-renders after each callback, as a page with @bind does. *@
+<DateRangeInput TValue="DateOnly?" Id="trip" Label="Trip" @bind-Start="Start" @bind-End="End" />
+
+@code {
+    public DateOnly? Start { get; set; }
+
+    public DateOnly? End { get; set; }
+}

@@ -1,9 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
+using Trazos.UI.Internal;
 
 namespace Trazos.UI.Components;
 
@@ -15,10 +20,16 @@ namespace Trazos.UI.Components;
 /// culture (the <see cref="Culture"/> parameter or the culture of the
 /// registered <see cref="TrazosLocalization"/>) it shows a text box that reads
 /// and writes the date the way the culture writes it, such as
-/// <c>27/11/2026</c> in <c>es-CO</c>, with a button that opens a calendar in that culture. <see cref="Native"/> keeps the native
-/// picker even with a culture. <see cref="MonthOnly"/> turns it into a month
+/// <c>27/11/2026</c> in <c>es-CO</c>, with a button that opens a calendar in that culture. The text box
+/// adds the separators while the user types, and also reads the date with other separators or with
+/// none, such as <c>27112026</c>, so it can be typed with the numeric keyboard of a phone.
+/// <see cref="Native"/> keeps the native picker even with a culture. <see cref="MonthOnly"/> turns it into a month
 /// picker that binds the first day of the month. A <c>DateTime</c> keeps its
 /// time of day when the date changes.
+/// </para>
+/// <para>
+/// A typed date before <see cref="Min"/>, after <see cref="Max"/> or rejected by
+/// <see cref="IsDateDisabled"/> is kept as typed and shows an error, and the bound value does not change.
 /// </para>
 /// <para>
 /// Works standalone or bound inside an EditForm.
@@ -62,6 +73,18 @@ public partial class DateInput<TValue> : FormFieldBase<TValue>
     /// </summary>
     [Parameter]
     public CultureInfo? Culture { get; set; }
+
+    /// <summary>
+    /// Days that cannot be picked, besides the ones out of <see cref="Min"/> and <see cref="Max"/>, such as
+    /// weekends or holidays. The calendar shows them disabled and a typed one shows an error. Not used
+    /// with <see cref="MonthOnly"/>.
+    /// </summary>
+    [Parameter]
+    public Func<DateOnly, bool>? IsDateDisabled { get; set; }
+
+    /// <summary>Shows the button that opens the calendar of a culture-aware field. On by default.</summary>
+    [Parameter]
+    public bool ShowCalendarButton { get; set; } = true;
 
     /// <summary>Keeps the native date picker even when a culture is configured.</summary>
     [Parameter]
@@ -220,39 +243,228 @@ public partial class DateInput<TValue> : FormFieldBase<TValue>
         return (TValue)(object)DateTime.SpecifyKind(date.ToDateTime(TimeOnly.FromTimeSpan(time)), kind);
     }
 
+    private enum Rejection
+    {
+        None,
+        Invalid,
+        BeforeMin,
+        AfterMax,
+        Unavailable,
+    }
+
+    // Why the last text was rejected, for the message of the error.
+    private Rejection _rejection;
+
     private bool TryParseDate(string text, out DateOnly date)
     {
+        _rejection = Rejection.Invalid;
         date = default;
 
+        DateOnly parsed;
         if (UsesNativePicker)
         {
-            return DateOnly.TryParseExact(text, Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+            if (!DateOnly.TryParseExact(text, Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed))
+            {
+                return false;
+            }
         }
-
-        if (!DateOnly.TryParseExact(text, ParsePattern, EffectiveCulture, DateTimeStyles.None, out var parsed))
+        else if (!TryParseCulture(text, out parsed))
         {
             return false;
         }
 
-        // The text box has no picker to grey out the days out of range, so the
-        // field keeps the limits itself.
-        date = Clamp(parsed);
+        // A date out of the limits is kept as typed, with an error that says why.
+        _rejection = Check(parsed);
+        if (_rejection != Rejection.None)
+        {
+            return false;
+        }
+
+        date = parsed;
         return true;
     }
 
-    private DateOnly Clamp(DateOnly date)
+    private DateOnly Normalize(DateOnly date) => MonthOnly ? new DateOnly(date.Year, date.Month, 1) : date;
+
+    private Rejection Check(DateOnly date)
     {
-        if (Min is { } min && date < min)
+        if (Min is { } min && date < Normalize(min))
         {
-            return min;
+            return Rejection.BeforeMin;
         }
 
-        if (Max is { } max && date > max)
+        if (Max is { } max && date > Normalize(max))
         {
-            return max;
+            return Rejection.AfterMax;
         }
 
-        return date;
+        return !MonthOnly && IsDateDisabled is not null && IsDateDisabled(date) ? Rejection.Unavailable : Rejection.None;
+    }
+
+    /// <inheritdoc />
+    protected override string GetParseErrorMessage(string? text) => _rejection switch
+    {
+        Rejection.BeforeMin when Min is { } min => string.Format(CultureInfo.CurrentCulture, _localization.DateMinMessageFormat, DescribeLimit(min)),
+        Rejection.AfterMax when Max is { } max => string.Format(CultureInfo.CurrentCulture, _localization.DateMaxMessageFormat, DescribeLimit(max)),
+        Rejection.Unavailable => _localization.DateUnavailableMessage,
+        _ => ParseErrorMessage,
+    };
+
+    /// <summary>A limit of the field, written the way the field shows dates.</summary>
+    private string DescribeLimit(DateOnly date) => UsesNativePicker
+        ? date.ToString(MonthOnly ? "Y" : "d", CultureInfo.CurrentCulture)
+        : FormatForControl(Normalize(date));
+
+    /// <summary>The fields of the date in the order of the culture: <c>d</c>, <c>M</c> and <c>y</c>.</summary>
+    private List<char> FieldOrder()
+    {
+        var order = new List<char>();
+        var quoted = false;
+        foreach (var current in ParsePattern)
+        {
+            if (current == '\'')
+            {
+                quoted = !quoted;
+            }
+            else if (!quoted && current is ('d' or 'M' or 'y') && !order.Contains(current))
+            {
+                order.Add(current);
+            }
+        }
+
+        return order;
+    }
+
+    /// <summary>
+    /// Reads a date written in the order of the culture, with its separator, another usual one
+    /// (<c>/ - . ,</c> or a space) or none at all, such as <c>27112026</c>.
+    /// </summary>
+    private bool TryParseCulture(string text, out DateOnly date)
+    {
+        date = default;
+        var culture = EffectiveCulture!;
+        var order = FieldOrder();
+        var literals = DisplayPattern.Where(c => c is not ('d' or 'M' or 'y' or '\'')).ToHashSet();
+
+        if (text.Any(c => !char.IsAsciiDigit(c) && !char.IsWhiteSpace(c) && "/-.,".IndexOf(c) < 0 && !literals.Contains(c)))
+        {
+            return false;
+        }
+
+        var groups = new List<string>();
+        var digits = new StringBuilder();
+        foreach (var current in text.Append(' '))
+        {
+            if (char.IsAsciiDigit(current))
+            {
+                digits.Append(current);
+            }
+            else if (digits.Length > 0)
+            {
+                groups.Add(digits.ToString());
+                digits.Clear();
+            }
+        }
+
+        // Only digits: two for the day and the month, four for the year.
+        var length = order.Sum(field => field == 'y' ? 4 : 2);
+        if (groups.Count == 1 && groups[0].Length == length && order.Count > 1)
+        {
+            var whole = groups[0];
+            groups.Clear();
+            var index = 0;
+            foreach (var field in order)
+            {
+                var size = field == 'y' ? 4 : 2;
+                groups.Add(whole.Substring(index, size));
+                index += size;
+            }
+        }
+
+        if (groups.Count != order.Count)
+        {
+            return false;
+        }
+
+        int day = 1, month = 0, year = 0;
+        for (var i = 0; i < order.Count; i++)
+        {
+            var group = groups[i];
+            if (order[i] == 'y' ? group.Length != 4 : group.Length > 2)
+            {
+                return false;
+            }
+
+            var value = int.Parse(group, CultureInfo.InvariantCulture);
+            switch (order[i])
+            {
+                case 'd': day = value; break;
+                case 'M': month = value; break;
+                default: year = value; break;
+            }
+        }
+
+        try
+        {
+            // The year and the month are the ones of the calendar of the culture, as they are shown.
+            date = DateOnly.FromDateTime(culture.DateTimeFormat.Calendar.ToDateTime(year, month, day, 0, 0, 0, 0));
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>The pattern the text box adds the separators with, as the script reads it.</summary>
+    private string? DateMask => UsesNativePicker || ReadOnly ? null : DisplayPattern.Replace("'", string.Empty, StringComparison.Ordinal);
+
+    private bool _maskWatched;
+
+    /// <summary>
+    /// Loads the script of the separators the first time the user enters the field, so a page that
+    /// only shows dates (or a test that only renders them) makes no call to JavaScript.
+    /// </summary>
+    private IReadOnlyDictionary<string, object>? InputAttributes
+    {
+        get
+        {
+            if (_maskWatched || DateMask is null)
+            {
+                return AdditionalAttributes;
+            }
+
+            // The attributes of the app win, as they would without the script.
+            var attributes = new Dictionary<string, object>
+            {
+                ["onfocusin"] = EventCallback.Factory.Create<FocusEventArgs>(this, WatchMaskAsync),
+            };
+            foreach (var (name, value) in AdditionalAttributes ?? [])
+            {
+                attributes[name] = value;
+            }
+
+            return attributes;
+        }
+    }
+
+    private async Task WatchMaskAsync()
+    {
+        if (_maskWatched || TrazosServices.GetService<IJSRuntime>() is not { } js)
+        {
+            return;
+        }
+
+        _maskWatched = true;
+        try
+        {
+            var module = await TrazosModule.ImportAsync(js);
+            await module.InvokeVoidAsync("watchDateMasks");
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+            // Without the script the separators are typed by hand, and the field reads the date without them.
+        }
     }
 
     /// <inheritdoc />

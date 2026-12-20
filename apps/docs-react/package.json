@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@carandev/trazos-ui": "3.9.0",
+    "@carandev/trazos-ui": "3.10.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

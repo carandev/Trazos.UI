@@ -308,6 +308,85 @@ export function watchCalendar(trigger, popup, dotnet) {
     });
 }
 
+/** Today in the time zone of the browser, as yyyy-MM-dd. */
+export function localToday() {
+    const now = new Date();
+    const pad = (value, length) => String(value).padStart(length, '0');
+    return `${pad(now.getFullYear(), 4)}-${pad(now.getMonth() + 1, 2)}-${pad(now.getDate(), 2)}`;
+}
+
+/* Date mask --------------------------------------------------------------- */
+
+const dateMaskAttribute = 'data-trazos-date-mask';
+const isMaskField = (character) => character === 'd' || character === 'M' || character === 'y';
+const isDigit = (character) => character >= '0' && character <= '9';
+let dateMasksWatched = false;
+
+/**
+ * Lays digits into a date pattern such as dd/MM/yyyy, adding the separator after every complete
+ * part: "27" is "27/" and "27112026" is "27/11/2026". Digits beyond the pattern are dropped.
+ */
+function layDigits(digits, mask) {
+    let text = '';
+    let next = 0;
+    for (const character of mask) {
+        if (isMaskField(character)) {
+            if (next >= digits.length) return text;
+            text += digits[next];
+            next += 1;
+        } else {
+            text += character;
+        }
+    }
+    return text;
+}
+
+/**
+ * The text of a date field after one character was typed at its end. Digits get their separators;
+ * a separator typed right after one that was added is dropped. Anything else is left as typed, so
+ * text written by hand (a day of one digit, "1/5/2026") is never rewritten.
+ */
+export function autoSeparateDate(previous, next, mask) {
+    if (next.length !== previous.length + 1 || next.slice(0, previous.length) !== previous) return next;
+    const digitsOf = (text) => text.split('').filter(isDigit).join('');
+    const laid = layDigits(digitsOf(previous), mask);
+    // The text so far is the one the field writes (complete, or without its last separator), or
+    // digits alone, typed before the script was loaded.
+    const onlyDigits = previous.split('').every(isDigit);
+    const written = onlyDigits || laid === previous || (laid.slice(0, previous.length) === previous && isDigit(previous[previous.length - 1]));
+    if (!written) return next;
+    const typed = next[next.length - 1];
+    if (isDigit(typed)) return layDigits(digitsOf(next), mask);
+    return previous !== '' && !isDigit(previous[previous.length - 1]) ? previous : next;
+}
+
+/** Adds the separators of the culture while a date is typed in any field with a date mask. */
+export function watchDateMasks() {
+    if (dateMasksWatched) return;
+    dateMasksWatched = true;
+    const previous = new WeakMap();
+    document.addEventListener('focusin', (event) => {
+        const field = event.target;
+        if (field instanceof HTMLInputElement && field.hasAttribute(dateMaskAttribute)) previous.set(field, field.value);
+    });
+    // The field that asked for the script already has the focus.
+    const active = document.activeElement;
+    if (active instanceof HTMLInputElement && active.hasAttribute(dateMaskAttribute)) previous.set(active, active.value);
+    document.addEventListener('input', (event) => {
+        const field = event.target;
+        if (!(field instanceof HTMLInputElement)) return;
+        const mask = field.getAttribute(dateMaskAttribute);
+        if (mask === null) return;
+        const before = previous.has(field) ? previous.get(field) : '';
+        const atEnd = field.selectionStart === field.value.length;
+        if (event.inputType === 'insertText' && atEnd) {
+            const text = autoSeparateDate(before, field.value, mask);
+            if (text !== field.value) field.value = text;
+        }
+        previous.set(field, field.value);
+    }, true);
+}
+
 /** Removes the listeners of a menu. */
 export function unwatchMenu(trigger) {
     const menu = menus.get(trigger);

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { DateRangeInput, type DateRangeInputProps } from './index';
+import { DateRangeInput, dateRangePresets, type DateRangeInputProps } from './index';
 import { TrazosLocalizationProvider } from '../../localization';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
@@ -99,6 +100,75 @@ describe('DateRangeInput', () => {
     const { container } = render(
       <DateRangeInput label="Vacations" start="2026-11-27" end="2026-12-01" helperText="The days you take off" required />,
     );
+    await expectNoA11yViolations(container);
+  });
+
+  it('has one calendar for both dates with a locale, and none with native fields', () => {
+    const { rerender } = render(<DateRangeInput label="Trip" locale="es-CO" />);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Choose dates: Trip' })).toBeInTheDocument();
+    rerender(<DateRangeInput label="Trip" locale="es-CO" native />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('picks the start and the end with two clicks, in order', async () => {
+    const onChange = vi.fn();
+    render(<Controlled locale="es-CO" initialStart="2026-11-10" onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Choose dates/ }));
+    await userEvent.click(screen.getByRole('button', { name: /20 de noviembre/ }));
+    expect(screen.getByText('Choose the end date.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /\b4 de noviembre/ }));
+    expect(onChange).toHaveBeenLastCalledWith({ start: '2026-11-04', end: '2026-11-20' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(inputs()[0]).toHaveValue('04/11/2026');
+    expect(inputs()[1]).toHaveValue('20/11/2026');
+  });
+
+  it('highlights the current range and previews the hovered end', async () => {
+    render(<Controlled locale="es-CO" initialStart="2026-11-10" initialEnd="2026-11-13" firstDayOfWeek={0} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Choose dates/ }));
+    expect(screen.getByRole('button', { name: /10 de noviembre/ })).toHaveClass('trazos-date-picker-range-start');
+    expect(screen.getByRole('button', { name: /11 de noviembre/ })).toHaveClass('trazos-date-picker-in-range');
+    expect(screen.getByRole('button', { name: /13 de noviembre/ })).toHaveClass('trazos-date-picker-range-end');
+    expect(screen.getAllByRole('gridcell', { selected: true })).toHaveLength(4);
+    expect(screen.getAllByRole('columnheader')[0]).toHaveAttribute('abbr', 'domingo');
+
+    await userEvent.click(screen.getByRole('button', { name: /\b2 de noviembre/ }));
+    await userEvent.hover(screen.getByRole('button', { name: /\b5 de noviembre/ }));
+    expect(screen.getAllByRole('gridcell', { selected: true })).toHaveLength(4);
+  });
+
+  it('picks a preset from the day of the user and disables one out of the limits', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 27, 12) });
+    try {
+      const onChange = vi.fn();
+      render(
+        <Controlled
+          locale="es-CO"
+          max="2026-11-28"
+          presets={[dateRangePresets.lastDays('Last 7 days', 7), dateRangePresets.thisMonth('This month')]}
+          onChange={onChange}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: /^Choose dates/ }));
+      expect(screen.getByRole('button', { name: 'This month' })).toBeDisabled();
+      fireEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
+      expect(onChange).toHaveBeenLastCalledWith({ start: '2026-11-21', end: '2026-11-27' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('builds the ranges of the ready-made presets', () => {
+    expect(dateRangePresets.lastDays('x', 7).range('2026-03-31')).toEqual({ start: '2026-03-25', end: '2026-03-31' });
+    expect(dateRangePresets.thisMonth('x').range('2026-03-31')).toEqual({ start: '2026-03-01', end: '2026-03-31' });
+    expect(dateRangePresets.previousMonth('x').range('2026-03-31')).toEqual({ start: '2026-02-01', end: '2026-02-28' });
+    expect(() => dateRangePresets.lastDays('x', 0)).toThrow(RangeError);
+  });
+
+  it('has no accessibility violations with the calendar open', async () => {
+    const { container } = render(<Controlled locale="es-CO" initialStart="2026-11-10" initialEnd="2026-11-13" presets={[dateRangePresets.lastDays('Last 7 days', 7)]} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Choose dates/ }));
     await expectNoA11yViolations(container);
   });
 });

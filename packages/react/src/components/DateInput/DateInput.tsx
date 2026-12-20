@@ -12,7 +12,15 @@ import { useTrazosLocalization } from '../../localization';
 import { DatePickerPopup } from './DatePickerPopup';
 import { localeFirstDay } from './calendar';
 import './DateInput.css';
-import { datePlaceholder, formatDate, parseDateWithPattern, shortDateFormatter, toIsoDate } from '../../localization/culture';
+import {
+  autoSeparateDate,
+  dateMask,
+  datePlaceholder,
+  formatDate,
+  parseDateWithPattern,
+  shortDateFormatter,
+  toIsoDate,
+} from '../../localization/culture';
 
 export interface DateInputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'prefix'> {
@@ -41,6 +49,14 @@ export interface DateInputProps
   native?: boolean;
   /** First day of the week in the calendar of a culture-aware field: 0 is Sunday, 1 is Monday. Defaults to the one of the locale. */
   firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * Days that cannot be picked, besides the ones out of `min` and `max`, such as
+   * weekends or holidays. Receives `'yyyy-MM-dd'`. The calendar shows them
+   * disabled and a typed one shows an error. Not used with `monthOnly`.
+   */
+  isDateDisabled?: (date: string) => boolean;
+  /** Shows the button that opens the calendar of a culture-aware field. On by default. */
+  showCalendarButton?: boolean;
   helperText?: string;
   /** Error message; when set it replaces the helper text and the parse error. */
   error?: string;
@@ -74,7 +90,13 @@ function parseDate(text: string, monthOnly: boolean): string | undefined {
  *
  * With a `locale` (or the locale of the provider) the field shows a text box
  * instead: the date is read and written the way the culture writes it, such as
- * `27/11/2026` in `es-CO`, and a button opens a calendar in that culture. `native` keeps the picker even with a locale.
+ * `27/11/2026` in `es-CO`, and a button opens a calendar in that culture. The
+ * separators are added while the user types, and the date is also read with
+ * other separators or none (`27112026`), so it can be typed with the numeric
+ * keyboard of a phone. `native` keeps the picker even with a locale.
+ *
+ * A typed date before `min`, after `max` or rejected by `isDateDisabled` is
+ * kept as typed and shows an error; `onValueChange` is not called.
  */
 export function DateInput({
   id,
@@ -91,6 +113,8 @@ export function DateInput({
   locale,
   native = false,
   firstDayOfWeek,
+  isDateDisabled,
+  showCalendarButton = true,
   helperText,
   error,
   parseErrorMessage,
@@ -107,7 +131,8 @@ export function DateInput({
 }: DateInputProps) {
   const { localization, locale: providerLocale } = useTrazosLocalization();
   const [inner, setInner] = useState<string | null>(defaultValue);
-  // Text that is not a date yet; shown until it becomes one or is cleared.
+  // The text being typed. It stays as typed while the field has the focus, so a
+  // date that is already valid is not rewritten in the middle of an edit.
   const [draft, setDraft] = useState<string | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
   const current = value !== undefined ? value : inner;
@@ -145,49 +170,84 @@ export function DateInput({
     return formatter ? formatDate(formatter, year, month, day) : '';
   };
 
-  /** Keeps the limits of the field, the way the native picker does. */
-  const clamp = (iso: string): string => {
-    const length = monthOnly ? 7 : 10;
-    const value = iso.slice(0, length);
-    if (min) {
-      const lower = min.slice(0, length);
-      if (value < lower) return monthOnly ? `${lower}-01` : lower;
-    }
-    if (max) {
-      const upper = max.slice(0, length);
-      if (value > upper) return monthOnly ? `${upper}-01` : upper;
-    }
-    return iso;
-  };
+  const mask = useMemo(() => (formatter ? dateMask(formatter) : undefined), [formatter]);
 
   /** The ISO date of text written the way the culture writes it. */
   const parseCulture = (text: string): string | undefined => {
     if (!formatter) return undefined;
     const parsed = parseDateWithPattern(formatter, text);
-    return parsed ? clamp(toIsoDate(parsed)) : undefined;
+    return parsed ? toIsoDate(parsed) : undefined;
   };
 
-  const commit = (next: string | null) => {
-    setDraft(null);
+  const normalize = (iso: string) => (monthOnly ? `${iso.slice(0, 7)}-01` : iso.slice(0, 10));
+
+  /** Why a date cannot be the value of the field, or undefined when it can. */
+  const rejection = (iso: string): 'min' | 'max' | 'unavailable' | undefined => {
+    if (min && iso < normalize(min)) return 'min';
+    if (max && iso > normalize(max)) return 'max';
+    if (!monthOnly && isDateDisabled?.(iso)) return 'unavailable';
+    return undefined;
+  };
+
+  /** A limit of the field, written the way the field shows dates. */
+  const describeLimit = (iso: string): string => {
+    const [year = 0, month = 1, day = 1] = normalize(iso).split('-').map(Number);
+    return formatDate(formatter ?? shortDateFormatter(undefined, monthOnly), year, month, day);
+  };
+
+  /** The text the field shows, or the date as the control writes it. */
+  const parseText = (text: string): string | undefined => (withCulture ? parseCulture(text) : parseDate(text, monthOnly));
+
+  /** The message for text the field cannot take, or null when it takes it. */
+  const errorFor = (text: string): string | null => {
+    if (text.trim().length === 0) return null;
+    const parsed = parseText(text.trim());
+    if (parsed === undefined) return parseErrorMessage ?? localization.invalidDateMessage;
+    const reason = rejection(parsed);
+    if (reason === 'min' && min) return localization.dateMinMessageFormat.replace('{0}', describeLimit(min));
+    if (reason === 'max' && max) return localization.dateMaxMessageFormat.replace('{0}', describeLimit(max));
+    if (reason === 'unavailable') return localization.dateUnavailableMessage;
+    return null;
+  };
+
+  const commit = (next: string | null, typed: string | null = null) => {
+    setDraft(typed);
     setParseError(null);
     if (value === undefined) setInner(next);
     onValueChange?.(next);
   };
 
+  const shown = draft ?? (withCulture ? toCulture(current) : (toControl(current) ?? ''));
+
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     onChange?.(event);
-    const text = event.target.value.trim();
-    if (text.length === 0) {
-      commit(null);
+    let text = event.target.value;
+    const input = event.nativeEvent as Partial<InputEvent>;
+    if (mask && input.inputType === 'insertText' && event.target.selectionStart === text.length) {
+      text = autoSeparateDate(shown, text, mask);
+    }
+    const trimmed = text.trim();
+    if (trimmed.length === 0) {
+      commit(null, withCulture ? text : null);
       return;
     }
-    const parsed = withCulture ? parseCulture(text) : parseDate(text, monthOnly);
-    if (parsed === undefined) setDraft(event.target.value);
-    else commit(parsed);
+    const parsed = parseText(trimmed);
+    if (parsed !== undefined && rejection(parsed) === undefined) {
+      // The culture text box keeps what was typed until the user leaves it.
+      if (parsed !== current) commit(parsed, withCulture ? text : null);
+      else setDraft(withCulture ? text : null);
+      return;
+    }
+    setDraft(text);
   };
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
-    if (draft !== null) setParseError(parseErrorMessage ?? localization.invalidDateMessage);
+    if (draft !== null) {
+      const message = errorFor(draft);
+      setParseError(message);
+      // A valid date is written again the way the culture writes it.
+      if (message === null) setDraft(null);
+    }
     onBlur?.(event);
   };
 
@@ -234,14 +294,14 @@ export function DateInput({
         readOnly={readOnly}
         min={toControl(min)}
         max={toControl(max)}
-        value={draft ?? (withCulture ? toCulture(current) : (toControl(current) ?? ''))}
+        value={shown}
         onChange={handleChange}
         onBlur={handleBlur}
         aria-required={required || undefined}
         aria-invalid={ids.hasError ? true : ariaInvalid}
         aria-describedby={ids.describedBy}
       />
-      {withCulture && !readOnly && (
+      {withCulture && !readOnly && showCalendarButton && (
         <button
           type="button"
           ref={triggerRef}
@@ -260,7 +320,7 @@ export function DateInput({
           </svg>
         </button>
       )}
-      {withCulture && !readOnly && !disabled && isOpen && (
+      {withCulture && !readOnly && showCalendarButton && !disabled && isOpen && (
         <DatePickerPopup
           id={pickerId}
           label={pickerLabel}
@@ -269,6 +329,7 @@ export function DateInput({
           min={min}
           max={max}
           monthOnly={monthOnly}
+          isDateDisabled={isDateDisabled}
           locale={effectiveLocale as string}
           firstDayOfWeek={firstDayOfWeek ?? localeFirstDay(effectiveLocale as string)}
           onPick={(iso) => {

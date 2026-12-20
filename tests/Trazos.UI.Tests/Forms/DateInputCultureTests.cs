@@ -165,7 +165,7 @@ public class DateInputCultureTests : BunitContext
     }
 
     [Fact]
-    public async Task The_limits_are_kept_when_the_date_is_typed()
+    public async Task A_typed_date_out_of_the_limits_is_kept_with_an_error_that_names_the_limit()
     {
         UseCulture(Colombia);
 
@@ -177,9 +177,140 @@ public class DateInputCultureTests : BunitContext
             .Add(x => x.ValueChanged, (DateOnly? v) => value = v));
 
         await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "01/01/2020" });
-        Assert.Equal(new DateOnly(2026, 1, 1), value);
+        Assert.Null(value);
+        Assert.Equal("Ingresa una fecha igual o posterior a 01/01/2026.", cut.Find(".trazos-input-error").TextContent);
 
         await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "01/01/2030" });
-        Assert.Equal(new DateOnly(2026, 12, 31), value);
+        Assert.Null(value);
+        Assert.Equal("Ingresa una fecha igual o anterior a 31/12/2026.", cut.Find(".trazos-input-error").TextContent);
+
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "15/06/2026" });
+        Assert.Equal(new DateOnly(2026, 6, 15), value);
+        Assert.Empty(cut.FindAll(".trazos-input-error"));
+    }
+
+    [Fact]
+    public async Task A_typed_day_that_the_field_does_not_allow_shows_an_error()
+    {
+        UseCulture(Colombia);
+
+        DateOnly? value = null;
+        var cut = Render<DateInput<DateOnly?>>(p => p
+            .Add(x => x.Value, value)
+            .Add(x => x.IsDateDisabled, (DateOnly d) => d.DayOfWeek == DayOfWeek.Sunday)
+            .Add(x => x.ValueChanged, (DateOnly? v) => value = v));
+
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "29/11/2026" });
+
+        Assert.Null(value);
+        Assert.Equal("Esta fecha no está disponible.", cut.Find(".trazos-input-error").TextContent);
+    }
+
+    [Fact]
+    public async Task The_native_field_also_keeps_its_limits()
+    {
+        DateOnly? value = null;
+        var cut = Render<DateInput<DateOnly?>>(p => p
+            .Add(x => x.Value, value)
+            .Add(x => x.Max, new DateOnly(2026, 12, 31))
+            .Add(x => x.ValueChanged, (DateOnly? v) => value = v));
+
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "2030-01-01" });
+
+        Assert.Null(value);
+        Assert.NotEmpty(cut.FindAll(".trazos-input-error"));
+    }
+
+    [Theory]
+    [InlineData("27112026")]
+    [InlineData("27-11-2026")]
+    [InlineData("27.11.2026")]
+    [InlineData("27 11 2026")]
+    [InlineData(" 27/11/2026 ")]
+    public async Task A_culture_reads_the_date_with_other_separators_or_none(string text)
+    {
+        UseCulture(Colombia);
+
+        DateOnly? value = null;
+        var cut = Render<DateInput<DateOnly?>>(p => p
+            .Add(x => x.Value, value)
+            .Add(x => x.ValueChanged, (DateOnly? v) => value = v));
+
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = text });
+
+        Assert.Equal(new DateOnly(2026, 11, 27), value);
+    }
+
+    [Theory]
+    [InlineData("2711202")]
+    [InlineData("27/11/2026x")]
+    [InlineData("31/02/2026")]
+    [InlineData("27/11")]
+    public async Task Text_that_is_not_a_whole_date_is_rejected(string text)
+    {
+        UseCulture(Colombia);
+
+        DateOnly? value = null;
+        var cut = Render<DateInput<DateOnly?>>(p => p
+            .Add(x => x.Value, value)
+            .Add(x => x.ValueChanged, (DateOnly? v) => value = v));
+
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = text });
+
+        Assert.Null(value);
+        Assert.Equal("Ingresa una fecha válida.", cut.Find(".trazos-input-error").TextContent);
+    }
+
+    [Fact]
+    public async Task Digits_follow_the_order_of_the_culture()
+    {
+        UseCulture(UnitedStates, spanish: false);
+
+        DateOnly? value = null;
+        var cut = Render<DateInput<DateOnly?>>(p => p
+            .Add(x => x.Value, value)
+            .Add(x => x.ValueChanged, (DateOnly? v) => value = v));
+
+        await cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = "11272026" });
+
+        Assert.Equal(new DateOnly(2026, 11, 27), value);
+    }
+
+    [Fact]
+    public void The_text_box_carries_the_pattern_of_its_separators()
+    {
+        UseCulture(Colombia);
+
+        Assert.Equal("dd/MM/yyyy", Render<DateInput<DateOnly?>>().Find("input").GetAttribute("data-trazos-date-mask"));
+        Assert.Equal("MM/yyyy", Render<DateInput<DateOnly?>>(p => p.Add(x => x.MonthOnly, true)).Find("input").GetAttribute("data-trazos-date-mask"));
+        Assert.Null(Render<DateInput<DateOnly?>>(p => p.Add(x => x.Native, true)).Find("input").GetAttribute("data-trazos-date-mask"));
+        Assert.Null(Render<DateInput<DateOnly?>>(p => p.Add(x => x.ReadOnly, true)).Find("input").GetAttribute("data-trazos-date-mask"));
+    }
+
+    [Fact]
+    public async Task The_script_of_the_separators_loads_the_first_time_the_field_gets_the_focus()
+    {
+        UseCulture(Colombia);
+        var module = JSInterop.SetupModule("./_content/Trazos.UI/trazos.js");
+        module.SetupVoid("watchDateMasks").SetVoidResult();
+
+        var cut = Render<DateInput<DateOnly?>>();
+        Assert.Empty(JSInterop.Invocations);
+
+        await cut.Find("input").FocusInAsync(new());
+
+        Assert.Single(module.Invocations, i => i.Identifier == "watchDateMasks");
+        // Once loaded the field stops listening, so later focus changes cost nothing.
+        await Assert.ThrowsAsync<MissingEventHandlerException>(() => cut.Find("input").FocusInAsync(new()));
+    }
+
+    [Fact]
+    public void The_calendar_button_can_be_hidden()
+    {
+        UseCulture(Colombia);
+
+        var cut = Render<DateInput<DateOnly?>>(p => p.Add(x => x.ShowCalendarButton, false));
+
+        Assert.Empty(cut.FindAll(".trazos-date-trigger"));
     }
 }

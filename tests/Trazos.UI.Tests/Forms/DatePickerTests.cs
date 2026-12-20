@@ -131,4 +131,83 @@ public class DatePickerTests : BunitContext
         Assert.Empty(cut.FindAll(".trazos-input-error"));
         Assert.Equal("27/11/2026", cut.Find("input").GetAttribute("value"));
     }
+
+    [Fact]
+    public void The_title_opens_the_months_and_a_month_opens_its_days()
+    {
+        var cut = Open();
+
+        cut.Find(".trazos-date-picker-title-button").Click();
+        Assert.Equal("2026", cut.Find(".trazos-date-picker-title").TextContent.Trim());
+        // The focus goes to the month of the focused day, which is named by its first day.
+        Assert.Equal("start-picker-20261101", JSInterop.Invocations.Last(i => i.Identifier == "focusById").Arguments[0]);
+        Assert.Equal(12, cut.FindAll(".trazos-date-picker-cell").Count);
+        Assert.Equal("true", cut.Find("#start-picker-20261101").ParentElement!.GetAttribute("aria-selected"));
+
+        cut.Find("#start-picker-20260301").Click();
+
+        Assert.Equal("Marzo 2026", cut.Find(".trazos-date-picker-title").TextContent.Trim());
+        Assert.Equal("20260327", Focused(cut));
+        Assert.Null(_value);
+    }
+
+    [Fact]
+    public void The_months_open_a_page_of_years_and_a_year_opens_its_months()
+    {
+        var cut = Open();
+
+        cut.Find(".trazos-date-picker-title-button").Click();
+        cut.Find(".trazos-date-picker-title-button").Click();
+        Assert.Equal("2016–2027", cut.Find(".trazos-date-picker-title").TextContent.Trim());
+        Assert.Empty(cut.FindAll(".trazos-date-picker-title-button"));
+        Assert.Equal("y2026", Focused(cut));
+
+        cut.Find("[role='dialog']").KeyDown("PageUp");
+        Assert.Equal("2004–2015", cut.Find(".trazos-date-picker-title").TextContent.Trim());
+        Assert.Equal("y2014", Focused(cut));
+
+        cut.Find("#start-picker-y2010").Click();
+        Assert.Equal("2010", cut.Find(".trazos-date-picker-title").TextContent.Trim());
+        Assert.Equal("20101101", Focused(cut));
+    }
+
+    [Fact]
+    public void Years_and_months_out_of_range_are_disabled()
+    {
+        var cut = Open(p => p.Add(x => x.Min, new DateOnly(2026, 3, 15)).Add(x => x.Max, new DateOnly(2027, 2, 1)));
+
+        cut.Find(".trazos-date-picker-title-button").Click();
+        Assert.Equal("true", cut.Find("#start-picker-20260201").GetAttribute("aria-disabled"));
+        Assert.Null(cut.Find("#start-picker-20260301").GetAttribute("aria-disabled"));
+
+        cut.Find(".trazos-date-picker-title-button").Click();
+        Assert.Equal("true", cut.Find("#start-picker-y2025").GetAttribute("aria-disabled"));
+        Assert.Null(cut.Find("#start-picker-y2027").GetAttribute("aria-disabled"));
+    }
+
+    [Fact]
+    public void Days_that_the_field_does_not_allow_are_disabled()
+    {
+        var cut = Open(p => p.Add(x => x.IsDateDisabled, (DateOnly d) => d.DayOfWeek == DayOfWeek.Sunday));
+
+        var sunday = cut.Find("#start-picker-20261129");
+        Assert.Equal("true", sunday.GetAttribute("aria-disabled"));
+        sunday.Click();
+
+        Assert.Null(_value);
+        Assert.NotEmpty(cut.FindAll("[role='dialog']"));
+    }
+
+    [Fact]
+    public void Today_is_the_day_of_the_browser()
+    {
+        var module = JSInterop.SetupModule("./_content/Trazos.UI/trazos.js");
+        module.Setup<string?>("localToday").SetResult("2031-05-10");
+
+        var cut = Render<DateInput<DateOnly?>>(p => p.Add(x => x.Id, "start"));
+        cut.Find(".trazos-date-trigger").Click();
+
+        Assert.Equal("Mayo 2031", cut.Find(".trazos-date-picker-title").TextContent.Trim());
+        Assert.Equal("date", cut.Find("#start-picker-20310510").GetAttribute("aria-current"));
+    }
 }

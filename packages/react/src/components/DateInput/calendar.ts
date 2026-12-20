@@ -87,3 +87,28 @@ export function localeFirstDay(locale: string): number {
     return SUNDAY_REGIONS.has(/-([A-Z]{2})\b/.exec(locale)?.[1] ?? '') ? 0 : 1;
   }
 }
+
+/** The first year of the page of twelve years that holds `iso`. */
+export function firstYearOfPage(iso: string): number {
+  return Math.max(1, Math.floor(Number(iso.slice(0, 4)) / 12) * 12);
+}
+
+/** The first days of the twelve years of the page of `iso`, three per row. */
+export function yearPageRows(iso: string): (string | null)[][] {
+  const first = firstYearOfPage(iso);
+  return [0, 3, 6, 9].map((start) =>
+    [0, 1, 2].map((i) => (first + start + i <= 9999 ? toIso(first + start + i, 1, 1) : null)),
+  );
+}
+
+/** The last day of the month of `iso`. */
+export function lastOfMonth(iso: string): string {
+  const [year = 0, month = 1] = iso.split('-').map(Number);
+  return toIso(year, month, daysInMonth(year, month));
+}
+
+/** Moves to another year and month, keeping the day of `iso` or the last one of a shorter month. */
+export function withYearMonth(iso: string, year: number, month: number): string {
+  const day = Number(iso.slice(8, 10)) || 1;
+  return toIso(year, month, Math.min(day, daysInMonth(year, month)));
+}

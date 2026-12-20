@@ -37,7 +37,7 @@ const REFERENCE_DATE = new Date(Date.UTC(2026, 10, 27));
  * The formatter of the short date of a culture, in UTC so the day never shifts.
  * In month mode it writes the month and the year only.
  */
-export function shortDateFormatter(locale: string, monthOnly = false): Intl.DateTimeFormat {
+export function shortDateFormatter(locale: string | undefined, monthOnly = false): Intl.DateTimeFormat {
   return new Intl.DateTimeFormat(locale, {
     day: monthOnly ? undefined : '2-digit',
     month: '2-digit',
@@ -71,35 +71,50 @@ export function datePlaceholder(formatter: Intl.DateTimeFormat, letters: DatePla
     .join('');
 }
 
-const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Separators a person may type instead of the one of the culture.
+const USUAL_SEPARATORS = '/-., ';
 
 /**
- * Reads a date written the way the culture writes it, such as `27/11/2026` in
- * `es-CO`. Returns `undefined` when the text is not a date of that pattern.
+ * Reads a date written in the order of the culture, such as `27/11/2026` in
+ * `es-CO`. It also takes another usual separator (`/ - . ,` or a space) or none
+ * at all, `27112026`, so the date can be typed with the numeric keyboard of a
+ * phone. Returns `undefined` when the text is not a whole date.
  */
 export function parseDateWithPattern(formatter: Intl.DateTimeFormat, text: string): ParsedDate | undefined {
   const parts = datePatternParts(formatter);
-  const pattern = parts
-    .map((part) => {
-      if (part.type === 'day') return '(\\d{1,2})';
-      if (part.type === 'month') return '(\\d{1,2})';
-      if (part.type === 'year') return '(\\d{4})';
-      return escapeRegExp(part.value);
-    })
-    .join('');
+  const order = parts.filter((part) => part.type !== 'literal').map((part) => part.type);
+  const literals = parts.filter((part) => part.type === 'literal').map((part) => part.value).join('');
+  const trimmed = text.trim();
 
-  const match = new RegExp(`^${pattern}$`).exec(text.trim());
-  if (!match) return undefined;
+  for (const character of trimmed) {
+    const isDigit = character >= '0' && character <= '9';
+    if (!isDigit && !USUAL_SEPARATORS.includes(character) && !/\s/.test(character) && !literals.includes(character)) {
+      return undefined;
+    }
+  }
+
+  let groups: string[] = trimmed.match(/\d+/g) ?? [];
+  // Only digits: two for the day and the month, four for the year.
+  const size = (type: DatePatternPartType) => (type === 'year' ? 4 : 2);
+  const whole = order.reduce((total, type) => total + size(type), 0);
+  const only = groups[0];
+  if (groups.length === 1 && only !== undefined && only.length === whole && order.length > 1) {
+    let index = 0;
+    groups = order.map((type) => {
+      const group = only.slice(index, index + size(type));
+      index += size(type);
+      return group;
+    });
+  }
+  if (groups.length !== order.length) return undefined;
 
   const date: ParsedDate = { year: 0, month: 0, day: 1 };
-  let group = 1;
-  for (const part of parts) {
-    if (part.type === 'literal') continue;
-    const value = Number(match[group]);
-    group += 1;
-    if (!Number.isFinite(value)) return undefined;
-    if (part.type === 'day') date.day = value;
-    else if (part.type === 'month') date.month = value;
+  for (const [index, type] of order.entries()) {
+    const group = groups[index] ?? '';
+    if (type === 'year' ? group.length !== 4 : group.length > 2) return undefined;
+    const value = Number(group);
+    if (type === 'day') date.day = value;
+    else if (type === 'month') date.month = value;
     else date.year = value;
   }
 
@@ -108,6 +123,59 @@ export function parseDateWithPattern(formatter: Intl.DateTimeFormat, text: strin
   if (!isRealDate(date.year, date.month, date.day)) return undefined;
 
   return date;
+}
+
+/**
+ * The pattern of the culture with `d`, `M` and `y` for its fields, such as
+ * `dd/MM/yyyy`, which tells where the separators go while a date is typed.
+ */
+export function dateMask(formatter: Intl.DateTimeFormat): string {
+  return datePatternParts(formatter)
+    .map((part) => {
+      if (part.type === 'day') return 'dd';
+      if (part.type === 'month') return 'MM';
+      if (part.type === 'year') return 'yyyy';
+      return part.value;
+    })
+    .join('');
+}
+
+const isMaskField = (character: string) => character === 'd' || character === 'M' || character === 'y';
+const isDigit = (character: string) => character !== '' && character >= '0' && character <= '9';
+
+/** Lays digits into a mask, with the separator after every complete part: `27` is `27/`. */
+function layDigits(digits: string, mask: string): string {
+  let text = '';
+  let next = 0;
+  for (const character of mask) {
+    if (isMaskField(character)) {
+      if (next >= digits.length) return text;
+      text += digits.charAt(next);
+      next += 1;
+    } else {
+      text += character;
+    }
+  }
+  return text;
+}
+
+/**
+ * The text of a date field after one character was typed at its end. Digits
+ * get their separators (`27112026` becomes `27/11/2026`); a separator typed
+ * right after one that was added is dropped. Anything else is left as typed, so
+ * text written by hand (a day of one digit, `1/5/2026`) is never rewritten.
+ */
+export function autoSeparateDate(previous: string, next: string, mask: string): string {
+  if (next.length !== previous.length + 1 || !next.startsWith(previous)) return next;
+  const digitsOf = (text: string) => text.replace(/\D/g, '');
+  const laid = layDigits(digitsOf(previous), mask);
+  // The text so far is the one the field writes (complete, or without its last separator), or
+  // digits alone, as pasted or typed before.
+  const onlyDigits = /^\d*$/.test(previous);
+  const written = onlyDigits || laid === previous || (laid.startsWith(previous) && isDigit(previous.charAt(previous.length - 1)));
+  if (!written) return next;
+  if (isDigit(next.charAt(next.length - 1))) return layDigits(digitsOf(next), mask);
+  return previous !== '' && !isDigit(previous.charAt(previous.length - 1)) ? previous : next;
 }
 
 /** Whether the year, month and day point to a day that exists. */

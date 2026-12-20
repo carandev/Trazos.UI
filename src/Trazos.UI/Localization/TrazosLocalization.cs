@@ -81,6 +81,28 @@ public sealed class TrazosLocalization
     public string DateRangeStartLabel { get; set; } = "Start date";
     /// <summary>Accessible name of the second field of a date range.</summary>
     public string DateRangeEndLabel { get; set; } = "End date";
+    /// <summary>Accessible name of the title button of the calendar that shows the months of the year.</summary>
+    public string DatePickerShowMonthsLabel { get; set; } = "Choose month and year";
+    /// <summary>Accessible name of the title button of the calendar that shows a block of years.</summary>
+    public string DatePickerShowYearsLabel { get; set; } = "Choose year";
+    /// <summary>Accessible name of the button that shows the previous block of years.</summary>
+    public string DatePickerPreviousYearsLabel { get; set; } = "Previous years";
+    /// <summary>Accessible name of the button that shows the next block of years.</summary>
+    public string DatePickerNextYearsLabel { get; set; } = "Next years";
+    /// <summary>Accessible name of the button that opens the calendar of a date range, and of the calendar.</summary>
+    public string DatePickerOpenRangeLabel { get; set; } = "Choose dates";
+    /// <summary>Shown in the calendar of a date range while the start date is being picked.</summary>
+    public string DatePickerRangeStartHint { get; set; } = "Choose the start date.";
+    /// <summary>Shown in the calendar of a date range while the end date is being picked.</summary>
+    public string DatePickerRangeEndHint { get; set; } = "Choose the end date.";
+    /// <summary>Accessible name of the group of shortcuts of the calendar of a date range.</summary>
+    public string DatePickerPresetsLabel { get; set; } = "Quick ranges";
+    /// <summary>Shown when a typed date falls before the earliest date of the field. {0} = earliest date.</summary>
+    public string DateMinMessageFormat { get; set; } = "Enter a date on or after {0}.";
+    /// <summary>Shown when a typed date falls after the latest date of the field. {0} = latest date.</summary>
+    public string DateMaxMessageFormat { get; set; } = "Enter a date on or before {0}.";
+    /// <summary>Shown when a typed date is one of the days the field does not allow.</summary>
+    public string DateUnavailableMessage { get; set; } = "This date is not available.";
 
     // Form fields
     public string InvalidValueMessage { get; set; } = "Enter a valid value.";
@@ -260,6 +282,17 @@ public sealed class TrazosLocalization
         DateRangeInvalidMessage = "La fecha final debe ser igual o posterior a la inicial.",
         DateRangeStartLabel = "Fecha de inicio",
         DateRangeEndLabel = "Fecha final",
+        DatePickerShowMonthsLabel = "Elegir mes y año",
+        DatePickerShowYearsLabel = "Elegir año",
+        DatePickerPreviousYearsLabel = "Años anteriores",
+        DatePickerNextYearsLabel = "Años siguientes",
+        DatePickerOpenRangeLabel = "Elegir fechas",
+        DatePickerRangeStartHint = "Elige la fecha de inicio.",
+        DatePickerRangeEndHint = "Elige la fecha final.",
+        DatePickerPresetsLabel = "Rangos rápidos",
+        DateMinMessageFormat = "Ingresa una fecha igual o posterior a {0}.",
+        DateMaxMessageFormat = "Ingresa una fecha igual o anterior a {0}.",
+        DateUnavailableMessage = "Esta fecha no está disponible.",
         InvalidValueMessage = "Ingresa un valor válido.",
         InvalidDateMessage = "Ingresa una fecha válida.",
         InvalidNumberMessage = "Ingresa un número válido.",
