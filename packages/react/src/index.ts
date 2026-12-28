@@ -48,6 +48,8 @@ export * from './components/DescriptionList';
 export * from './components/ActionList';
 export * from './components/Stat';
 export * from './components/Progress';
+export * from './components/Chart';
+export * from './components/Timeline';
 
 // Overlays and services
 export * from './components/Modal';

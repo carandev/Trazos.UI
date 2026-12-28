@@ -1,0 +1,71 @@
+@namespace Trazos.UI.Components
+@inherits ChartBase
+
+@{
+    var layout = BuildLayout();
+    var count = Categories.Count;
+}
+<ChartFrame Chart="this">
+    <Marks>
+        @if (Active is { } active)
+        {
+            var x = ChartMath.Px(layout.Center(active.Category));
+            <line class="trazos-chart-guide" x1="@x" x2="@x" y1="@ChartMath.Px(layout.Y0)" y2="@ChartMath.Px(layout.Y1)" />
+        }
+        <g class="trazos-chart-marks">
+            @foreach (var entry in Ordered())
+            {
+                var series = entry.Series;
+                <g @key="series.Key" style="color: @entry.Color" data-series="@series.Key">
+                    @foreach (var run in Runs(series, layout))
+                    {
+                        <path class="@LineClass(entry, run.Dashed)" d="@PathOf(run.Points)" />
+                    }
+                    @for (var index = 0; index < count; index++)
+                    {
+                        var point = series.PointAt(index);
+                        if (point.Value is not decimal value) continue;
+                        var alone = series.PointAt(index - 1).Value is null && series.PointAt(index + 1).Value is null;
+                        var isActive = Active?.Category == index;
+                        if (!point.Partial && !alone && !isActive) continue;
+                        <circle class="trazos-chart-marker @(point.Partial ? "trazos-chart-marker-partial" : "") @(isActive ? "trazos-chart-marker-active" : "")"
+                                cx="@ChartMath.Px(layout.Center(index))"
+                                cy="@ChartMath.Px(layout.Y((double)value))"
+                                r="@(isActive ? "4.5" : "3.5")" />
+                    }
+                </g>
+            }
+        </g>
+        <g class="trazos-chart-hits">
+            @for (var index = 0; index < count; index++)
+            {
+                var category = index;
+                <rect class="trazos-chart-hit"
+                      x="@ChartMath.Px(layout.X0 + layout.Band * category)"
+                      y="@ChartMath.Px(layout.Y0)"
+                      width="@ChartMath.Px(layout.Band)"
+                      height="@ChartMath.Px(layout.Y1 - layout.Y0)"
+                      @onmouseenter="() => HoverCategory(category)"
+                      @onclick="() => ClickCategoryAsync(category)" />
+            }
+            @if (HasClick)
+            {
+                foreach (var entry in Visible)
+                {
+                    var key = entry.Series.Key;
+                    for (var index = 0; index < count; index++)
+                    {
+                        var category = index;
+                        if (entry.Series.PointAt(category).Value is not decimal value) continue;
+                        <circle class="trazos-chart-hit trazos-chart-hit-point"
+                                cx="@ChartMath.Px(layout.Center(category))"
+                                cy="@ChartMath.Px(layout.Y((double)value))"
+                                r="10"
+                                @onmouseenter="() => SetActive(category, key)"
+                                @onclick="() => PickAsync(category, key)" />
+                    }
+                }
+            }
+        </g>
+    </Marks>
+</ChartFrame>

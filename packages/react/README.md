@@ -167,6 +167,9 @@ export function RenameFlow() {
 | `WorkflowStatus` | The state of a workflow: `states` (`key`, `label`), `current`, `actions` (`label`, `target`, `danger?`, `disabled?`, `allowedFrom?`, `onAction?`), `label`, `completedText`, `onAction` |
 | `Tabs` / `TabItem` | `variant`: `underline` `pills` `contained`; controlled by `activeIndex` or `activeKey` (`TabItem tabKey`); `bindToQuery` + `queryParameter` keep the active tab in the URL |
 | `MonthCalendar<T>` | `items` + `startSelector`/`endSelector`/`titleSelector`/`toneSelector`, `month`, `selectedDate`, `onItemClick`; helpers `getGridStart`, `getGridEndExclusive` |
+| `LineChart` | Series over time in SVG: `categories`, `series` (`key`, `name`, `points` of numbers, `null` gaps or `{ value, partial, note }`), `emphasizedKeys`, `valueFormat`, `axisPrefix`/`axisSuffix`/`axisFormat`, `includeZero`, `onPointClick`, `loading`, `showTable`. Legend, tooltip, arrow keys and a table view built in |
+| `BarChart` | The same data as `LineChart`, plus `mode` (`grouped` `stacked` `stackedPercent`), `orientation` (`vertical` `horizontal`), `referenceValue` + `referenceLabel`. The axis always starts at zero |
+| `Timeline` / `TimelineItem` | Dated events sorted by date: `start`, `end` or `ongoing`, `title`, `tone`, `icon`, detail as children; `order`, `groupByYear`, `headingLevel`, `dateFormat` |
 | `Modal` | `open` + `onOpenChange`, `title`, `footer`, `size`, `closeOnBackdropClick`, `closeButtonAriaLabel` |
 | `Drawer` | `open` + `onOpenChange`, `title`, `header` |
 | `ConfirmDialogProvider` + `useConfirm()` | `await confirm(message, overrides?)` or `confirm(options)` (with optional `requireText`) → `Promise<boolean>`. `useConfirmDelete()` requires typing the item name; `usePrompt()` asks for a typed reason → `{ confirmed, text }` |

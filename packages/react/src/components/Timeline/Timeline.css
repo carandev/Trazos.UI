@@ -1,0 +1,152 @@
+/* ========================================
+   TIMELINE - Trazos UI (ported from Components/Timeline/Timeline.razor.css)
+   ======================================== */
+
+.trazos-timeline {
+    min-width: 0;
+    color: var(--trazos-text);
+}
+
+.trazos-timeline-groups,
+.trazos-timeline-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trazos-timeline-group + .trazos-timeline-group {
+    margin-top: 1.25rem;
+}
+
+.trazos-timeline-year {
+    margin: 0 0 0.75rem;
+    font-family: var(--trazos-font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--trazos-text);
+}
+
+.trazos-timeline-item {
+    position: relative;
+    padding: 0 0 1.25rem 2.5rem;
+    break-inside: avoid;
+}
+
+/* The line that joins a marker to the next one */
+.trazos-timeline-item::before {
+    content: "";
+    position: absolute;
+    top: 1.875rem;
+    bottom: 0.25rem;
+    left: calc(0.875rem - 1px);
+    width: 2px;
+    border-radius: 1px;
+    background-color: var(--trazos-border);
+}
+
+.trazos-timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.trazos-timeline-item:last-child::before {
+    display: none;
+}
+
+.trazos-timeline-marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--trazos-text-secondary);
+    background-color: var(--trazos-surface-muted);
+    border: 1px solid var(--trazos-border-control);
+    border-radius: 50%;
+}
+
+.trazos-timeline-marker svg {
+    width: 0.95rem;
+    height: 0.95rem;
+}
+
+.trazos-timeline-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.trazos-timeline-item-ongoing .trazos-timeline-marker {
+    box-shadow: 0 0 0 3px var(--trazos-surface), 0 0 0 5px currentColor;
+}
+
+.trazos-timeline-tone-olive .trazos-timeline-marker {
+    color: var(--trazos-olive-text);
+    background-color: var(--trazos-olive-tint);
+    border-color: var(--trazos-olive-border);
+}
+
+.trazos-timeline-tone-gold .trazos-timeline-marker {
+    color: var(--trazos-gold-text);
+    background-color: var(--trazos-gold-tint);
+    border-color: var(--trazos-gold-border);
+}
+
+.trazos-timeline-tone-wine .trazos-timeline-marker {
+    color: var(--trazos-wine-text);
+    background-color: var(--trazos-wine-tint);
+    border-color: var(--trazos-wine-border);
+}
+
+.trazos-timeline-tone-sky .trazos-timeline-marker {
+    color: var(--trazos-sky-text);
+    background-color: var(--trazos-sky-tint);
+    border-color: var(--trazos-sky-border);
+}
+
+.trazos-timeline-tone-lavender .trazos-timeline-marker {
+    color: var(--trazos-lavender-text);
+    background-color: var(--trazos-lavender-tint);
+    border-color: var(--trazos-lavender-border);
+}
+
+.trazos-timeline-content {
+    min-width: 0;
+    padding-top: 0.125rem;
+}
+
+.trazos-timeline-date {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--trazos-text-secondary);
+}
+
+.trazos-timeline-item-ongoing .trazos-timeline-date {
+    font-weight: 600;
+    color: var(--trazos-text);
+}
+
+.trazos-timeline-title {
+    margin: 0.125rem 0 0;
+    font-weight: 700;
+    overflow-wrap: break-word;
+}
+
+.trazos-timeline-detail {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--trazos-text-secondary);
+    overflow-wrap: break-word;
+}
+
+@media print {
+    .trazos-timeline {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

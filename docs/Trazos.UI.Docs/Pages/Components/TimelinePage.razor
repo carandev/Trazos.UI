@@ -1,0 +1,182 @@
+@page "/components/timeline"
+@using System.Globalization
+
+<DocPage Title="Timeline" Category="@L.T("Display", "Visualización")"
+         Lead="@L.T("The history of a person or a record as dated events: contracts, changes of position and salary, leaves. Each event has a date or a range, a title, a tone and a detail. It is an ordered list, sorted by date and, if you want, grouped by year.", "La historia de una persona o un registro como hechos con fecha: contratos, cambios de cargo y de salario, licencias. Cada hecho tiene una fecha o un rango, un título, un tono y un detalle. Es una lista ordenada, por fecha y, si quieres, agrupada por año.")">
+
+    <DemoBlock Title="@L.T("A work history", "Una historia laboral")"
+               Description="@L.T("The events can be written in any order: the timeline sorts them by their start, newest first. An event has a date, a range with Start and End, or an open range with Ongoing (\"since … to date\"), which is marked on the line.", "Los hechos se pueden escribir en cualquier orden: la línea de tiempo los ordena por su inicio, del más reciente al más antiguo. Un hecho tiene una fecha, un rango con Start y End, o un rango abierto con Ongoing (\"desde … hasta hoy\"), que queda marcado en la línea.")"
+               Code="@BasicCode" React="timeline/basic">
+        <Timeline Label="@L.T("Work history", "Historia laboral")" Culture="Colombia">
+            <TimelineItem Start="new DateOnly(2019, 3, 1)" End="new DateOnly(2021, 12, 31)" Title="@L.T("Fixed-term contract", "Contrato a término fijo")" Tone="TimelineTone.Gold">
+                @L.T("Payroll assistant", "Auxiliar de nómina")
+            </TimelineItem>
+            <TimelineItem Start="new DateOnly(2022, 2, 9)" Ongoing="true" Title="@L.T("Permanent contract", "Contrato a término indefinido")" Tone="TimelineTone.Olive">
+                @L.T("Payroll analyst", "Analista de nómina")
+            </TimelineItem>
+            <TimelineItem Start="new DateOnly(2024, 7, 1)" Title="@L.T("Salary change", "Cambio de salario")" Tone="TimelineTone.Sky">
+                $ 4.200.000 → $ 4.650.000
+            </TimelineItem>
+        </Timeline>
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Grouped by year, oldest first, with icons", "Agrupada por año, de la más antigua a la más reciente, con íconos")"
+               Description="@L.T("GroupByYear puts the events under a heading per year; HeadingLevel sets its level so it fits the page. Order=\"OldestFirst\" tells the story from the start. An Icon replaces the dot of the marker, and the tone colors it.", "GroupByYear pone los hechos bajo un encabezado por año; HeadingLevel fija su nivel para que encaje en la página. Order=\"OldestFirst\" cuenta la historia desde el principio. Un Icon reemplaza el punto del marcador, y el tono lo colorea.")"
+               Code="@GroupedCode" React="timeline/grouped">
+        <Timeline Label="@L.T("Work history", "Historia laboral")" GroupByYear="true" Order="TimelineOrder.OldestFirst" Culture="Colombia">
+            <TimelineItem Start="new DateOnly(2022, 2, 9)" Title="@L.T("Hired", "Ingreso")" Tone="TimelineTone.Olive" Icon="Icons.User" />
+            <TimelineItem Start="new DateOnly(2022, 8, 16)" End="new DateOnly(2022, 8, 30)" Title="@L.T("Vacation", "Vacaciones")" Tone="TimelineTone.Lavender" Icon="Icons.Calendar" />
+            <TimelineItem Start="new DateOnly(2023, 5, 2)" Title="@L.T("Position change", "Cambio de cargo")" Tone="TimelineTone.Sky">
+                @L.T("From assistant to analyst", "De auxiliar a analista")
+            </TimelineItem>
+            <TimelineItem Start="new DateOnly(2023, 11, 20)" Title="@L.T("Leave", "Licencia")" Tone="TimelineTone.Wine">
+                @L.T("Unpaid, 3 days", "No remunerada, 3 días")
+            </TimelineItem>
+            <TimelineItem Start="new DateOnly(2024, 7, 1)" Title="@L.T("Salary change", "Cambio de salario")" />
+        </Timeline>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
+
+    <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
+    <ul>
+        <li>@L.T("For facts with a date: the contracts of an employee, the changes of a salary, the history of a record.", "Para hechos con fecha: los contratos de un empleado, los cambios de un salario, la historia de un registro.")</li>
+        <li>@L.T("Not for the steps of a process with a current one: use Stepper, or WorkflowStatus for a document that moves through states.", "No para los pasos de un proceso con uno actual: usa Stepper, o WorkflowStatus para un documento que recorre estados.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Step by step", "Paso a paso")</h3>
+    <ol>
+        <li><Tr><En>Put one <code>TimelineItem</code> per event inside a <code>Timeline</code>, with its <code>Start</code> and its <code>Title</code>.</En><Es>Pon un <code>TimelineItem</code> por hecho dentro de un <code>Timeline</code>, con su <code>Start</code> y su <code>Title</code>.</Es></Tr></li>
+        <li><Tr><En>For a range add <code>End</code>; for one that has not ended set <code>Ongoing="true"</code>.</En><Es>Para un rango agrega <code>End</code>; para uno que no ha terminado pon <code>Ongoing="true"</code>.</Es></Tr></li>
+        <li><Tr><En>Give it a <code>Tone</code>, an <code>Icon</code> and the detail as its content.</En><Es>Dale un <code>Tone</code>, un <code>Icon</code> y el detalle como contenido.</Es></Tr></li>
+        <li><Tr><En>Name the list with <code>Label</code>, and group it with <code>GroupByYear</code> when it is long.</En><Es>Nombra la lista con <code>Label</code>, y agrúpala con <code>GroupByYear</code> cuando sea larga.</Es></Tr></li>
+    </ol>
+    <CodeBlock Language="@F.Pick("razor", "tsx")" Code="@F.Pick(Code, ReactCode)" />
+
+    <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
+    <ul>
+        <li>@L.T("It is an ordered list, so screen readers say how many events there are and which one is read. Each date is a time element with the date in a form machines read.", "Es una lista ordenada, así que los lectores de pantalla dicen cuántos hechos hay y cuál se lee. Cada fecha es un elemento time con la fecha en un formato que leen las máquinas.")</li>
+        <li>@L.T("The marker and its icon are decoration: the tone never carries meaning alone, the title says what happened.", "El marcador y su ícono son decoración: el tono nunca lleva el significado solo, el título dice qué pasó.")</li>
+        <li>@L.T("It prints with its colors and keeps each event on one page.", "Se imprime con sus colores y mantiene cada hecho en una sola página.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Common pitfalls", "Errores comunes")</h3>
+    <ul>
+        <li>@L.T("Sorting the events by hand and expecting that order: the timeline sorts by date. Events of the same day keep the order they were written in.", "Ordenar los hechos a mano y esperar ese orden: la línea de tiempo ordena por fecha. Los hechos del mismo día conservan el orden en que se escribieron.")</li>
+        <li>@L.T("Putting the end date of an open range: with Ongoing the end is ignored and the event says \"to date\".", "Poner la fecha final de un rango abierto: con Ongoing la fecha final se ignora y el hecho dice \"hasta hoy\".")</li>
+        <li>@L.T("A heading level that skips levels of the page: set HeadingLevel to the next level after the heading above the timeline.", "Un nivel de encabezado que salta niveles de la página: pon en HeadingLevel el nivel siguiente al del encabezado que está sobre la línea de tiempo.")</li>
+    </ul>
+
+    <ApiTable Params="Params" ReactParams="ReactParams" />
+    <ApiTable Title="TimelineItem" Params="ItemParams" ReactParams="ReactItemParams" />
+</DocPage>
+
+@code {
+    private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
+
+    private const string BasicCode = """
+        <Timeline Label="Work history">
+            <TimelineItem Start="new DateOnly(2019, 3, 1)" End="new DateOnly(2021, 12, 31)"
+                          Title="Fixed-term contract" Tone="TimelineTone.Gold">
+                Payroll assistant
+            </TimelineItem>
+            <TimelineItem Start="new DateOnly(2022, 2, 9)" Ongoing="true"
+                          Title="Permanent contract" Tone="TimelineTone.Olive">
+                Payroll analyst
+            </TimelineItem>
+            <TimelineItem Start="new DateOnly(2024, 7, 1)" Title="Salary change" Tone="TimelineTone.Sky">
+                $ 4.200.000 → $ 4.650.000
+            </TimelineItem>
+        </Timeline>
+        """;
+
+    private const string GroupedCode = """
+        <Timeline Label="Work history" GroupByYear="true" Order="TimelineOrder.OldestFirst">
+            <TimelineItem Start="new DateOnly(2022, 2, 9)" Title="Hired" Tone="TimelineTone.Olive">
+                <Icon><svg>…</svg></Icon>
+            </TimelineItem>
+            <TimelineItem Start="new DateOnly(2022, 8, 16)" End="new DateOnly(2022, 8, 30)"
+                          Title="Vacation" Tone="TimelineTone.Lavender" />
+            <TimelineItem Start="new DateOnly(2023, 5, 2)" Title="Position change" Tone="TimelineTone.Sky">
+                From assistant to analyst
+            </TimelineItem>
+        </Timeline>
+        """;
+
+    private const string Code = """
+        <Timeline Label="Work history" GroupByYear="true">
+            @foreach (var change in _changes)
+            {
+                <TimelineItem Start="change.Start" End="change.End" Ongoing="change.End is null"
+                              Title="@change.Title" Tone="TimelineTone.Olive">
+                    @change.Detail
+                </TimelineItem>
+            }
+        </Timeline>
+        """;
+
+    private const string ReactCode = """
+        <Timeline label="Work history" groupByYear>
+          {changes.map((change) => (
+            <TimelineItem
+              key={change.id}
+              start={change.start}
+              end={change.end ?? undefined}
+              ongoing={change.end === null}
+              title={change.title}
+              tone="olive"
+            >
+              {change.detail}
+            </TimelineItem>
+          ))}
+        </Timeline>
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("ChildContent", "RenderFragment?", null, L.T("TimelineItem components, in any order.", "Componentes TimelineItem, en cualquier orden.")),
+        new("Order", "TimelineOrder", "NewestFirst", L.T("NewestFirst or OldestFirst.", "NewestFirst u OldestFirst.")),
+        new("GroupByYear", "bool", "false", L.T("Groups the events under a heading per year of their start.", "Agrupa los hechos bajo un encabezado por año de su inicio.")),
+        new("HeadingLevel", "int", "3", L.T("Level of the year headings, from 2 to 6.", "Nivel de los encabezados de año, de 2 a 6.")),
+        new("Label", "string?", null, L.T("Accessible name of the list.", "Nombre accesible de la lista.")),
+        new("DateFormat", "string?", null, L.T("A .NET date format such as \"MMM yyyy\". Defaults to the short date of the culture with two digits.", "Un formato de fecha de .NET como \"MMM yyyy\". Por defecto, la fecha corta de la cultura con dos dígitos.")),
+        new("Culture", "CultureInfo?", null, L.T("Culture of the dates. Defaults to the culture of the localization, then the current culture.", "Cultura de las fechas. Por defecto, la de la localización y luego la cultura actual.")),
+        new("RangeFormat", "string?", "\"{0} – {1}\"", L.T("Dates of a range. {0} = start, {1} = end.", "Fechas de un rango. {0} = inicio, {1} = fin.")),
+        new("OngoingFormat", "string?", null, L.T("Dates of an open range. {0} = start. Defaults to the localization.", "Fechas de un rango abierto. {0} = inicio. Por defecto, el de la localización.")),
+        new("Class", "string?", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("children", "ReactNode", null, L.T("TimelineItem elements, in any order.", "Elementos TimelineItem, en cualquier orden.")),
+        new("order", "'newestFirst' | 'oldestFirst'", "'newestFirst'", L.T("The order of the events.", "El orden de los hechos.")),
+        new("groupByYear", "boolean", "false", L.T("Groups the events under a heading per year of their start.", "Agrupa los hechos bajo un encabezado por año de su inicio.")),
+        new("headingLevel", "2 | 3 | 4 | 5 | 6", "3", L.T("Level of the year headings.", "Nivel de los encabezados de año.")),
+        new("label", "string", null, L.T("Accessible name of the list.", "Nombre accesible de la lista.")),
+        new("dateFormat", "Intl.DateTimeFormatOptions", null, L.T("How a date is written. Defaults to the short date of the locale with two digits.", "Cómo se escribe una fecha. Por defecto, la fecha corta de la configuración regional con dos dígitos.")),
+        new("locale", "string", null, L.T("BCP 47 locale of the dates. Defaults to the provider's.", "Configuración regional BCP 47 de las fechas. Por defecto, la del proveedor.")),
+        new("rangeFormat / ongoingFormat", "string", null, L.T("Dates of a range and of an open range.", "Fechas de un rango y de un rango abierto.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ItemParams =>
+    [
+        new("Start", "DateOnly", "required", L.T("The date of the event, or the start of its range.", "La fecha del hecho, o el inicio de su rango.")),
+        new("End", "DateOnly?", null, L.T("The end of the range.", "El fin del rango.")),
+        new("Ongoing", "bool", "false", L.T("The event has not ended. Wins over End.", "El hecho no ha terminado. Tiene prioridad sobre End.")),
+        new("Title", "string", "required", L.T("What happened.", "Qué pasó.")),
+        new("Tone", "TimelineTone", "Neutral", L.T("Color of the marker: Neutral, Olive, Gold, Wine, Sky or Lavender.", "Color del marcador: Neutral, Olive, Gold, Wine, Sky o Lavender.")),
+        new("Icon", "RenderFragment?", null, L.T("Replaces the dot of the marker.", "Reemplaza el punto del marcador.")),
+        new("ChildContent", "RenderFragment?", null, L.T("The detail of the event.", "El detalle del hecho.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactItemParams =>
+    [
+        new("start", "string", "required", L.T("The date of the event, or the start of its range, as yyyy-MM-dd.", "La fecha del hecho, o el inicio de su rango, como yyyy-MM-dd.")),
+        new("end", "string", null, L.T("The end of the range, as yyyy-MM-dd.", "El fin del rango, como yyyy-MM-dd.")),
+        new("ongoing", "boolean", "false", L.T("The event has not ended. Wins over end.", "El hecho no ha terminado. Tiene prioridad sobre end.")),
+        new("title", "string", "required", L.T("What happened.", "Qué pasó.")),
+        new("tone", "TimelineTone", "'neutral'", L.T("Color of the marker.", "Color del marcador.")),
+        new("icon", "ReactNode", null, L.T("Replaces the dot of the marker.", "Reemplaza el punto del marcador.")),
+        new("children", "ReactNode", null, L.T("The detail of the event.", "El detalle del hecho.")),
+    ];
+}

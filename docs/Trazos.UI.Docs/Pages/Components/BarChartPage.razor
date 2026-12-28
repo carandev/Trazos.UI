@@ -1,0 +1,186 @@
+@page "/components/bar-chart"
+@using System.Globalization
+
+<DocPage Title="BarChart" Category="@L.T("Display", "Visualización")"
+         Lead="@L.T("Bars to compare amounts and to show what a total is made of: contracts started and ended per year, side by side; the parts of the payroll, stacked; the share of each part, stacked to 100 %. Horizontal rows suit rankings with long names. SVG only, with the value axis always from zero.", "Barras para comparar cantidades y mostrar de qué está hecho un total: contratos iniciados y terminados por año, lado a lado; las partes de la nómina, apiladas; el peso de cada parte, apiladas al 100 %. Las filas horizontales sirven para rankings con nombres largos. Solo SVG, con el eje de valores siempre desde cero.")">
+
+    <DemoBlock Title="@L.T("Grouped: side by side", "Agrupadas: lado a lado")"
+               Description="@L.T("One bar per series in each category, 2 px apart. The year in progress is partial, so its bars are lighter with a dashed edge and the tooltip carries the note.", "Una barra por serie en cada categoría, a 2 px de distancia. El año en curso es parcial, así que sus barras son más claras con borde punteado y el tooltip lleva la nota.")"
+               Code="@GroupedCode" React="bar-chart/grouped">
+        <BarChart Title="@L.T("Contracts started and ended", "Contratos iniciados y terminados")"
+                  Categories="Years5" Series="ContractSeries" />
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Stacked: what a total is made of", "Apiladas: de qué está hecho un total")"
+               Description="@L.T("Mode=\"Stacked\" puts the series one on top of the other, and the tooltip adds the total.", "Mode=\"Stacked\" pone las series una encima de otra, y el tooltip agrega el total.")"
+               Code="@StackedCode" React="bar-chart/stacked">
+        <BarChart Title="@L.T("What the payroll paid", "Composición del pago")"
+                  Description="@L.T("Per year, in Colombian pesos", "Por año, en pesos colombianos")"
+                  Mode="BarChartMode.Stacked" Categories="Years4" Series="PaySeries"
+                  Culture="Colombia" AxisPrefix="$ " ValueFormat="FormatMoney" />
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Stacked to 100 % with a reference line", "Apiladas al 100 % con línea de referencia")"
+               Description="@L.T("Mode=\"StackedPercent\" shows the share of each series, and the tooltip writes the value and the percent. ReferenceValue draws a dashed line with its label, such as a cap; in this mode it is a percent.", "Mode=\"StackedPercent\" muestra el peso de cada serie, y el tooltip escribe el valor y el porcentaje. ReferenceValue dibuja una línea punteada con su etiqueta, como un tope; en este modo es un porcentaje.")"
+               Code="@PercentCode" React="bar-chart/percent">
+        <BarChart Title="@L.T("Share of non-salary payments", "Peso de los pagos no salariales")"
+                  Mode="BarChartMode.StackedPercent" Categories="Years4" Series="ShareSeries"
+                  ReferenceValue="40" ReferenceLabel="@L.T("40 % cap", "Tope del 40 %")" />
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("Horizontal: a ranking with long names", "Horizontal: un ranking con nombres largos")"
+               Description="@L.T("Orientation=\"Horizontal\" puts the categories on the left, where a long name has room; a name longer than its room is shortened with an ellipsis and stays whole in the table. The height follows the number of rows.", "Orientation=\"Horizontal\" pone las categorías a la izquierda, donde un nombre largo tiene espacio; un nombre más largo que su espacio se acorta con puntos suspensivos y queda completo en la tabla. El alto sigue el número de filas.")"
+               Code="@RankingCode" React="bar-chart/ranking">
+        <BarChart Title="@L.T("Overtime hours by department", "Horas extra por área")"
+                  Orientation="ChartOrientation.Horizontal" Categories="Departments" Series="HoursSeries" AxisSuffix=" h" />
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
+
+    <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
+    <ul>
+        <li>@L.T("To compare amounts between categories: per year, per department, per type of contract.", "Para comparar cantidades entre categorías: por año, por área, por tipo de contrato.")</li>
+        <li>@L.T("To show the parts of a total (Stacked) or their share (StackedPercent).", "Para mostrar las partes de un total (Stacked) o su peso (StackedPercent).")</li>
+        <li>@L.T("Not for a value that moves over many points in time: use LineChart.", "No para un valor que se mueve en muchos puntos del tiempo: usa LineChart.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Step by step", "Paso a paso")</h3>
+    <ol>
+        <li><Tr><En>Put the categories in <code>Categories</code> and one <code>ChartSeries</code> per kind of bar in <code>Series</code>, as in LineChart.</En><Es>Pon las categorías en <code>Categories</code> y una <code>ChartSeries</code> por tipo de barra en <code>Series</code>, como en LineChart.</Es></Tr></li>
+        <li><Tr><En>Choose the <code>Mode</code>: <code>Grouped</code>, <code>Stacked</code> or <code>StackedPercent</code>.</En><Es>Elige el <code>Mode</code>: <code>Grouped</code>, <code>Stacked</code> o <code>StackedPercent</code>.</Es></Tr></li>
+        <li><Tr><En>For a ranking, set <code>Orientation="ChartOrientation.Horizontal"</code> and sort the categories yourself.</En><Es>Para un ranking, pon <code>Orientation="ChartOrientation.Horizontal"</code> y ordena tú las categorías.</Es></Tr></li>
+        <li><Tr><En>Add a <code>ReferenceValue</code> and a <code>ReferenceLabel</code> to draw a cap or a goal.</En><Es>Agrega un <code>ReferenceValue</code> y un <code>ReferenceLabel</code> para dibujar un tope o una meta.</Es></Tr></li>
+    </ol>
+    <CodeBlock Language="@F.Pick("razor", "tsx")" Code="@F.Pick(Code, ReactCode)" />
+
+    <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
+    <ul>
+        <li>@L.T("The chart is one tab stop. With vertical bars, left and right move between the categories and up and down between the bars; with horizontal rows, up and down move between the rows and left and right between the bars. Enter reports the bar.", "El gráfico es una sola parada de tabulación. Con barras verticales, izquierda y derecha cambian de categoría y arriba y abajo de barra; con filas horizontales, arriba y abajo cambian de fila e izquierda y derecha de barra. Enter avisa la barra.")</li>
+        <li>@L.T("Each move is read aloud with the same text as the tooltip, and the table button shows the same data as a table.", "Cada movimiento se lee en voz alta con el mismo texto del tooltip, y el botón de tabla muestra los mismos datos como tabla.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Common pitfalls", "Errores comunes")</h3>
+    <ul>
+        <li>@L.T("Negative values in a stacked chart: they are left out, because a stack only adds. Use grouped bars for values that can go below zero.", "Valores negativos en un gráfico apilado: se omiten, porque una pila solo suma. Usa barras agrupadas para valores que pueden ser negativos.")</li>
+        <li>@L.T("A reference value in pesos with StackedPercent: in that mode the axis is a percent, so the reference is too.", "Un valor de referencia en pesos con StackedPercent: en ese modo el eje es un porcentaje, así que la referencia también.")</li>
+        <li>@L.T("More than five series in a stack: past the fifth they turn gray. Group the small parts into \"Other\".", "Más de cinco series en una pila: desde la sexta quedan en gris. Agrupa las partes pequeñas en \"Otros\".")</li>
+    </ul>
+
+    <ApiTable Params="Params" ReactParams="ReactParams" />
+    <p><Tr><En><code>ChartSeries</code> and <code>ChartPoint</code> are described on the LineChart page.</En><Es><code>ChartSeries</code> y <code>ChartPoint</code> se describen en la página de LineChart.</Es></Tr></p>
+</DocPage>
+
+@code {
+    private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
+    private static readonly string[] Years5 = ["2022", "2023", "2024", "2025", "2026"];
+    private static readonly string[] Years4 = ["2022", "2023", "2024", "2025"];
+
+    private static IEnumerable<decimal?> Millions(params decimal[] values) => values.Select(value => (decimal?)(value * 1_000_000));
+
+    // Fictitious data.
+    private IReadOnlyList<ChartSeries> ContractSeries
+    {
+        get
+        {
+            var note = L.T("Year in progress", "Año en curso");
+            return
+            [
+                new("started", L.T("Started", "Iniciados"), [48m, 61m, 57m, 70m, new ChartPoint(32m, Partial: true, Note: note)]),
+                new("ended", L.T("Ended", "Terminados"), [39m, 44m, 52m, 58m, new ChartPoint(20m, Partial: true, Note: note)]),
+            ];
+        }
+    }
+
+    private IReadOnlyList<ChartSeries> PaySeries =>
+    [
+        ChartSeries.FromValues("salary", L.T("Salary", "Salario"), Millions(2100, 2280, 2460, 2650)),
+        ChartSeries.FromValues("overtime", L.T("Overtime", "Horas extra"), Millions(180, 210, 195, 240)),
+        ChartSeries.FromValues("bonuses", L.T("Bonuses", "Bonificaciones"), Millions(240, 260, 300, 320)),
+    ];
+
+    private IReadOnlyList<ChartSeries> ShareSeries =>
+    [
+        ChartSeries.FromValues("other", L.T("Non-salary", "No salariales"), [31, 34, 38, 43]),
+        ChartSeries.FromValues("salary", L.T("Salary", "Salario"), [69, 66, 62, 57]),
+    ];
+
+    private IReadOnlyList<string> Departments =>
+    [
+        L.T("Plant operations and logistics", "Operaciones de planta y logística"),
+        L.T("Customer service", "Atención al cliente"),
+        L.T("Maintenance", "Mantenimiento"),
+        L.T("Administration and finance", "Administración y finanzas"),
+        L.T("Sales", "Ventas"),
+    ];
+
+    private IReadOnlyList<ChartSeries> HoursSeries =>
+    [
+        ChartSeries.FromValues("hours", L.T("Hours", "Horas"), [1240, 860, 640, 210, 180]),
+    ];
+
+    private static string FormatMoney(decimal value) => TrazosFormat.Money(value, "COP", Colombia);
+
+    private const string GroupedCode = """
+        <BarChart Title="Contracts started and ended" Categories="_years" Series="_series" />
+
+        @code {
+            private readonly string[] _years = ["2022", "2023", "2024", "2025", "2026"];
+
+            private readonly IReadOnlyList<ChartSeries> _series =
+            [
+                new("started", "Started", [48m, 61m, 57m, 70m, new ChartPoint(32m, Partial: true, Note: "Year in progress")]),
+                new("ended", "Ended", [39m, 44m, 52m, 58m, new ChartPoint(20m, Partial: true, Note: "Year in progress")]),
+            ];
+        }
+        """;
+
+    private const string StackedCode = """
+        <BarChart Title="What the payroll paid" Mode="BarChartMode.Stacked"
+                  Categories="_years" Series="_series" AxisPrefix="$ "
+                  ValueFormat="@(value => TrazosFormat.Money(value, "COP", _colombia))" />
+        """;
+
+    private const string PercentCode = """
+        <BarChart Title="Share of non-salary payments" Mode="BarChartMode.StackedPercent"
+                  Categories="_years" Series="_series"
+                  ReferenceValue="40" ReferenceLabel="40 % cap" />
+        """;
+
+    private const string RankingCode = """
+        <BarChart Title="Overtime hours by department" Orientation="ChartOrientation.Horizontal"
+                  Categories="_departments" Series="_series" AxisSuffix=" h" />
+        """;
+
+    private const string Code = """
+        <BarChart Title="Contracts started and ended" Categories="_years" Series="_series"
+                  Mode="BarChartMode.Grouped" OnPointClick="OpenYear" />
+        """;
+
+    private const string ReactCode = """
+        <BarChart
+          title="Contracts started and ended"
+          categories={years}
+          series={series}
+          mode="grouped"
+          onPointClick={(click) => openYear(click.category)}
+        />
+        """;
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        new("Mode", "BarChartMode", "Grouped", L.T("Grouped, Stacked or StackedPercent.", "Grouped, Stacked o StackedPercent.")),
+        new("Orientation", "ChartOrientation", "Vertical", L.T("Vertical bars, or horizontal rows for rankings with long names.", "Barras verticales, o filas horizontales para rankings con nombres largos.")),
+        new("ReferenceValue", "decimal?", null, L.T("Draws a dashed reference line at this value. In StackedPercent it is a percent.", "Dibuja una línea de referencia punteada en este valor. En StackedPercent es un porcentaje.")),
+        new("ReferenceLabel", "string?", null, L.T("The label of the reference line.", "La etiqueta de la línea de referencia.")),
+        .. LineChartPage.SharedParams(L.T),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        new("mode", "'grouped' | 'stacked' | 'stackedPercent'", "'grouped'", L.T("How the series of a category are laid out.", "Cómo se acomodan las series de una categoría.")),
+        new("orientation", "'vertical' | 'horizontal'", "'vertical'", L.T("Vertical bars, or horizontal rows for rankings with long names.", "Barras verticales, o filas horizontales para rankings con nombres largos.")),
+        new("referenceValue", "number", null, L.T("Draws a dashed reference line at this value. In stackedPercent it is a percent.", "Dibuja una línea de referencia punteada en este valor. En stackedPercent es un porcentaje.")),
+        new("referenceLabel", "string", null, L.T("The label of the reference line.", "La etiqueta de la línea de referencia.")),
+        .. LineChartPage.SharedReactParams(L.T),
+    ];
+}

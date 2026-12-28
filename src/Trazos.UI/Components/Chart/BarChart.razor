@@ -1,0 +1,70 @@
+@namespace Trazos.UI.Components
+@inherits ChartBase
+
+@{
+    BuildLayout();
+    var band = Band;
+}
+<ChartFrame Chart="this">
+    <Marks>
+        <g class="trazos-chart-hits">
+            @for (var index = 0; index < Categories.Count; index++)
+            {
+                var category = index;
+                if (HorizontalAxes is { } rows)
+                {
+                    <rect class="trazos-chart-hit"
+                          x="@ChartMath.Px(rows.X0)" y="@ChartMath.Px(rows.Y0 + band * category)"
+                          width="@ChartMath.Px(rows.X1 - rows.X0)" height="@ChartMath.Px(band)"
+                          @onmouseenter="() => SetActive(category, null)" />
+                }
+                else if (VerticalAxes is { } columns)
+                {
+                    <rect class="trazos-chart-hit"
+                          x="@ChartMath.Px(columns.X0 + band * category)" y="@ChartMath.Px(columns.Y0)"
+                          width="@ChartMath.Px(band)" height="@ChartMath.Px(columns.Y1 - columns.Y0)"
+                          @onmouseenter="() => SetActive(category, null)" />
+                }
+            }
+        </g>
+        <g class="trazos-chart-marks @(Active is not null ? "trazos-chart-marks-dim" : "")">
+            @foreach (var bar in Rects())
+            {
+                var segment = bar.Segment;
+                var key = segment.Entry.Series.Key;
+                var category = segment.Category;
+                <rect @key="(key, category)"
+                      class="@BarClass(segment)"
+                      style="color: @segment.Entry.Color"
+                      data-series="@key"
+                      x="@ChartMath.Px(bar.X)" y="@ChartMath.Px(bar.Y)"
+                      width="@ChartMath.Px(bar.Width)" height="@ChartMath.Px(bar.Height)"
+                      rx="2"
+                      @onmouseenter="() => SetActive(category, key)"
+                      @onclick="() => PickAsync(category, key)" />
+            }
+        </g>
+        @if (ReferenceValue is decimal reference)
+        {
+            var at = ValueAt((double)reference);
+            <g class="trazos-chart-reference">
+                @if (VerticalAxes is { } columns)
+                {
+                    <line class="trazos-chart-reference-line" x1="@ChartMath.Px(columns.X0)" x2="@ChartMath.Px(columns.X1)" y1="@ChartMath.Px(at)" y2="@ChartMath.Px(at)" />
+                    @if (!string.IsNullOrEmpty(ReferenceLabel))
+                    {
+                        <g><text class="trazos-chart-reference-label" x="@ChartMath.Px(columns.X1)" y="@ChartMath.Px(at - 6)" text-anchor="end">@ReferenceLabel</text></g>
+                    }
+                }
+                else if (HorizontalAxes is { } rows)
+                {
+                    <line class="trazos-chart-reference-line" x1="@ChartMath.Px(at)" x2="@ChartMath.Px(at)" y1="@ChartMath.Px(rows.Y0)" y2="@ChartMath.Px(rows.Y1)" />
+                    @if (!string.IsNullOrEmpty(ReferenceLabel))
+                    {
+                        <g><text class="trazos-chart-reference-label" x="@ChartMath.Px(at)" y="@ChartMath.Px(rows.Y0 - 6)" text-anchor="@ReferenceAnchor(at)">@ReferenceLabel</text></g>
+                    }
+                }
+            </g>
+        }
+    </Marks>
+</ChartFrame>

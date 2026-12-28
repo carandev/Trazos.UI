@@ -491,3 +491,14 @@ describe('Tabs bindToQuery', () => {
     expect(tab('Beta')).toHaveAttribute('aria-selected', 'true');
   });
 });
+
+describe('Tabs contained styles', () => {
+  it('do not clip an open select or tooltip near the end of the panel', async () => {
+    const { default: css } = await import('./Tabs.css?raw');
+    const contained = /\.trazos-tabs-contained \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(contained).not.toBe('');
+    expect(contained).not.toMatch(/overflow\s*:/);
+    // The nav rounds its own top corners instead, so it stays inside the border.
+    expect(css).toMatch(/\.trazos-tabs-contained \.trazos-tabs-nav \{[^}]*border-radius:/);
+  });
+});

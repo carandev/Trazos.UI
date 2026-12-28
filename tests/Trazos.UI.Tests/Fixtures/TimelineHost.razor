@@ -1,0 +1,21 @@
+@* A work history for the Timeline tests, with the events written out of order. *@
+<Timeline Label="Work history" Culture="@Culture" Order="Order" GroupByYear="GroupByYear" HeadingLevel="HeadingLevel" DateFormat="@DateFormat">
+    <TimelineItem Start="new DateOnly(2019, 3, 1)" End="new DateOnly(2021, 12, 31)" Title="Fixed-term contract" Tone="TimelineTone.Gold" />
+    <TimelineItem Start="new DateOnly(2022, 2, 9)" Ongoing="true" Title="Permanent contract" Tone="TimelineTone.Olive">Analyst</TimelineItem>
+    <TimelineItem Start="new DateOnly(2024, 7, 1)" Title="Salary change" />
+    @if (ShowPosition)
+    {
+        <TimelineItem Start="new DateOnly(2022, 8, 15)" Title="Position change" Tone="TimelineTone.Sky">
+            <Icon><svg data-testid="icon"></svg></Icon>
+        </TimelineItem>
+    }
+</Timeline>
+
+@code {
+    [Parameter] public System.Globalization.CultureInfo? Culture { get; set; } = System.Globalization.CultureInfo.GetCultureInfo("en-GB");
+    [Parameter] public TimelineOrder Order { get; set; }
+    [Parameter] public bool GroupByYear { get; set; }
+    [Parameter] public int HeadingLevel { get; set; } = 3;
+    [Parameter] public string? DateFormat { get; set; }
+    [Parameter] public bool ShowPosition { get; set; } = true;
+}

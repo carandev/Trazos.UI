@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { BadgePage, ButtonPage, CardPage, EmptyStatePage, FormSectionPage, IconBoxPage, LoadingSpinnerPage, WhatsAppButtonPage } from './display';
+import { BarChartPage, ChartsInContainersPage, LineChartPage, TimelinePage } from './charts';
 import { DataTablePage, SkeletonPage, TabsPage } from './data';
 import { CheckboxPage, RadioCardGroupPage, SelectInputPage, TextAreaPage, TextInputPage } from './inputs';
 import { AppShellPage, ConfirmDialogPage, DrawerPage, ModalPage, ToastPage } from './overlays';
@@ -39,6 +40,10 @@ export const demos: DemoEntry[] = [
   { id: 'data-table', name: 'DataTable', group: 'Data and navigation', summary: 'Typed rows with loading and empty states.', Page: DataTablePage },
   { id: 'tabs', name: 'Tabs', group: 'Data and navigation', summary: 'Underline, pills and contained tabs.', Page: TabsPage },
   { id: 'month-calendar', name: 'MonthCalendar', group: 'Data and navigation', summary: 'Month grid with colored event chips.', Page: MonthCalendarPage },
+  { id: 'line-chart', name: 'LineChart', group: 'Data and navigation', summary: 'Series over time with gaps, partial values and emphasis.', Page: LineChartPage },
+  { id: 'bar-chart', name: 'BarChart', group: 'Data and navigation', summary: 'Grouped, stacked and 100 % bars, vertical or horizontal.', Page: BarChartPage },
+  { id: 'charts-in-containers', name: 'Charts in Card and Tabs', group: 'Data and navigation', summary: 'Tooltips and selects are not clipped by contained tabs.', Page: ChartsInContainersPage },
+  { id: 'timeline', name: 'Timeline', group: 'Data and navigation', summary: 'Dated events, ranges and open ranges, grouped by year.', Page: TimelinePage },
   { id: 'modal', name: 'Modal', group: 'Overlays', summary: 'Dialogs with focus trap and Escape to close.', Page: ModalPage },
   { id: 'drawer', name: 'Drawer', group: 'Overlays', summary: 'Slide-out panel for mobile navigation.', Page: DrawerPage },
   { id: 'confirm-dialog', name: 'ConfirmDialog', group: 'Overlays', summary: 'Promise-based confirmation: await confirm().', Page: ConfirmDialogPage },

@@ -101,6 +101,36 @@ export interface TrazosLocalization {
   /** Shown when a typed date is one of the days the field does not allow. */
   dateUnavailableMessage: string;
 
+  // Charts and timeline
+  /** Name of the button that shows the table with the data of a chart. */
+  chartShowTableText: string;
+  /** Name of the button that hides the table with the data of a chart. */
+  chartHideTableText: string;
+  /** Shown by a chart when no series has a value. */
+  chartEmptyText: string;
+  /** Summary of a chart for screen readers. {0} = series, {1} = categories, {2} = first category, {3} = last category. */
+  chartSummaryFormat: string;
+  /** Tells keyboard users how to move through a chart. */
+  chartKeyboardHint: string;
+  /** Marks a value of a chart that is not final yet, when it has no note of its own. */
+  chartPartialText: string;
+  /** Label of the total of a stacked bar in the tooltip. */
+  chartTotalText: string;
+  /** Accessible name of the legend of a chart. */
+  chartLegendLabel: string;
+  /** Header of the column of categories in the table of a chart. */
+  chartCategoryLabel: string;
+  /** Compact number of a chart axis in thousands. {0} = the number. */
+  chartThousandsFormat: string;
+  /** Compact number of a chart axis in millions. {0} = the number. */
+  chartMillionsFormat: string;
+  /** Compact number of a chart axis in thousands of millions. {0} = the number. */
+  chartBillionsFormat: string;
+  /** Dates of a timeline event with a start and an end. {0} = start, {1} = end. */
+  timelineRangeFormat: string;
+  /** Dates of a timeline event that has not ended. {0} = start. */
+  timelineOngoingFormat: string;
+
   // Form fields
   /** Shown when the typed text is not a valid value. */
   invalidValueMessage: string;
@@ -307,6 +337,20 @@ export const localizationDefault: TrazosLocalization = {
   dateMinMessageFormat: 'Enter a date on or after {0}.',
   dateMaxMessageFormat: 'Enter a date on or before {0}.',
   dateUnavailableMessage: 'This date is not available.',
+  chartShowTableText: 'Show table',
+  chartHideTableText: 'Hide table',
+  chartEmptyText: 'No data to show.',
+  chartSummaryFormat: '{0} series over {1} categories, from {2} to {3}.',
+  chartKeyboardHint: 'Use the arrow keys to move through the data.',
+  chartPartialText: 'Partial value',
+  chartTotalText: 'Total',
+  chartLegendLabel: 'Series',
+  chartCategoryLabel: 'Category',
+  chartThousandsFormat: '{0}K',
+  chartMillionsFormat: '{0}M',
+  chartBillionsFormat: '{0}B',
+  timelineRangeFormat: '{0} – {1}',
+  timelineOngoingFormat: '{0} – present',
 
   invalidValueMessage: 'Enter a valid value.',
   invalidDateMessage: 'Enter a valid date.',
@@ -446,6 +490,20 @@ export const localizationEs: TrazosLocalization = {
   dateMinMessageFormat: 'Ingresa una fecha igual o posterior a {0}.',
   dateMaxMessageFormat: 'Ingresa una fecha igual o anterior a {0}.',
   dateUnavailableMessage: 'Esta fecha no está disponible.',
+  chartShowTableText: 'Ver tabla',
+  chartHideTableText: 'Ocultar tabla',
+  chartEmptyText: 'No hay datos para mostrar.',
+  chartSummaryFormat: '{0} series en {1} categorías, de {2} a {3}.',
+  chartKeyboardHint: 'Usa las flechas para recorrer los datos.',
+  chartPartialText: 'Valor parcial',
+  chartTotalText: 'Total',
+  chartLegendLabel: 'Series',
+  chartCategoryLabel: 'Categoría',
+  chartThousandsFormat: '{0} mil',
+  chartMillionsFormat: '{0} M',
+  chartBillionsFormat: '{0} mil M',
+  timelineRangeFormat: '{0} – {1}',
+  timelineOngoingFormat: 'Desde {0} hasta hoy',
   invalidValueMessage: 'Ingresa un valor válido.',
   invalidDateMessage: 'Ingresa una fecha válida.',
   invalidNumberMessage: 'Ingresa un número válido.',
