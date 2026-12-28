@@ -1,0 +1,237 @@
+@page "/components/line-chart"
+@using System.Globalization
+
+<DocPage Title="LineChart" Category="@L.T("Display", "Visualización")"
+         Lead="@L.T("Series over time as lines: the payroll cost of each month with one line per year, or the active employees of each month. It draws SVG with no chart library, cuts the line where a value is missing and tells a partial value apart from a real drop.", "Series en el tiempo como líneas: el costo de nómina de cada mes con una línea por año, o los empleados activos de cada mes. Dibuja SVG sin librerías de gráficos, corta la línea donde falta un valor y distingue un valor parcial de una caída real.")">
+
+    <DemoBlock Title="@L.T("One line per year, the current one emphasized", "Una línea por año, la actual destacada")"
+               Description="@L.T("With six or seven years one color per year cannot be told apart: EmphasizedKeys keeps the colors of the years that matter and turns the rest gray. The month in progress is partial, so it is reached with a dashed line and a hollow marker; the months to come are null and the line stops. Hover a month, or focus the chart and use the arrow keys.", "Con seis o siete años un color por año no se distingue: EmphasizedKeys mantiene los colores de los años que importan y deja el resto en gris. El mes en curso es parcial, así que se llega a él con una línea punteada y un marcador hueco; los meses que faltan son null y la línea se detiene. Pasa el cursor por un mes, o enfoca el gráfico y usa las flechas.")"
+               Code="@PayrollCode" React="line-chart/payroll">
+        <LineChart Title="@L.T("Payroll cost per month", "Costo de nómina por mes")"
+                   Description="@L.T("One line per year, in Colombian pesos", "Una línea por año, en pesos colombianos")"
+                   Categories="Months" Series="PayrollSeries" EmphasizedKeys="@(["2026"])"
+                   Culture="Colombia" AxisPrefix="$ " ValueFormat="FormatMoney" />
+    </DemoBlock>
+
+    <DemoBlock Title="@L.T("A gap, an axis fitted to the values and a click", "Un hueco, un eje ajustado a los valores y un clic")"
+               Description="@L.T("A null value cuts the line instead of drawing it as zero. IncludeZero=\"false\" fits the axis to the values, which suits a count that never gets near zero. OnPointClick reports the point clicked or chosen with Enter, to open its detail.", "Un valor null corta la línea en vez de dibujarlo como cero. IncludeZero=\"false\" ajusta el eje a los valores, lo que conviene para un conteo que nunca se acerca a cero. OnPointClick avisa el punto al que se hizo clic o que se eligió con Enter, para abrir su detalle.")"
+               Code="@HeadcountCode" React="line-chart/headcount">
+        <div class="docs-stack">
+            <LineChart Title="@L.T("Active employees", "Empleados activos")" Categories="Months"
+                       Series="HeadcountSeries" IncludeZero="false" Height="220" OnPointClick="OnPointClick" />
+            <p class="docs-demo-output">@L.T("Chosen:", "Elegido:") <strong>@(_clicked is null ? L.T("none", "ninguno") : $"{_clicked.Category} · {_clicked.Point.Value}")</strong></p>
+        </div>
+    </DemoBlock>
+
+    <h2 class="docs-h2">@L.T("How to use", "Cómo usarlo")</h2>
+
+    <h3 class="docs-h3">@L.T("When to use it", "Cuándo usarlo")</h3>
+    <ul>
+        <li>@L.T("For a value that changes over time: a cost per month, a headcount per week. The line says where it goes.", "Para un valor que cambia en el tiempo: un costo por mes, una planta de personal por semana. La línea dice hacia dónde va.")</li>
+        <li>@L.T("To compare the same months of several years: one series per year over the same categories.", "Para comparar los mismos meses de varios años: una serie por año sobre las mismas categorías.")</li>
+        <li>@L.T("Not to compare amounts between categories that are not a sequence, or the parts of a total: use BarChart.", "No para comparar cantidades entre categorías que no son una secuencia, ni las partes de un total: usa BarChart.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Step by step", "Paso a paso")</h3>
+    <ol>
+        <li><Tr><En>Put the labels of the categories, such as the months, in <code>Categories</code>.</En><Es>Pon las etiquetas de las categorías, como los meses, en <code>Categories</code>.</Es></Tr></li>
+        <li><Tr><En>Write one <code>ChartSeries</code> per line, with a stable <code>Key</code>, a <code>Name</code> and one point per category. <code>ChartSeries.FromValues</code> builds it from plain numbers.</En><Es>Escribe una <code>ChartSeries</code> por línea, con una <code>Key</code> estable, un <code>Name</code> y un punto por categoría. <code>ChartSeries.FromValues</code> la arma con números sueltos.</Es></Tr></li>
+        <li><Tr><En>Leave a missing value as <code>null</code> and mark a value that is not final with <code>new ChartPoint(value, Partial: true, Note: "…")</code>.</En><Es>Deja un valor que falta como <code>null</code> y marca un valor que no es definitivo con <code>new ChartPoint(valor, Partial: true, Note: "…")</code>.</Es></Tr></li>
+        <li><Tr><En>Give it a <code>ValueFormat</code> for the tooltip and the table, and an <code>AxisPrefix</code> such as <code>"$ "</code> for the compact numbers of the axis.</En><Es>Dale un <code>ValueFormat</code> para el tooltip y la tabla, y un <code>AxisPrefix</code> como <code>"$ "</code> para los números compactos del eje.</Es></Tr></li>
+        <li><Tr><En>With many series, put the ones that matter in <code>EmphasizedKeys</code>.</En><Es>Con muchas series, pon las que importan en <code>EmphasizedKeys</code>.</Es></Tr></li>
+    </ol>
+    <CodeBlock Language="@F.Pick("razor", "tsx")" Code="@F.Pick(Code, ReactCode)" />
+
+    <h3 class="docs-h3">@L.T("Colors", "Colores")</h3>
+    <ul>
+        <li><Tr><En>The series take <code>--trazos-chart-1</code> to <code>--trazos-chart-5</code>, in that order, from their position in <code>Series</code>. The five colors were validated together, light and dark, so neighbouring series stay apart for color-blind readers.</En><Es>Las series toman <code>--trazos-chart-1</code> a <code>--trazos-chart-5</code>, en ese orden, según su posición en <code>Series</code>. Los cinco colores se validaron juntos, en claro y oscuro, así que las series contiguas se distinguen también con daltonismo.</Es></Tr></li>
+        <li>@L.T("Hiding a series from the legend never changes the color of the others: the color goes with the position in the list, not with what is visible.", "Ocultar una serie desde la leyenda nunca cambia el color de las demás: el color va con la posición en la lista, no con lo que se ve.")</li>
+        <li><Tr><En>Past five series, the rest are drawn in <code>--trazos-chart-muted</code>. Group the small ones into "Other" instead of adding colors.</En><Es>Después de cinco series, el resto se dibuja con <code>--trazos-chart-muted</code>. Agrupa las pequeñas en "Otros" en vez de agregar colores.</Es></Tr></li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Keyboard and screen readers", "Teclado y lectores de pantalla")</h3>
+    <ul>
+        <li>@L.T("The chart is one tab stop with the title as its name and a summary as its description.", "El gráfico es una sola parada de tabulación, con el título como nombre y un resumen como descripción.")</li>
+        <li>@L.T("Left and right move between the months, Home and End go to the ends, up and down choose a series, Enter reports the point and Escape closes the tooltip. Each move is read aloud with the same text as the tooltip.", "Izquierda y derecha cambian de mes, Inicio y Fin van a los extremos, arriba y abajo eligen una serie, Enter avisa el punto y Escape cierra el tooltip. Cada movimiento se lee en voz alta con el mismo texto del tooltip.")</li>
+        <li>@L.T("The table button shows the same data as a table, notes of the partial values included. A series is never told only by its color: the legend names it.", "El botón de tabla muestra los mismos datos como tabla, con las notas de los valores parciales. Una serie nunca se identifica solo por su color: la leyenda la nombra.")</li>
+    </ul>
+
+    <h3 class="docs-h3">@L.T("Common pitfalls", "Errores comunes")</h3>
+    <ul>
+        <li>@L.T("Writing 0 for a month without data: the line drops to zero and looks like a real fall. Use null.", "Escribir 0 en un mes sin datos: la línea cae a cero y parece una caída real. Usa null.")</li>
+        <li>@L.T("Leaving the month in progress as a final value: half a month looks like a drop. Mark it as partial with a note.", "Dejar el mes en curso como valor definitivo: medio mes parece una caída. Márcalo como parcial con una nota.")</li>
+        <li>@L.T("Changing the Key of a series between renders: the color, the emphasis and the hidden state follow the key, so they reset.", "Cambiar la Key de una serie entre renders: el color, el énfasis y el estado oculto siguen a la clave, así que se reinician.")</li>
+        <li>@L.T("Two value axes: the chart has one on purpose. Draw two charts instead.", "Dos ejes de valores: el gráfico tiene uno a propósito. Dibuja dos gráficos en su lugar.")</li>
+    </ul>
+
+    <ApiTable Params="Params" ReactParams="ReactParams" />
+    <ApiTable Title="ChartSeries" Params="SeriesParams" ReactParams="ReactSeriesParams" />
+    <ApiTable Title="ChartPoint" Params="PointParams" ReactParams="ReactPointParams" />
+</DocPage>
+
+@code {
+    private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
+    private ChartPointClick? _clicked;
+
+    private IReadOnlyList<string> Months => L.T(
+        "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+        "ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic").Split(',');
+
+    private static IEnumerable<decimal?> Millions(params decimal[] values) => values.Select(value => (decimal?)(value * 1_000_000));
+
+    // Fictitious data.
+    private IReadOnlyList<ChartSeries> PayrollSeries =>
+    [
+        ChartSeries.FromValues("2023", "2023", Millions(182, 184, 183, 186, 188, 190, 189, 191, 192, 194, 196, 231)),
+        ChartSeries.FromValues("2024", "2024", Millions(195, 197, 196, 199, 201, 203, 204, 205, 207, 209, 211, 248)),
+        ChartSeries.FromValues("2025", "2025", Millions(210, 212, 214, 215, 218, 220, 219, 222, 224, 226, 229, 268)),
+        new("2026", "2026",
+        [
+            226_000_000m, 229_000_000m, 231_000_000m, 233_000_000m,
+            new ChartPoint(140_000_000m, Partial: true, Note: L.T("Month in progress", "Mes en curso")),
+        ]),
+    ];
+
+    private IReadOnlyList<ChartSeries> HeadcountSeries =>
+    [
+        ChartSeries.FromValues("active", L.T("Active", "Activos"), [412, 415, 418, null, 421, 425, 430, 428, 433, 436, 440, 444]),
+    ];
+
+    private static string FormatMoney(decimal value) => TrazosFormat.Money(value, "COP", Colombia);
+
+    private void OnPointClick(ChartPointClick click) => _clicked = click;
+
+    private const string PayrollCode = """
+        <LineChart Title="Payroll cost per month" Categories="_months" Series="_series"
+                   EmphasizedKeys="@(["2026"])" Culture="_colombia" AxisPrefix="$ "
+                   ValueFormat="@(value => TrazosFormat.Money(value, "COP", _colombia))" />
+
+        @code {
+            private readonly CultureInfo _colombia = CultureInfo.GetCultureInfo("es-CO");
+            private readonly string[] _months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+            private readonly IReadOnlyList<ChartSeries> _series =
+            [
+                ChartSeries.FromValues("2025", "2025", [210_000_000m, 212_000_000m, /* … */ 268_000_000m]),
+                new("2026", "2026",
+                [
+                    226_000_000m, 229_000_000m, 231_000_000m, 233_000_000m,
+                    // The month in progress: dashed line, hollow marker and the note in the tooltip.
+                    new ChartPoint(140_000_000m, Partial: true, Note: "Month in progress"),
+                    // The months to come are missing, so the line stops.
+                ]),
+            ];
+        }
+        """;
+
+    private const string HeadcountCode = """
+        <LineChart Title="Active employees" Categories="_months" Series="_series"
+                   IncludeZero="false" Height="220" OnPointClick="OpenMonth" />
+
+        @code {
+            // April has no closing yet: null leaves a gap instead of a drop to zero.
+            private readonly IReadOnlyList<ChartSeries> _series =
+            [
+                ChartSeries.FromValues("active", "Active", [412, 415, 418, null, 421, 425, 430, 428, 433, 436, 440, 444]),
+            ];
+
+            private void OpenMonth(ChartPointClick click) =>
+                Navigation.NavigateTo($"/headcount/{click.CategoryIndex + 1}");
+        }
+        """;
+
+    private const string Code = """
+        <LineChart Title="Payroll cost per month" Categories="_months" Series="_series"
+                   EmphasizedKeys="@(["2026"])" AxisPrefix="$ " ValueFormat="FormatMoney" />
+        """;
+
+    private const string ReactCode = """
+        <LineChart
+          title="Payroll cost per month"
+          categories={months}
+          series={series}
+          emphasizedKeys={['2026']}
+          axisPrefix="$ "
+          valueFormat={(value) => formatMoney(value, { currency: 'COP', locale: 'es-CO' })}
+        />
+        """;
+
+    internal static IReadOnlyList<ApiParam> SharedParams(Func<string, string, string> t) =>
+    [
+        new("Title", "string", "required", t("Title of the chart, also its accessible name.", "Título del gráfico, también su nombre accesible.")),
+        new("HideTitle", "bool", "false", t("Shows the title to screen readers only, such as inside a card that already names the chart.", "Muestra el título solo a lectores de pantalla, por ejemplo dentro de una tarjeta que ya nombra el gráfico.")),
+        new("Description", "string?", null, t("A line under the title.", "Una línea bajo el título.")),
+        new("Summary", "string?", null, t("What the chart says, for screen readers. Defaults to a summary of the series and the categories.", "Lo que dice el gráfico, para lectores de pantalla. Por defecto, un resumen de las series y las categorías.")),
+        new("Categories", "IReadOnlyList<string>", "[]", t("The labels of the categories, such as the months.", "Las etiquetas de las categorías, como los meses.")),
+        new("Series", "IReadOnlyList<ChartSeries>", "[]", t("The series, each with one point per category.", "Las series, cada una con un punto por categoría.")),
+        new("ValueFormat", "Func<decimal, string>?", null, t("Writes a value in full, for the tooltip and the table. Defaults to the number of the culture.", "Escribe un valor completo, para el tooltip y la tabla. Por defecto, el número de la cultura.")),
+        new("AxisFormat", "Func<decimal, string>?", null, t("Writes a value of the axis. Defaults to a compact number such as 12 M.", "Escribe un valor del eje. Por defecto, un número compacto como 12 M.")),
+        new("AxisPrefix", "string?", null, t("Goes before the compact numbers of the axis, such as \"$ \".", "Va antes de los números compactos del eje, como \"$ \".")),
+        new("AxisSuffix", "string?", null, t("Goes after the compact numbers of the axis, such as \" h\".", "Va después de los números compactos del eje, como \" h\".")),
+        new("EmphasizedKeys", "IReadOnlyCollection<string>?", null, t("Keys of the series to highlight: they keep their colors and the rest turns gray.", "Claves de las series a destacar: conservan sus colores y el resto queda en gris.")),
+        new("Height", "int?", "280", t("Height of the plot, in pixels.", "Alto del área del gráfico, en píxeles.")),
+        new("Loading", "bool", "false", t("Shows a placeholder while the data loads.", "Muestra un marcador de posición mientras cargan los datos.")),
+        new("EmptyText", "string?", null, t("Text of the empty state, when no series has a value.", "Texto del estado vacío, cuando ninguna serie tiene valores.")),
+        new("EmptyContent", "RenderFragment?", null, t("Extra content of the empty state, such as an action.", "Contenido adicional del estado vacío, como una acción.")),
+        new("CategoryLabel", "string?", null, t("Header of the column of categories in the table.", "Encabezado de la columna de categorías en la tabla.")),
+        new("ShowTable", "bool", "false", t("Whether the table with the data shows. Bindable with @bind-ShowTable.", "Si se muestra la tabla con los datos. Enlazable con @bind-ShowTable.")),
+        new("ShowTableToggle", "bool", "true", t("Shows the button that shows and hides the table.", "Muestra el botón que muestra y oculta la tabla.")),
+        new("OnPointClick", "EventCallback<ChartPointClick>", null, t("Raised on a click or Enter on a point, with the category, the series and the point.", "Se dispara con un clic o Enter sobre un punto, con la categoría, la serie y el punto.")),
+        new("Culture", "CultureInfo?", null, t("Culture of the numbers. Defaults to the culture of the localization, then the current culture.", "Cultura de los números. Por defecto, la de la localización y luego la cultura actual.")),
+        new("Class", "string?", null, t("Extra CSS classes.", "Clases CSS adicionales.")),
+    ];
+
+    internal static IReadOnlyList<ApiParam> SharedReactParams(Func<string, string, string> t) =>
+    [
+        new("title", "string", "required", t("Title of the chart, also its accessible name.", "Título del gráfico, también su nombre accesible.")),
+        new("hideTitle", "boolean", "false", t("Shows the title to screen readers only.", "Muestra el título solo a lectores de pantalla.")),
+        new("description", "string", null, t("A line under the title.", "Una línea bajo el título.")),
+        new("summary", "string", null, t("What the chart says, for screen readers.", "Lo que dice el gráfico, para lectores de pantalla.")),
+        new("categories", "readonly string[]", "required", t("The labels of the categories.", "Las etiquetas de las categorías.")),
+        new("series", "readonly ChartSeries[]", "required", t("The series, each with one point per category.", "Las series, cada una con un punto por categoría.")),
+        new("valueFormat", "(value: number) => string", null, t("Writes a value in full, for the tooltip and the table.", "Escribe un valor completo, para el tooltip y la tabla.")),
+        new("axisFormat", "(value: number) => string", null, t("Writes a value of the axis. Defaults to a compact number.", "Escribe un valor del eje. Por defecto, un número compacto.")),
+        new("axisPrefix / axisSuffix", "string", null, t("Go around the compact numbers of the axis.", "Van alrededor de los números compactos del eje.")),
+        new("emphasizedKeys", "readonly string[]", null, t("Keys of the series to highlight.", "Claves de las series a destacar.")),
+        new("height", "number", "280", t("Height of the plot, in pixels.", "Alto del área del gráfico, en píxeles.")),
+        new("loading", "boolean", "false", t("Shows a placeholder while the data loads.", "Muestra un marcador de posición mientras cargan los datos.")),
+        new("emptyText / emptyContent", "string / ReactNode", null, t("Text and extra content of the empty state.", "Texto y contenido adicional del estado vacío.")),
+        new("categoryLabel", "string", null, t("Header of the column of categories in the table.", "Encabezado de la columna de categorías en la tabla.")),
+        new("showTable / defaultShowTable / onShowTableChange", "boolean / boolean / (show) => void", null, t("Whether the table shows, controlled or not.", "Si se muestra la tabla, controlado o no.")),
+        new("showTableToggle", "boolean", "true", t("Shows the button that shows and hides the table.", "Muestra el botón que muestra y oculta la tabla.")),
+        new("onPointClick", "(click: ChartPointClick) => void", null, t("Called on a click or Enter on a point.", "Se llama con un clic o Enter sobre un punto.")),
+        new("locale", "string", null, t("BCP 47 locale of the numbers. Defaults to the provider's.", "Configuración regional BCP 47 de los números. Por defecto, la del proveedor.")),
+    ];
+
+    private IReadOnlyList<ApiParam> Params =>
+    [
+        .. SharedParams(L.T),
+        new("IncludeZero", "bool", "true", L.T("Starts the value axis at zero; false fits the axis to the values.", "Empieza el eje de valores en cero; false ajusta el eje a los valores.")),
+    ];
+
+    private IReadOnlyList<ApiParam> ReactParams =>
+    [
+        .. SharedReactParams(L.T),
+        new("includeZero", "boolean", "true", L.T("Starts the value axis at zero; false fits the axis to the values.", "Empieza el eje de valores en cero; false ajusta el eje a los valores.")),
+    ];
+
+    internal static IReadOnlyList<ApiParam> SeriesParamsFor(Func<string, string, string> t, bool react) =>
+    [
+        new(react ? "key" : "Key", "string", "required", t("Stable key: the color, the emphasis and the hidden state follow it.", "Clave estable: el color, el énfasis y el estado oculto la siguen.")),
+        new(react ? "name" : "Name", "string", "required", t("The name of the legend, the tooltip and the table.", "El nombre de la leyenda, el tooltip y la tabla.")),
+        new(react ? "points" : "Points", react ? "readonly (ChartPoint | number | null)[]" : "IReadOnlyList<ChartPoint?>", "required", t("One point per category. A missing or null point is a gap.", "Un punto por categoría. Un punto que falta o es null es un hueco.")),
+    ];
+
+    internal static IReadOnlyList<ApiParam> PointParamsFor(Func<string, string, string> t, bool react) =>
+    [
+        new(react ? "value" : "Value", react ? "number | null" : "decimal?", "required", t("The value. Null leaves a gap.", "El valor. Null deja un hueco.")),
+        new(react ? "partial" : "Partial", react ? "boolean" : "bool", "false", t("The value is not final yet: dashed line and hollow marker, or a lighter bar.", "El valor aún no es definitivo: línea punteada y marcador hueco, o una barra más clara.")),
+        new(react ? "note" : "Note", "string?", null, t("Explains a partial value in the tooltip and the table.", "Explica un valor parcial en el tooltip y la tabla.")),
+    ];
+
+    private IReadOnlyList<ApiParam> SeriesParams => SeriesParamsFor(L.T, false);
+    private IReadOnlyList<ApiParam> ReactSeriesParams => SeriesParamsFor(L.T, true);
+    private IReadOnlyList<ApiParam> PointParams => PointParamsFor(L.T, false);
+    private IReadOnlyList<ApiParam> ReactPointParams => PointParamsFor(L.T, true);
+}

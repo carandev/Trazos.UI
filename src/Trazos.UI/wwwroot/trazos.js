@@ -499,3 +499,58 @@ export function registerCardSpaceGuard() {
         true,
     );
 }
+
+/* Charts ------------------------------------------------------------------ */
+
+const charts = new Map();
+const chartKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', ' '];
+
+/**
+ * Reports the width of a chart to .NET once per animation frame while it changes, so the chart
+ * draws at its real size and its text never stretches. Safari 12 has no ResizeObserver: the chart
+ * follows the window instead. Also keeps the arrow keys and Space from scrolling the page while
+ * the plot has the focus, since the chart moves through its data with them.
+ */
+export function watchChart(root, dotnet) {
+    let frame = 0;
+    let last = 0;
+    const measure = () => {
+        frame = 0;
+        const width = Math.round(root.getBoundingClientRect().width);
+        if (width > 0 && width !== last) {
+            last = width;
+            dotnet.invokeMethodAsync('SetWidth', width);
+        }
+    };
+    const schedule = () => {
+        if (frame === 0) frame = requestAnimationFrame(measure);
+    };
+    const onKeyDown = (event) => {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.classList.contains('trazos-chart-plot')) return;
+        if (chartKeys.indexOf(event.key) >= 0) event.preventDefault();
+    };
+
+    measure();
+    root.addEventListener('keydown', onKeyDown);
+    let observer = null;
+    if (typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(schedule);
+        observer.observe(root);
+    } else {
+        window.addEventListener('resize', schedule);
+    }
+
+    charts.set(root, () => {
+        if (observer !== null) observer.disconnect();
+        else window.removeEventListener('resize', schedule);
+        root.removeEventListener('keydown', onKeyDown);
+        if (frame !== 0) cancelAnimationFrame(frame);
+    });
+}
+
+export function unwatchChart(root) {
+    const stop = charts.get(root);
+    if (stop) stop();
+    charts.delete(root);
+}

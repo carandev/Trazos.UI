@@ -104,6 +104,36 @@ public sealed class TrazosLocalization
     /// <summary>Shown when a typed date is one of the days the field does not allow.</summary>
     public string DateUnavailableMessage { get; set; } = "This date is not available.";
 
+    // Charts and timeline
+    /// <summary>Name of the button that shows the table with the data of a chart.</summary>
+    public string ChartShowTableText { get; set; } = "Show table";
+    /// <summary>Name of the button that hides the table with the data of a chart.</summary>
+    public string ChartHideTableText { get; set; } = "Hide table";
+    /// <summary>Shown by a chart when no series has a value.</summary>
+    public string ChartEmptyText { get; set; } = "No data to show.";
+    /// <summary>Summary of a chart for screen readers. {0} = series, {1} = categories, {2} = first category, {3} = last category.</summary>
+    public string ChartSummaryFormat { get; set; } = "{0} series over {1} categories, from {2} to {3}.";
+    /// <summary>Tells keyboard users how to move through a chart.</summary>
+    public string ChartKeyboardHint { get; set; } = "Use the arrow keys to move through the data.";
+    /// <summary>Marks a value of a chart that is not final yet, when it has no note of its own.</summary>
+    public string ChartPartialText { get; set; } = "Partial value";
+    /// <summary>Label of the total of a stacked bar in the tooltip.</summary>
+    public string ChartTotalText { get; set; } = "Total";
+    /// <summary>Accessible name of the legend of a chart.</summary>
+    public string ChartLegendLabel { get; set; } = "Series";
+    /// <summary>Header of the column of categories in the table of a chart.</summary>
+    public string ChartCategoryLabel { get; set; } = "Category";
+    /// <summary>Compact number of a chart axis in thousands. {0} = the number.</summary>
+    public string ChartThousandsFormat { get; set; } = "{0}K";
+    /// <summary>Compact number of a chart axis in millions. {0} = the number.</summary>
+    public string ChartMillionsFormat { get; set; } = "{0}M";
+    /// <summary>Compact number of a chart axis in thousands of millions. {0} = the number.</summary>
+    public string ChartBillionsFormat { get; set; } = "{0}B";
+    /// <summary>Dates of a timeline event with a start and an end. {0} = start, {1} = end.</summary>
+    public string TimelineRangeFormat { get; set; } = "{0} – {1}";
+    /// <summary>Dates of a timeline event that has not ended. {0} = start.</summary>
+    public string TimelineOngoingFormat { get; set; } = "{0} – present";
+
     // Form fields
     public string InvalidValueMessage { get; set; } = "Enter a valid value.";
     public string InvalidDateMessage { get; set; } = "Enter a valid date.";
@@ -293,6 +323,20 @@ public sealed class TrazosLocalization
         DateMinMessageFormat = "Ingresa una fecha igual o posterior a {0}.",
         DateMaxMessageFormat = "Ingresa una fecha igual o anterior a {0}.",
         DateUnavailableMessage = "Esta fecha no está disponible.",
+        ChartShowTableText = "Ver tabla",
+        ChartHideTableText = "Ocultar tabla",
+        ChartEmptyText = "No hay datos para mostrar.",
+        ChartSummaryFormat = "{0} series en {1} categorías, de {2} a {3}.",
+        ChartKeyboardHint = "Usa las flechas para recorrer los datos.",
+        ChartPartialText = "Valor parcial",
+        ChartTotalText = "Total",
+        ChartLegendLabel = "Series",
+        ChartCategoryLabel = "Categoría",
+        ChartThousandsFormat = "{0} mil",
+        ChartMillionsFormat = "{0} M",
+        ChartBillionsFormat = "{0} mil M",
+        TimelineRangeFormat = "{0} – {1}",
+        TimelineOngoingFormat = "Desde {0} hasta hoy",
         InvalidValueMessage = "Ingresa un valor válido.",
         InvalidDateMessage = "Ingresa una fecha válida.",
         InvalidNumberMessage = "Ingresa un número válido.",

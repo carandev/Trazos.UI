@@ -17,4 +17,22 @@
             </ul>
         </div>
     }
+
+    @* On phones the project links leave the top bar for room; they are here instead. *@
+    <div class="docs-sidebar-section docs-sidebar-project">
+        <p class="docs-sidebar-title">@L.T("Project", "Proyecto")</p>
+        <ul>
+            <li>
+                @if (F.IsReact)
+                {
+                    <a href="@DocsLinks.Npm" class="docs-sidebar-link" target="_blank" rel="noopener noreferrer">npm</a>
+                }
+                else
+                {
+                    <a href="@DocsLinks.NuGet" class="docs-sidebar-link" target="_blank" rel="noopener noreferrer">NuGet</a>
+                }
+            </li>
+            <li><a href="@DocsLinks.GitHub" class="docs-sidebar-link" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+    </div>
 </nav>

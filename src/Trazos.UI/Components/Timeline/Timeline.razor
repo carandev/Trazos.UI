@@ -1,0 +1,91 @@
+@namespace Trazos.UI.Components
+
+<CascadingValue Value="this" IsFixed="true">
+    <div style="display: none;" aria-hidden="true">
+        @ChildContent
+    </div>
+
+    <div @attributes="AdditionalAttributes" class="trazos-timeline @Class">
+        @if (GroupByYear)
+        {
+            <ol class="trazos-timeline-groups" aria-label="@Label">
+                @foreach (var group in Groups())
+                {
+                    <li @key="group.Year" class="trazos-timeline-group">
+                        @YearHeading(group.Year)
+                        <ol class="trazos-timeline-list">
+                            @foreach (var item in group.Items)
+                            {
+                                @RenderItem(item)
+                            }
+                        </ol>
+                    </li>
+                }
+            </ol>
+        }
+        else
+        {
+            <ol class="trazos-timeline-list" aria-label="@Label">
+                @foreach (var item in Sorted())
+                {
+                    @RenderItem(item)
+                }
+            </ol>
+        }
+    </div>
+</CascadingValue>
+
+@code {
+    private RenderFragment RenderItem(TimelineItem item) => __builder =>
+    {
+        <li @key="item" class="trazos-timeline-item trazos-timeline-tone-@ToneClass(item.Tone) @(item.Ongoing ? "trazos-timeline-item-ongoing" : "")">
+            <span class="trazos-timeline-marker" aria-hidden="true">
+                @if (item.Icon is not null)
+                {
+                    @item.Icon
+                }
+                else
+                {
+                    <span class="trazos-timeline-dot"></span>
+                }
+            </span>
+            <div class="trazos-timeline-content">
+                <p class="trazos-timeline-date">
+                    @if (item.Ongoing)
+                    {
+                        @RenderDates(OngoingFormat ?? _localization.TimelineOngoingFormat, item.Start, null)
+                    }
+                    else if (item.End is DateOnly end)
+                    {
+                        @RenderDates(RangeFormat ?? _localization.TimelineRangeFormat, item.Start, end)
+                    }
+                    else
+                    {
+                        <time datetime="@IsoDate(item.Start)">@FormatDate(item.Start)</time>
+                    }
+                </p>
+                <p class="trazos-timeline-title">@item.Title</p>
+                @if (item.ChildContent is not null)
+                {
+                    <div class="trazos-timeline-detail">@item.ChildContent</div>
+                }
+            </div>
+        </li>
+    };
+
+    private RenderFragment RenderDates(string format, DateOnly start, DateOnly? end) => __builder =>
+    {
+        foreach (var (text, slot) in Pieces(format))
+        {
+            var date = slot == 0 ? start : slot == 1 ? end : null;
+            if (date is DateOnly value)
+            {
+                <span><time datetime="@IsoDate(value)">@FormatDate(value)</time></span>
+            }
+            else
+            {
+                <span>@(text ?? string.Empty)</span>
+            }
+        }
+    };
+}

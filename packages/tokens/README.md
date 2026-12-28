@@ -54,6 +54,7 @@ The fonts are not bundled. Load Marcellus, Caveat and Plus Jakarta Sans (for exa
 | Shadows | `--trazos-shadow-sketch`, `-sketch-lg`, `-soft`, `-deep` |
 | Scrollbars | `--trazos-scrollbar-thumb`, `-thumb-hover`, `-track`, `-width` |
 | Accents | `--trazos-olive-*`, `--trazos-wine-*`, `--trazos-gold-*`, `--trazos-lavender-*`, `--trazos-sky-*`, `--trazos-whatsapp-*` |
+| Chart series | `--trazos-chart-1` to `--trazos-chart-5`, always in that order, and `--trazos-chart-muted` for de-emphasized series. The set was validated together (color-blind separation of neighbours, >= 3:1 on the surface): change a value or the order and validate it again |
 | Legacy | `--trazos-color-ink`, `--trazos-color-parchment-*`, `--trazos-color-olive-500`, ... |
 
 The full list, with a comment on what each role is for, is in [`tokens.css`](./tokens.css).

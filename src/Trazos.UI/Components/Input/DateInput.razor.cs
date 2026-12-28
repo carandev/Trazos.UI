@@ -145,37 +145,7 @@ public partial class DateInput<TValue> : FormFieldBase<TValue>
     }
 
     /// <summary>Writes the day and the month of a .NET date pattern with two digits, as the culture reads them.</summary>
-    private static string NormalizePattern(string pattern)
-    {
-        var builder = new StringBuilder();
-        var index = 0;
-
-        while (index < pattern.Length)
-        {
-            var current = pattern[index];
-            if (current is 'd' or 'M' or 'y')
-            {
-                while (index < pattern.Length && pattern[index] == current)
-                {
-                    index++;
-                }
-
-                builder.Append(current switch
-                {
-                    'd' => "dd",
-                    'M' => "MM",
-                    _ => "yyyy",
-                });
-            }
-            else
-            {
-                builder.Append(current);
-                index++;
-            }
-        }
-
-        return builder.ToString();
-    }
+    private static string NormalizePattern(string pattern) => DatePatterns.TwoDigits(pattern);
 
     /// <summary>Replaces the day, month and year of a .NET date pattern with the localized letters.</summary>
     private string ReplacePatternLetters(string pattern)

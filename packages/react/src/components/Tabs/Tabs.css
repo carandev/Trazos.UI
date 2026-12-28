@@ -104,10 +104,13 @@
     border: 1px solid var(--trazos-border);
     border-radius: 18px 22px 16px 20px / 20px 16px 22px 18px;
     box-shadow: 0 3px 0px rgb(var(--trazos-shadow-rgb) / calc(0.04 * var(--trazos-shadow-strength)));
-    overflow: hidden;
+    /* No overflow clipping: an open select, menu or chart tooltip near the end of the
+       panel must be able to reach past its edge. The nav rounds its own top corners
+       instead, 1px inside the border. */
 }
 
 .trazos-tabs-contained .trazos-tabs-nav {
+    border-radius: 17px 21px 0 0 / 19px 15px 0 0;
     background-color: var(--trazos-surface-inset);
     border-bottom: 1px solid var(--trazos-border);
     padding: 0.5rem 0.75rem 0 0.75rem;

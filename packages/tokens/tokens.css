@@ -221,6 +221,17 @@
     --trazos-sky-border: #C5D4E8;
     --trazos-sky-text: #3B5270;
 
+    /* ---- Chart series ----
+       Validated as a set, in this order: lightness, chroma, color-blind separation
+       of neighbouring series and >= 3:1 against the surface. Changing a value or the
+       order needs the validation again. Past five series, group into "Other". */
+    --trazos-chart-1: #257A55;              /* green */
+    --trazos-chart-2: #D97706;              /* gold */
+    --trazos-chart-3: #3F72B5;              /* blue */
+    --trazos-chart-4: #C0335C;              /* wine */
+    --trazos-chart-5: #8052B0;              /* purple */
+    --trazos-chart-muted: #9C918A;          /* de-emphasized series */
+
     /* ---- WhatsApp (brand colors, same in every theme) ---- */
     --trazos-whatsapp: #25D366;
     --trazos-whatsapp-hover: #1DA851;
@@ -397,6 +408,14 @@
         --trazos-sky-tint: #36373C;
         --trazos-sky-border: rgba(143, 179, 222, 0.38);
         --trazos-sky-text: #A9C6E8;
+
+        /* Chart series (validated as a set, in this order) */
+        --trazos-chart-1: #3E9E74;
+        --trazos-chart-2: #C8801F;
+        --trazos-chart-3: #5B8FD0;
+        --trazos-chart-4: #D9527C;
+        --trazos-chart-5: #9A78CC;
+        --trazos-chart-muted: #7D716A;
 
         /* WhatsApp keeps its brand colors; only the shadow darkens */
         --trazos-whatsapp-shadow: rgba(0, 0, 0, 0.35);

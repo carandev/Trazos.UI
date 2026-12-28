@@ -42,6 +42,9 @@ public static class DocsNav
             new("DataTable", "components/data-table"),
             new("ActionList", "components/action-list"),
             new("MonthCalendar", "components/month-calendar"),
+            new("LineChart", "components/line-chart"),
+            new("BarChart", "components/bar-chart"),
+            new("Timeline", "components/timeline"),
         ]),
         new("Decoration", "Decoración",
         [
