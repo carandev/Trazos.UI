@@ -1,4 +1,4 @@
-import { Badge, DataTable, Skeleton, TabItem, Tabs, type TabsVariant } from '@carandev/trazos-ui';
+import { Badge, Button, DataTable, Skeleton, TabItem, TableCell, Tabs, type TabsVariant } from '@carandev/trazos-ui';
 import { useState } from 'react';
 import { Demo } from '../Demo';
 import { BookIcon, UsersIcon } from '../icons';
@@ -100,6 +100,44 @@ export function DataTablePage() {
                 <Badge variant={c.status === 'active' ? 'success' : 'neutral'}>{c.status}</Badge>
               </td>
             </>
+          )}
+        />
+      </Demo>
+      <Demo
+        title="Cards when narrow"
+        description="stacked='auto': resize the window or open it on a phone. The name is the title of the card and the id stays in the table only."
+        code={`<DataTable stacked="auto" … rowTemplate={(c) => <><TableCell stackedTitle>{c.name}</TableCell><TableCell hideWhenStacked>{c.id}</TableCell>…</>} />`}
+      >
+        <DataTable
+          items={contacts}
+          stacked="auto"
+          getRowKey={(c) => c.id}
+          ariaLabel="Contacts"
+          onRowClick={(c) => {
+            setClicked(c.name);
+          }}
+          tableHeader={
+            <>
+              <th>Name</th>
+              <th>Id</th>
+              <th>Channel</th>
+              <th>Status</th>
+            </>
+          }
+          rowTemplate={(c) => (
+            <>
+              <TableCell stackedTitle>{c.name}</TableCell>
+              <TableCell hideWhenStacked>{c.id}</TableCell>
+              <td>{c.channel}</td>
+              <td>
+                <Badge variant={c.status === 'active' ? 'success' : 'neutral'}>{c.status}</Badge>
+              </td>
+            </>
+          )}
+          rowActions={(c) => (
+            <Button variant="ghost" size="small" onClick={() => setClicked(`edit ${c.name}`)}>
+              Edit
+            </Button>
           )}
         />
       </Demo>

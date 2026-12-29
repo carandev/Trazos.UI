@@ -2,6 +2,7 @@ import { Children, Fragment, cloneElement, isValidElement, useMemo, useState } f
 import type { ComponentPropsWithRef, Key, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { cx } from '../../internal/cx';
 import { useTrazosLocalization } from '../../localization';
+import { useTrazosOptions } from '../../options';
 import { Skeleton } from '../Skeleton';
 import { VisuallyHidden } from '../VisuallyHidden';
 import { SortHeader } from './SortHeader';
@@ -34,8 +35,9 @@ export interface DataTableProps<T> extends ComponentPropsWithRef<'div'> {
    */
   stickyLastColumn?: boolean;
   /**
-   * Stacks each row into a label/value card for narrow containers and phones.
-   * Defaults to `'never'`.
+   * Turns each row into a card of label/value pairs for narrow containers and
+   * phones. Defaults to the `tableStacked` of `TrazosOptionsProvider`, which
+   * defaults to `'never'`.
    */
   stacked?: TableStackedMode;
   /** Footer cells (`<td>` elements), such as a totals row, rendered inside the `<tfoot>` row. */
@@ -209,7 +211,7 @@ export function DataTable<T>({
   rowActions,
   actionsLabel,
   stickyLastColumn = false,
-  stacked = 'never',
+  stacked: stackedProp,
   tableFooter,
   tableFooterRows,
   toolbar,
@@ -231,6 +233,8 @@ export function DataTable<T>({
   ...rest
 }: DataTableProps<T>) {
   const { localization } = useTrazosLocalization();
+  const { tableStacked } = useTrazosOptions();
+  const stacked = stackedProp ?? tableStacked;
   const interactive = onRowClick !== undefined;
   const hasActions = rowActions !== undefined;
   const isStacked = stacked !== 'never';
@@ -341,8 +345,8 @@ export function DataTable<T>({
     });
   }
 
-  return (
-    <div data-trazos-block="" {...rest} className={cx('trazos-table-wrapper', stackedClassMap[stacked], className)}>
+  const frameContent = (
+    <>
       {toolbar != null && <div className="trazos-table-toolbar">{toolbar}</div>}
       <div className="trazos-table-container">
         <DataTableStackedContext value={isStacked}>
@@ -386,6 +390,17 @@ export function DataTable<T>({
         </DataTableStackedContext>
       </div>
       {pagination != null && <div className="trazos-table-pagination">{pagination}</div>}
+    </>
+  );
+
+  return (
+    <div data-trazos-block="" {...rest} className={cx('trazos-table-wrapper', stackedClassMap[stacked], className)}>
+      {stacked === 'auto' ? (
+        // A container query cannot style its container, so in auto an inner frame carries the border.
+        <div className="trazos-table-frame">{frameContent}</div>
+      ) : (
+        frameContent
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import './styles/foundation.css';
 
 // Localization
 export * from './localization';
+export * from './options';
 
 // Primitives
 export * from './components/Badge';

@@ -5,15 +5,16 @@ import { t } from '../../i18n';
 
 interface OrderLine {
   id: string;
+  code: string;
   item: string;
   qty: number;
   total: number;
 }
 
 const initialLines: OrderLine[] = [
-  { id: '1', item: t('Sourdough loaf', 'Pan masa madre'), qty: 2, total: 36_000 },
-  { id: '2', item: t('Filter coffee', 'Café filtrado'), qty: 3, total: 27_000 },
-  { id: '3', item: t('Almond croissant', 'Croissant de almendras'), qty: 1, total: 14_500 },
+  { id: '1', code: 'PAN-014', item: t('Sourdough loaf', 'Pan masa madre'), qty: 2, total: 36_000 },
+  { id: '2', code: 'CAF-002', item: t('Filter coffee', 'Café filtrado'), qty: 3, total: 27_000 },
+  { id: '3', code: 'PAS-031', item: t('Almond croissant', 'Croissant de almendras'), qty: 1, total: 14_500 },
 ];
 
 const actions: DropdownMenuItem[] = [
@@ -49,6 +50,7 @@ export default function Demo() {
           tableHeader={
             <>
               <SortHeader field="item">{t('Item', 'Producto')}</SortHeader>
+              <th>{t('Code', 'Código')}</th>
               <SortHeader field="qty" numeric>
                 {t('Qty', 'Cant.')}
               </SortHeader>
@@ -59,7 +61,9 @@ export default function Demo() {
           }
           rowTemplate={(line) => (
             <>
-              <td>{line.item}</td>
+              {/* The heading of the card; the code shows in the table only. */}
+              <TableCell stackedTitle>{line.item}</TableCell>
+              <TableCell hideWhenStacked>{line.code}</TableCell>
               <TableCell numeric>{line.qty}</TableCell>
               <TableCell numeric>{money(line.total)}</TableCell>
             </>
@@ -74,6 +78,8 @@ export default function Demo() {
           tableFooter={
             <>
               <td>{t('Order total', 'Total pedido')}</td>
+              <td />
+              <td />
               <TableCell numeric>{money(77_500)}</TableCell>
             </>
           }

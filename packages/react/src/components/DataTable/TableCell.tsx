@@ -18,6 +18,17 @@ export interface TableCellProps extends Omit<ComponentPropsWithRef<'td'>, 'align
    * Overrides the label derived from `DataTable`'s `tableHeader`.
    */
   label?: string;
+  /**
+   * Makes this cell the title of the card when the table stacks its rows: it
+   * goes first, larger and without its label. Use it for the column that names
+   * the row, such as the employee or the order number.
+   */
+  stackedTitle?: boolean;
+  /**
+   * Leaves this cell out of the card when the table stacks its rows, for a
+   * secondary column that would make a long card on a phone.
+   */
+  hideWhenStacked?: boolean;
   children?: ReactNode;
 }
 
@@ -28,7 +39,16 @@ const alignClass: Record<TableAlign, string | undefined> = {
 };
 
 /** A cell of a `DataTable` row, with the alignment of its column. */
-export function TableCell({ align = 'start', numeric = false, label, className, children, ...rest }: TableCellProps) {
+export function TableCell({
+  align = 'start',
+  numeric = false,
+  label,
+  stackedTitle = false,
+  hideWhenStacked = false,
+  className,
+  children,
+  ...rest
+}: TableCellProps) {
   const isStacked = useContext(DataTableStackedContext);
 
   return (
@@ -36,7 +56,13 @@ export function TableCell({ align = 'start', numeric = false, label, className, 
       data-label={isStacked && label ? label : undefined}
       role={isStacked ? 'cell' : undefined}
       {...rest}
-      className={cx(alignClass[align], numeric && 'trazos-cell-numeric', className)}
+      className={cx(
+        alignClass[align],
+        numeric && 'trazos-cell-numeric',
+        stackedTitle && 'trazos-table-cell-title',
+        hideWhenStacked && 'trazos-table-cell-hide-stacked',
+        className,
+      )}
     >
       {children}
     </td>

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DataTable, SortHeader, TableCell } from './index';
 import type { TableSort } from './index';
 import { expectNoA11yViolations } from '../../../test/a11y';
+import { TrazosOptionsProvider } from '../../options';
 
 interface Person {
   id: number;
@@ -718,5 +719,66 @@ describe('DataTable stacked mode', () => {
       ]);
       expect(container.querySelector('.trazos-table-group th')).toHaveAttribute('role', 'rowheader');
     });
+  });
+});
+
+describe('DataTable cards', () => {
+  const cardRow = (p: Person) => (
+    <>
+      <TableCell hideWhenStacked>{p.id}</TableCell>
+      <TableCell stackedTitle>{p.name}</TableCell>
+    </>
+  );
+
+  it('takes the stacked mode of the TrazosOptionsProvider', () => {
+    const { container } = render(
+      <TrazosOptionsProvider tableStacked="auto">
+        <DataTable items={people} tableHeader={header} rowTemplate={row} />
+      </TrazosOptionsProvider>,
+    );
+    expect(container.firstElementChild).toHaveClass('trazos-table-stacked-auto');
+    expect(screen.getAllByRole('row')[1]?.querySelector('td')).toHaveAttribute('data-label', 'Id');
+  });
+
+  it('lets a table set its own stacked mode over the provider', () => {
+    const { container } = render(
+      <TrazosOptionsProvider tableStacked="auto">
+        <DataTable stacked="never" items={people} tableHeader={header} rowTemplate={row} />
+      </TrazosOptionsProvider>,
+    );
+    expect(container.firstElementChild).not.toHaveClass('trazos-table-stacked');
+  });
+
+  it('keeps tables as tables without a provider', () => {
+    const { container } = render(<DataTable items={people} tableHeader={header} rowTemplate={row} />);
+    expect(container.firstElementChild).not.toHaveClass('trazos-table-stacked');
+  });
+
+  it('draws the frame of an auto table on an inner element, which the container query can take away', () => {
+    const { container } = render(<DataTable stacked="auto" items={people} tableHeader={header} rowTemplate={row} />);
+    const frame = container.firstElementChild?.firstElementChild;
+    expect(frame).toHaveClass('trazos-table-frame');
+    expect(frame?.firstElementChild).toHaveClass('trazos-table-container');
+  });
+
+  it.each(['never', 'always', 'below-breakpoint'] as const)('has no inner frame when stacked="%s"', (mode) => {
+    const { container } = render(<DataTable stacked={mode} items={people} tableHeader={header} rowTemplate={row} />);
+    expect(container.querySelector('.trazos-table-frame')).toBeNull();
+    expect(container.firstElementChild?.firstElementChild).toHaveClass('trazos-table-container');
+  });
+
+  it('marks the title cell and the cells the card leaves out', () => {
+    render(<DataTable stacked="auto" items={people} tableHeader={header} rowTemplate={cardRow} />);
+    const cells = within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('cell');
+    expect(cells[0]).toHaveClass('trazos-table-cell-hide-stacked');
+    expect(cells[1]).toHaveClass('trazos-table-cell-title');
+    expect(cells[1]).toHaveAttribute('data-label', 'Name');
+  });
+
+  it('has no accessibility violations as cards', async () => {
+    const { container } = render(
+      <DataTable stacked="always" items={people} tableHeader={header} rowTemplate={cardRow} ariaLabel="People" />,
+    );
+    await expectNoA11yViolations(container);
   });
 });
