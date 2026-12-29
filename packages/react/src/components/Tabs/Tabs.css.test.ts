@@ -31,4 +31,28 @@ describe('Tabs stylesheet', () => {
   it('keeps the panel a full-width block', () => {
     expect(rule(tabsCss, '.trazos-tabs-panel')).toContain('width: 100%');
   });
+
+  it('keeps one row that scrolls sideways with overflow scroll', () => {
+    const nav = rule(tabsCss, '.trazos-tabs-scroll > .trazos-tabs-nav');
+    expect(nav).toContain('flex-wrap: nowrap');
+    expect(nav).toContain('overflow-x: auto');
+    expect(nav).toContain('overflow-y: hidden');
+    const button = rule(tabsCss, '.trazos-tabs-scroll > .trazos-tabs-nav > .trazos-tab-btn');
+    expect(button).toContain('flex: 0 0 auto');
+    // The bold active tab must reach its width at once, before the row is scrolled to it.
+    expect(button).toContain('transition-property: color, background-color, border-color, box-shadow');
+  });
+
+  it('draws the line under scrolling tabs inside the row, so the active line is not clipped', () => {
+    const underline = rule(tabsCss, '.trazos-tabs-scroll.trazos-tabs-underline > .trazos-tabs-nav');
+    expect(underline).toContain('border-bottom: none');
+    expect(underline).toContain('box-shadow: inset 0 -2px 0 var(--trazos-border)');
+    const contained = rule(tabsCss, '.trazos-tabs-scroll.trazos-tabs-contained > .trazos-tabs-nav');
+    expect(contained).toContain('box-shadow: inset 0 -1px 0 var(--trazos-border)');
+    expect(tabsCss).toMatch(/\.trazos-tabs-scroll\.trazos-tabs-contained > \.trazos-tabs-nav > \.trazos-tab-btn \{\s*margin-bottom: 0;/);
+  });
+
+  it('keeps the wrapping row by default', () => {
+    expect(rule(tabsCss, '.trazos-tabs-nav')).toContain('flex-wrap: wrap');
+  });
 });

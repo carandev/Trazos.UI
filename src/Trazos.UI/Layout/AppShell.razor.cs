@@ -61,19 +61,30 @@ public partial class AppShell : IDisposable
     [Parameter]
     public string ContainerClass { get; set; } = string.Empty;
 
-    public void ToggleDrawer()
-    {
-        _isDrawerOpen = !_isDrawerOpen;
-    }
+    public void ToggleDrawer() => SetDrawerOpen(!_isDrawerOpen);
 
-    public void CloseDrawer()
-    {
-        _isDrawerOpen = false;
-    }
+    /// <summary>
+    /// Closes the mobile drawer. Safe to call from outside the shell, such as from a handler of
+    /// NavigationManager.LocationChanged in the layout: the shell renders again by itself.
+    /// </summary>
+    public void CloseDrawer() => SetDrawerOpen(false);
 
-    public void OpenDrawer()
+    public void OpenDrawer() => SetDrawerOpen(true);
+
+    /// <summary>
+    /// Changes the drawer and renders the shell again. Without the render, a call from outside the
+    /// shell (a layout closing the drawer after a navigation) changed the field but left the drawer
+    /// open on screen, and the shell's own navigation handler then saw it closed and did nothing.
+    /// </summary>
+    private void SetDrawerOpen(bool open)
     {
-        _isDrawerOpen = true;
+        if (_isDrawerOpen == open)
+        {
+            return;
+        }
+
+        _isDrawerOpen = open;
+        _ = InvokeAsync(StateHasChanged);
     }
 
     protected override void OnInitialized()

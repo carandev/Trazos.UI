@@ -1,14 +1,21 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
+using Trazos.UI.Internal;
 
 namespace Trazos.UI.Components;
 
-public partial class Drawer : IDisposable
+/// <summary>
+/// A side panel over the page, for navigation on small screens. While open it is a modal dialog
+/// for assistive technology (role="dialog" and aria-modal), it closes with Escape and keeps the
+/// focus inside; while closed nothing in it can be seen, reached with Tab or read.
+/// </summary>
+public partial class Drawer : IAsyncDisposable
 {
-
     [Inject]
     private IServiceProvider TrazosServices { get; set; } = default!;
 
@@ -24,18 +31,20 @@ public partial class Drawer : IDisposable
         {
             _trazosLocalized = true;
             var localization = TrazosLocalization.Resolve(TrazosServices);
-                CloseButtonAriaLabel = localization.DrawerCloseLabel;
+            CloseButtonAriaLabel = localization.DrawerCloseLabel;
         }
 
         return base.SetParametersAsync(parameters);
     }
-    private bool _previousIsOpen;
+    private static int _instanceCounter;
+    private readonly string _instanceId = $"trazos-drawer-{Interlocked.Increment(ref _instanceCounter)}";
+
+    /// <summary>Whether the body lock and the focus trap are on, as last applied to the page.</summary>
+    private bool _active;
+    private IJSObjectReference? _module;
     private double _touchStartX;
     private bool _isDragging;
     private const string BodyClass = "trazos-drawer-open";
-
-    [Inject]
-    private IJSRuntime JS { get; set; } = null!;
 
     [Parameter]
     public bool IsOpen { get; set; }
@@ -61,56 +70,67 @@ public partial class Drawer : IDisposable
     [Parameter]
     public string CloseButtonAriaLabel { get; set; } = "Cerrar menú";
 
-    protected override async Task OnParametersSetAsync()
-    {
-        if (IsOpen != _previousIsOpen)
-        {
-            _previousIsOpen = IsOpen;
-            if (IsOpen)
-            {
-                await EnableBodyScrollLockAsync();
-            }
-            else
-            {
-                await DisableBodyScrollLockAsync();
-            }
-        }
-    }
+    /// <summary>Id of the panel, unique for every drawer of the page.</summary>
+    private string DrawerId => _instanceId;
+
+    /// <summary>Id of the title element, the one aria-labelledby points at.</summary>
+    private string TitleId => $"{_instanceId}-title";
+
+    /// <summary>The title id when the built-in title is shown, so the dialog is named by it.</summary>
+    private string? TitleLabelledBy => Header is null && !string.IsNullOrEmpty(Title) ? TitleId : null;
 
     public async Task CloseAsync()
     {
-        _previousIsOpen = false;
-        await DisableBodyScrollLockAsync();
         IsOpen = false;
         await IsOpenChanged.InvokeAsync(false);
         await OnClose.InvokeAsync();
     }
 
-    private async Task EnableBodyScrollLockAsync()
+    private async Task OnKeyDown(KeyboardEventArgs args)
     {
-        await Task.Delay(50);
-        if (IsOpen)
+        if (IsOpen && args.Key == "Escape")
         {
-            await SetBodyClassAsync(true);
+            await CloseAsync();
         }
     }
 
-    private async Task DisableBodyScrollLockAsync()
+    /// <summary>
+    /// Keeps the page in step with the panel once it is rendered: while open, the body does not
+    /// scroll and Tab stays inside the panel; on close the focus goes back to where it was.
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await SetBodyClassAsync(false);
+        if (IsOpen == _active)
+        {
+            return;
+        }
+
+        _active = IsOpen;
+        await InvokeModuleAsync("setBodyClass", BodyClass, IsOpen);
+        await InvokeModuleAsync(IsOpen ? "trapFocus" : "releaseFocus", DrawerId);
     }
 
-    private async Task SetBodyClassAsync(bool add)
+    /// <summary>Calls the library's JS module. Best effort: without JavaScript (prerendering) nothing happens.</summary>
+    private async Task InvokeModuleAsync(string identifier, params object?[] args)
     {
         try
         {
-            await JS.InvokeVoidAsync("eval", add
-                ? $"document.body.classList.add('{BodyClass}')"
-                : $"document.body.classList.remove('{BodyClass}')");
+            if (_module is null)
+            {
+                // Resolved lazily: a static HtmlRenderer (emails, reports) has no JS runtime.
+                if (TrazosServices.GetService<IJSRuntime>() is not { } js)
+                {
+                    return;
+                }
+
+                _module = await TrazosModule.ImportAsync(js);
+            }
+
+            await _module.InvokeVoidAsync(identifier, args);
         }
-        catch
+        catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
         {
-            // Ignore during prerendering or if JS runtime is unavailable
+            // Best effort: ignore prerendering, a gone circuit, an unconfigured test JS runtime, or a script error.
         }
     }
 
@@ -133,9 +153,7 @@ public partial class Drawer : IDisposable
         if (diff > 100)
         {
             IsOpen = true;
-            _previousIsOpen = true;
             _ = IsOpenChanged.InvokeAsync(true);
-            _ = EnableBodyScrollLockAsync();
             _isDragging = false;
         }
     }
@@ -145,8 +163,28 @@ public partial class Drawer : IDisposable
         _isDragging = false;
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
-        _ = DisableBodyScrollLockAsync();
+        if (_active)
+        {
+            // Disposed while open (for example, the page navigated away): unlock the body and give
+            // the focus back.
+            _active = false;
+            await InvokeModuleAsync("setBodyClass", BodyClass, false);
+            await InvokeModuleAsync("releaseFocus", DrawerId);
+        }
+
+        if (_module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _module.DisposeAsync();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
+        {
+        }
     }
 }

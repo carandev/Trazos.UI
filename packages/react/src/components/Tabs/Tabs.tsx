@@ -11,6 +11,7 @@ import {
   type ReactElement,
 } from 'react';
 import { cx } from '../../internal/cx';
+import { useTrazosOptions } from '../../options';
 import { TabItem, type TabItemProps } from './TabItem';
 import { readQueryParameter, subscribeToLocation, writeQueryParameter } from './query';
 import './Tabs.css';
@@ -18,8 +19,20 @@ import './Tabs.css';
 /** Mirrors `Trazos.UI.Components.TabsVariant`. */
 export type TabsVariant = 'underline' | 'pills' | 'contained';
 
+/**
+ * Mirrors `Trazos.UI.Components.TabsOverflow`: what the row of buttons does when it
+ * does not fit. `'wrap'` onto more rows, `'scroll'` sideways on one row.
+ */
+export type TabsOverflow = 'wrap' | 'scroll';
+
 export interface TabsProps extends ComponentPropsWithRef<'div'> {
   variant?: TabsVariant;
+  /**
+   * What the row of buttons does when it does not fit: `'wrap'` onto more rows, or
+   * `'scroll'` sideways on one row, with the active tab kept in view. Defaults to the
+   * `tabsOverflow` of `TrazosOptionsProvider`, `'wrap'` without one.
+   */
+  overflow?: TabsOverflow;
   /** Controlled active index. */
   activeIndex?: number;
   defaultActiveIndex?: number;
@@ -36,6 +49,22 @@ export interface TabsProps extends ComponentPropsWithRef<'div'> {
   bindToQuery?: boolean;
   /** Name of the query parameter that holds the active tab. Defaults to "tab". */
   queryParameter?: string;
+}
+
+/**
+ * Scrolls a row of tab buttons sideways so the given tab is in view, with a little room
+ * around it. Only the row moves: scrollIntoView would also scroll the page to the tabs.
+ * Same as `scrollActiveTabIntoView` of the Razor library's trazos.js.
+ */
+function scrollTabIntoView(nav: HTMLElement, tab: HTMLElement): void {
+  const room = 16;
+  const start = tab.offsetLeft;
+  const end = start + tab.offsetWidth;
+  if (start - room < nav.scrollLeft) {
+    nav.scrollLeft = Math.max(0, start - room);
+  } else if (end + room > nav.scrollLeft + nav.clientWidth) {
+    nav.scrollLeft = end + room - nav.clientWidth;
+  }
 }
 
 function sameKey(a: string | undefined, b: string | undefined): boolean {
@@ -72,6 +101,7 @@ function resolveFromQuery(tabs: readonly TabItemProps[], value: string): number 
 
 export function Tabs({
   variant = 'underline',
+  overflow: overflowProp,
   activeIndex,
   defaultActiveIndex = 0,
   onActiveIndexChange,
@@ -84,6 +114,9 @@ export function Tabs({
   children,
   ...rest
 }: TabsProps) {
+  const { tabsOverflow } = useTrazosOptions();
+  const overflow = overflowProp ?? tabsOverflow;
+  const navRef = useRef<HTMLDivElement>(null);
   const id = `trazos-tabs-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const [innerIndex, setInnerIndex] = useState(defaultActiveIndex);
   const [innerKey, setInnerKey] = useState<string | undefined>(defaultActiveKey);
@@ -136,6 +169,14 @@ export function Tabs({
     writeQueryParameter(queryParameter, tab.tabKey || String(targetIndex));
   }, [activeKey, bindToQuery, queryIndex, queryParameter, tabs]);
 
+  // Keeps the active tab in view when the row scrolls sideways.
+  useEffect(() => {
+    const nav = navRef.current;
+    const tab = buttons.current[active];
+    if (overflow !== 'scroll' || nav === null || tab == null) return;
+    scrollTabIntoView(nav, tab);
+  }, [active, overflow]);
+
   const headerId = (tab: TabItemProps, index: number) => `${id}-tab-${tab.tabKey ?? String(index)}`;
   const panelId = (tab: TabItemProps, index: number) => `${id}-panel-${tab.tabKey ?? String(index)}`;
 
@@ -185,8 +226,11 @@ export function Tabs({
   const activeTab = tabs[active];
 
   return (
-    <div {...rest} className={cx('trazos-tabs', `trazos-tabs-${variant}`, className)}>
-      <div className="trazos-tabs-nav" role="tablist">
+    <div
+      {...rest}
+      className={cx('trazos-tabs', `trazos-tabs-${variant}`, overflow === 'scroll' && 'trazos-tabs-scroll', className)}
+    >
+      <div className="trazos-tabs-nav" role="tablist" ref={navRef}>
         {tabs.map((tab, index) => {
           const isActive = index === active;
           return (

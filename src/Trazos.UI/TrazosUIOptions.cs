@@ -50,4 +50,11 @@ public class TrazosUIOptions
     /// into cards on phones and in narrow panels. Defaults to <see cref="Components.TableStackedMode.Never"/>.
     /// </summary>
     public Components.TableStackedMode TableStacked { get; set; } = Components.TableStackedMode.Never;
+
+    /// <summary>
+    /// What the row of buttons of every <see cref="Components.Tabs"/> does when it does not fit, unless the
+    /// tabs set <c>Overflow</c> themselves. <see cref="Components.TabsOverflow.Scroll"/> keeps one row that
+    /// scrolls sideways on phones. Defaults to <see cref="Components.TabsOverflow.Wrap"/>.
+    /// </summary>
+    public Components.TabsOverflow TabsOverflow { get; set; } = Components.TabsOverflow.Wrap;
 }

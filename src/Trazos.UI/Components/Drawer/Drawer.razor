@@ -1,5 +1,4 @@
 @namespace Trazos.UI.Components
-@implements IDisposable
 
 <div class="trazos-touch-area"
      @ontouchstart="OnTouchStart"
@@ -10,7 +9,15 @@
         <div class="trazos-drawer-overlay" @onclick="CloseAsync"></div>
     }
 
-    <aside class="trazos-drawer @(IsOpen ? "open" : "")" aria-hidden="@(!IsOpen)">
+    <div class="trazos-drawer @(IsOpen ? "open" : "")"
+           id="@DrawerId"
+           role="@(IsOpen ? "dialog" : null)"
+           aria-modal="@(IsOpen ? "true" : null)"
+           aria-labelledby="@TitleLabelledBy"
+           aria-hidden="@(IsOpen ? null : "true")"
+           inert="@(!IsOpen)"
+           tabindex="-1"
+           @onkeydown="OnKeyDown">
         <div class="trazos-drawer-header">
             @if (Header != null)
             {
@@ -18,13 +25,13 @@
             }
             else if (!string.IsNullOrEmpty(Title))
             {
-                <h2 class="trazos-drawer-title">@Title</h2>
+                <h2 class="trazos-drawer-title" id="@TitleId">@Title</h2>
             }
 
             @if (ShowCloseButton)
             {
                 <button type="button" class="trazos-drawer-close" @onclick="CloseAsync" aria-label="@CloseButtonAriaLabel">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="trazos-close-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="trazos-close-icon" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                     </svg>
                 </button>
@@ -34,5 +41,5 @@
         <div class="trazos-drawer-body">
             @ChildContent
         </div>
-    </aside>
+    </div>
 </div>

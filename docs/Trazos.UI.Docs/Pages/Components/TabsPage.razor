@@ -56,6 +56,25 @@
         </div>
     </DemoBlock>
 
+    <DemoBlock Title="@L.T("One row that scrolls on phones", "Una fila que se desplaza en el celular")" Description="@F.Pick(L.T("With Overflow=\"TabsOverflow.Scroll\" the buttons stay on one row that scrolls sideways instead of wrapping onto more rows, and the active tab is scrolled into view. The demo is narrow on purpose.", "Con Overflow=\"TabsOverflow.Scroll\" los botones se quedan en una fila que se desplaza de lado en lugar de partirse en varias filas, y la pestaña activa se desplaza a la vista. La demo es angosta a propósito."), L.T("With overflow=\"scroll\" the buttons stay on one row that scrolls sideways instead of wrapping onto more rows, and the active tab is scrolled into view. The demo is narrow on purpose.", "Con overflow=\"scroll\" los botones se quedan en una fila que se desplaza de lado en lugar de partirse en varias filas, y la pestaña activa se desplaza a la vista. La demo es angosta a propósito."))" Code="@ScrollCode" React="tabs/scroll">
+        <div class="docs-stack" style="max-width: 22rem;">
+            <Tabs Overflow="TabsOverflow.Scroll">
+                @foreach (var (title, text) in ScrollTabs)
+                {
+                    <TabItem Title="@title">
+                        <p>@text</p>
+                    </TabItem>
+                }
+            </Tabs>
+        </div>
+    </DemoBlock>
+
+    <h3 class="docs-h3">@L.T("Tabs on phones", "Pestañas en el celular")</h3>
+    <p>
+        @F.Pick(L.T("By default the buttons wrap: six tabs take three rows on a phone and push the content down. Scroll keeps one row instead. Set it once for the whole app in AddTrazosUI; tabs that set Overflow themselves keep their own value.", "Por defecto los botones se parten en varias filas: seis pestañas ocupan tres filas en un celular y empujan el contenido hacia abajo. Scroll, en cambio, mantiene una sola fila. Defínelo una vez para toda la app en AddTrazosUI; las pestañas que fijan Overflow conservan su propio valor."), L.T("By default the buttons wrap: six tabs take three rows on a phone and push the content down. 'scroll' keeps one row instead. Set it once for the whole app with TrazosOptionsProvider; tabs that set overflow themselves keep their own value.", "Por defecto los botones se parten en varias filas: seis pestañas ocupan tres filas en un celular y empujan el contenido hacia abajo. 'scroll', en cambio, mantiene una sola fila. Defínelo una vez para toda la app con TrazosOptionsProvider; las pestañas que fijan overflow conservan su propio valor."))
+    </p>
+    <CodeBlock Language="@F.Pick("csharp", "tsx")" Code="@F.Pick(ScrollOptionsCode, ReactScrollOptionsCode)" />
+
     <ApiTable Title="@F.Pick(L.T("Tabs parameters", "Parámetros de Tabs"), L.T("Tabs props", "Props de Tabs"))" Params="TabsParams" ReactParams="TabsReactParams" />
     <ApiTable Title="@F.Pick(L.T("TabItem parameters", "Parámetros de TabItem"), L.T("TabItem props", "Props de TabItem"))" Params="TabItemParams" ReactParams="TabItemReactParams" />
 </DocPage>
@@ -86,6 +105,42 @@
         </Tabs>
         """;
 
+    private (string Title, string Text)[] ScrollTabs =>
+    [
+        (L.T("Overview", "Resumen"), L.T("General information about the event.", "Información general del evento.")),
+        (L.T("Attendees", "Asistentes"), L.T("Twenty-four people signed up.", "Se inscribieron veinticuatro personas.")),
+        (L.T("Schedule", "Horario"), L.T("Saturday from 9:00 to 13:00.", "Sábado de 9:00 a 13:00.")),
+        (L.T("Payments", "Pagos"), L.T("Eighteen paid, six pending.", "Dieciocho pagaron, seis pendientes.")),
+        (L.T("Documents", "Documentos"), L.T("Program and map of the venue.", "Programa y mapa del lugar.")),
+        (L.T("History", "Historial"), L.T("Created on 2 March.", "Creado el 2 de marzo.")),
+    ];
+
+    private const string ScrollCode = """
+        <Tabs Overflow="TabsOverflow.Scroll">
+            <TabItem Title="Overview">…</TabItem>
+            <TabItem Title="Attendees">…</TabItem>
+            <TabItem Title="Schedule">…</TabItem>
+            <TabItem Title="Payments">…</TabItem>
+            <TabItem Title="Documents">…</TabItem>
+            <TabItem Title="History">…</TabItem>
+        </Tabs>
+        """;
+
+    private const string ScrollOptionsCode = """
+        // Program.cs: every Tabs of the app keeps one row that scrolls sideways.
+        builder.Services.AddTrazosUI(options =>
+        {
+            options.TabsOverflow = TabsOverflow.Scroll;
+        });
+        """;
+
+    private const string ReactScrollOptionsCode = """
+        // main.tsx: every Tabs of the app keeps one row that scrolls sideways.
+        <TrazosOptionsProvider tabsOverflow="scroll">
+          <App />
+        </TrazosOptionsProvider>
+        """;
+
     private const string BindToQueryCode = """
         <Tabs BindToQuery="true" QueryParameter="tab">
             <TabItem Key="resultado" Title="Result">…</TabItem>
@@ -96,6 +151,7 @@
     private IReadOnlyList<ApiParam> TabsParams =>
     [
         new("Variant", "TabsVariant", "Underline", L.T("Underline, Pills or Contained.", "Underline, Pills o Contained.")),
+        new("Overflow", "TabsOverflow", "TrazosUIOptions.TabsOverflow (Wrap)", L.T("What the row of buttons does when it does not fit: Wrap onto more rows, or Scroll sideways on one row with the active tab kept in view.", "Qué hace la fila de botones cuando no cabe: Wrap la parte en varias filas; Scroll la deja en una fila que se desplaza de lado y mantiene a la vista la pestaña activa.")),
         new("ActiveIndex", "int", "0", L.T("Active tab by position. Supports @bind-ActiveIndex.", "Pestaña activa por posición. Admite @bind-ActiveIndex.")),
         new("ActiveIndexChanged", "EventCallback<int>", null, L.T("Raised when the active tab changes.", "Se dispara cuando cambia la pestaña activa.")),
         new("ActiveKey", "string?", null, L.T("Active tab by Key. Takes precedence over ActiveIndex. Supports @bind-ActiveKey.", "Pestaña activa por Key. Tiene prioridad sobre ActiveIndex. Admite @bind-ActiveKey.")),
@@ -121,6 +177,7 @@
     private IReadOnlyList<ApiParam> TabsReactParams =>
     [
         new("variant", "TabsVariant", "'underline'", L.T("'underline', 'pills' or 'contained'.", "'underline', 'pills' o 'contained'.")),
+        new("overflow", "TabsOverflow", "tabsOverflow of TrazosOptionsProvider ('wrap')", L.T("What the row of buttons does when it does not fit: 'wrap' onto more rows, or 'scroll' sideways on one row with the active tab kept in view.", "Qué hace la fila de botones cuando no cabe: 'wrap' la parte en varias filas; 'scroll' la deja en una fila que se desplaza de lado y mantiene a la vista la pestaña activa.")),
         new("activeIndex", "number", null, L.T("Controlled active tab by position.", "Pestaña activa controlada por posición.")),
         new("defaultActiveIndex", "number", "0", L.T("Initial active tab by position when uncontrolled.", "Pestaña activa inicial por posición cuando no está controlado.")),
         new("onActiveIndexChange", "(index: number) => void", null, L.T("Called with the position of the new tab.", "Se llama con la posición de la nueva pestaña.")),

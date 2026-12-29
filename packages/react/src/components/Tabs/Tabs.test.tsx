@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TabItem, Tabs } from './index';
 import { writeQueryParameter } from './query';
 import { expectNoA11yViolations } from '../../../test/a11y';
+import { TrazosOptionsProvider } from '../../options';
 
 function Basic(props: Partial<React.ComponentProps<typeof Tabs>>) {
   return (
@@ -500,5 +501,88 @@ describe('Tabs contained styles', () => {
     expect(contained).not.toMatch(/overflow\s*:/);
     // The nav rounds its own top corners instead, so it stays inside the border.
     expect(css).toMatch(/\.trazos-tabs-contained \.trazos-tabs-nav \{[^}]*border-radius:/);
+  });
+});
+
+describe('Tabs overflow', () => {
+  /** jsdom has no layout: gives the row and its buttons the sizes of a phone. */
+  function layout(nav: HTMLElement, width: number, tabWidth: number) {
+    Object.defineProperty(nav, 'clientWidth', { configurable: true, value: width });
+    [...nav.querySelectorAll<HTMLElement>('[role="tab"]')].forEach((button, index) => {
+      Object.defineProperty(button, 'offsetLeft', { configurable: true, value: index * tabWidth });
+      Object.defineProperty(button, 'offsetWidth', { configurable: true, value: tabWidth });
+    });
+  }
+
+  function Six(props: Partial<React.ComponentProps<typeof Tabs>>) {
+    return (
+      <Tabs {...props}>
+        {['A', 'B', 'C', 'D', 'E', 'F'].map((name) => (
+          <TabItem key={name} title={name}>
+            Panel {name}
+          </TabItem>
+        ))}
+      </Tabs>
+    );
+  }
+
+  it('wraps by default', () => {
+    const { container } = render(<Basic />);
+    expect(container.firstElementChild).not.toHaveClass('trazos-tabs-scroll');
+  });
+
+  it('scrolls with overflow="scroll"', () => {
+    const { container } = render(<Basic overflow="scroll" />);
+    expect(container.firstElementChild).toHaveClass('trazos-tabs', 'trazos-tabs-underline', 'trazos-tabs-scroll');
+  });
+
+  it('takes the overflow of the TrazosOptionsProvider, and an explicit overflow wins', () => {
+    const { container, rerender } = render(
+      <TrazosOptionsProvider tabsOverflow="scroll">
+        <Basic />
+      </TrazosOptionsProvider>,
+    );
+    expect(container.firstElementChild).toHaveClass('trazos-tabs-scroll');
+    rerender(
+      <TrazosOptionsProvider tabsOverflow="scroll">
+        <Basic overflow="wrap" />
+      </TrazosOptionsProvider>,
+    );
+    expect(container.firstElementChild).not.toHaveClass('trazos-tabs-scroll');
+  });
+
+  it('scrolls the row, not the page, to bring the active tab into view', () => {
+    const { rerender } = render(<Six overflow="scroll" activeIndex={0} />);
+    const nav = screen.getByRole('tablist');
+    layout(nav, 200, 100);
+    rerender(<Six overflow="scroll" activeIndex={4} />);
+    // Tab E spans 400–500: the row scrolls so its end, plus 16px of room, meets the right edge.
+    expect(nav.scrollLeft).toBe(316);
+    rerender(<Six overflow="scroll" activeIndex={1} />);
+    // Tab B starts at 100: the row scrolls back to 16px before it.
+    expect(nav.scrollLeft).toBe(84);
+    rerender(<Six overflow="scroll" activeIndex={0} />);
+    expect(nav.scrollLeft).toBe(0);
+  });
+
+  it('scrolls when a tab is clicked', async () => {
+    render(<Six overflow="scroll" />);
+    const nav = screen.getByRole('tablist');
+    layout(nav, 200, 100);
+    await userEvent.click(tab('C'));
+    expect(nav.scrollLeft).toBe(116);
+  });
+
+  it('leaves the row alone when it wraps', () => {
+    const { rerender } = render(<Six activeIndex={0} />);
+    const nav = screen.getByRole('tablist');
+    layout(nav, 200, 100);
+    rerender(<Six activeIndex={5} />);
+    expect(nav.scrollLeft).toBe(0);
+  });
+
+  it('has no accessibility violations when it scrolls', async () => {
+    const { container } = render(<Six overflow="scroll" />);
+    await expectNoA11yViolations(container);
   });
 });

@@ -18,12 +18,26 @@ public class AppShellTests : BunitContext
         var cut = Render<AppShell>(p => p.Add(x => x.Body, (RenderFragment)(b => b.AddMarkupContent(0, "<p>Page</p>"))));
         cut.Instance.OpenDrawer();
         cut.Render();
-        Assert.Contains("open", cut.Find("aside.trazos-drawer").ClassList);
+        Assert.Contains("open", cut.Find(".trazos-drawer").ClassList);
 
         Services.GetRequiredService<NavigationManager>().NavigateTo("/other");
 
         // The shell re-renders through InvokeAsync, so wait for that render instead of racing it.
-        cut.WaitForAssertion(() => Assert.DoesNotContain("open", cut.Find("aside.trazos-drawer").ClassList));
+        cut.WaitForAssertion(() => Assert.DoesNotContain("open", cut.Find(".trazos-drawer").ClassList));
+    }
+
+    [Fact]
+    public void CloseDrawer_called_from_outside_closes_the_drawer_on_screen()
+    {
+        // A layout that closes the drawer itself after a navigation, before the shell's own handler runs.
+        var cut = Render<AppShell>(p => p.Add(x => x.Body, (RenderFragment)(b => b.AddMarkupContent(0, "<p>Page</p>"))));
+        cut.InvokeAsync(cut.Instance.OpenDrawer);
+        cut.WaitForAssertion(() => Assert.Contains("open", cut.Find(".trazos-drawer").ClassList));
+
+        cut.InvokeAsync(cut.Instance.CloseDrawer);
+        Services.GetRequiredService<NavigationManager>().NavigateTo("/other");
+
+        cut.WaitForAssertion(() => Assert.DoesNotContain("open", cut.Find(".trazos-drawer").ClassList));
     }
 
     [Fact]
@@ -37,7 +51,7 @@ public class AppShellTests : BunitContext
 
         Services.GetRequiredService<NavigationManager>().NavigateTo("/other");
 
-        Assert.Contains("open", cut.Find("aside.trazos-drawer").ClassList);
+        Assert.Contains("open", cut.Find(".trazos-drawer").ClassList);
     }
 
     [Fact]
@@ -106,7 +120,7 @@ public class AppShellTests : BunitContext
             .Add(x => x.UserMenu, (RenderFragment)(b => b.AddMarkupContent(0, "<button>Sign out</button>")))
             .Add(x => x.Body, (RenderFragment)(b => b.AddMarkupContent(0, "<p>Page</p>"))));
 
-        var drawer = cut.Find("aside.trazos-drawer");
+        var drawer = cut.Find(".trazos-drawer");
         Assert.Equal("Brand", drawer.QuerySelector(".trazos-drawer-header .trazos-shell-brand")?.TextContent);
         Assert.Equal("Sign out", drawer.QuerySelector(".trazos-shell-drawer-user")?.TextContent);
     }

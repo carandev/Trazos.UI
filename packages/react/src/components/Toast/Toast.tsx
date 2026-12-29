@@ -76,6 +76,11 @@ export const toastIconPaths: Record<ToastType, string> = {
   info: 'm11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z',
 };
 
+/** What the live region reads for a toast: its title, when it has one, then its message. */
+function announcement(toast: ToastItem): string {
+  return toast.title != null && toast.title !== '' ? `${toast.title}. ${toast.message}` : toast.message;
+}
+
 /**
  * Renders the toast stack (Razor `<Toast />`) and provides `useToast()` to its descendants.
  */
@@ -155,12 +160,30 @@ export function ToastProvider({ children, closeButtonAriaLabel, historyLimit = 5
   return (
     <ToastContext value={api}>
       <HistoryContext value={historyApi}>{children}</HistoryContext>
+      {/*
+        Two live regions that are always on the page, so screen readers announce every toast:
+        a region added together with its text is often not announced. Errors interrupt (alert),
+        the rest wait for a pause (status). The visible toasts are not live regions, so nothing
+        is read twice.
+      */}
+      <div className="trazos-toast-live" role="status" aria-live="polite">
+        {toasts
+          .filter((toast) => toast.type !== 'error')
+          .map((toast) => (
+            <p key={toast.id}>{announcement(toast)}</p>
+          ))}
+      </div>
+      <div className="trazos-toast-live" role="alert" aria-live="assertive">
+        {toasts
+          .filter((toast) => toast.type === 'error')
+          .map((toast) => (
+            <p key={toast.id}>{announcement(toast)}</p>
+          ))}
+      </div>
       <div className="trazos-toast-container">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            role={toast.type === 'error' ? 'alert' : 'status'}
-            aria-atomic="true"
             className={cx('trazos-toast', `trazos-toast-${toast.type}`, toast.exiting && 'trazos-toast-exit')}
           >
             <div className="trazos-toast-icon">

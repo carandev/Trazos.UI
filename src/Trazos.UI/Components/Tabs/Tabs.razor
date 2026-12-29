@@ -5,8 +5,8 @@
         @ChildContent
     </div>
 
-    <div class="trazos-tabs trazos-tabs-@VariantClass @Class" @attributes="AdditionalAttributes">
-        <div class="trazos-tabs-nav" role="tablist">
+    <div class="trazos-tabs trazos-tabs-@VariantClass @OverflowClass @Class" @attributes="AdditionalAttributes">
+        <div class="trazos-tabs-nav" id="@NavId" role="tablist">
             @for (int i = 0; i < _tabs.Count; i++)
             {
                 var tab = _tabs[i];

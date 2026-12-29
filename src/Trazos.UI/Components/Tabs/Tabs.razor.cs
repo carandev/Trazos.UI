@@ -6,10 +6,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.JSInterop;
+using Trazos.UI.Internal;
 
 namespace Trazos.UI.Components;
 
-public partial class Tabs : ComponentBase, IDisposable
+public partial class Tabs : ComponentBase, IAsyncDisposable
 {
     private readonly List<TabItem> _tabs = [];
     private readonly string _id = "trazos-tabs-" + Guid.NewGuid().ToString("N")[..8];
@@ -21,6 +23,11 @@ public partial class Tabs : ComponentBase, IDisposable
     private bool _hasInitializedParams;
     private string? _lastParentActiveKey;
     private bool _disposed;
+    private bool _defaultsApplied;
+
+    /// <summary>The tab last scrolled into view with <see cref="TabsOverflow.Scroll"/>; -1 before the first.</summary>
+    private int _scrolledIndex = -1;
+    private IJSObjectReference? _module;
 
     // Resolved only with BindToQuery, so tabs keep rendering without a NavigationManager
     // (static HtmlRenderer, emails).
@@ -29,8 +36,31 @@ public partial class Tabs : ComponentBase, IDisposable
 
     private NavigationManager Navigation => TrazosServices.GetRequiredService<NavigationManager>();
 
+    /// <summary>
+    /// Applies the app-wide default of <see cref="TrazosUIOptions.TabsOverflow"/> before the first
+    /// parameters, so an explicit <see cref="Overflow"/> always wins.
+    /// </summary>
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (!_defaultsApplied)
+        {
+            _defaultsApplied = true;
+            Overflow = TrazosServices.GetService<TrazosUIOptions>()?.TabsOverflow ?? TabsOverflow.Wrap;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
     [Parameter]
     public TabsVariant Variant { get; set; } = TabsVariant.Underline;
+
+    /// <summary>
+    /// What the row of buttons does when it does not fit: <see cref="TabsOverflow.Wrap"/> onto more rows, or
+    /// <see cref="TabsOverflow.Scroll"/> sideways on one row, with the active tab kept in view.
+    /// Defaults to <see cref="TrazosUIOptions.TabsOverflow"/>.
+    /// </summary>
+    [Parameter]
+    public TabsOverflow Overflow { get; set; }
 
     [Parameter]
     public int ActiveIndex { get; set; } = 0;
@@ -90,6 +120,11 @@ public partial class Tabs : ComponentBase, IDisposable
             return _tabs.FirstOrDefault();
         }
     }
+
+    /// <summary>Id of the row of buttons, the element scrolled with <see cref="TabsOverflow.Scroll"/>.</summary>
+    private string NavId => $"{_id}-nav";
+
+    private string? OverflowClass => Overflow == TabsOverflow.Scroll ? "trazos-tabs-scroll" : null;
 
     private string VariantClass => Variant switch
     {
@@ -172,6 +207,8 @@ public partial class Tabs : ComponentBase, IDisposable
     /// </summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await ScrollActiveIntoViewAsync();
+
         if (!BindToQuery || _queryApplied || _tabs.Count == 0) return;
         _queryApplied = true;
 
@@ -180,6 +217,33 @@ public partial class Tabs : ComponentBase, IDisposable
 
         await ApplySelectionAsync(resolved.Value);
         StateHasChanged();
+    }
+
+    /// <summary>
+    /// With <see cref="TabsOverflow.Scroll"/>, scrolls the row so the active tab is in view, once per change
+    /// of tab. Only the row moves, never the page. Best effort: without JavaScript nothing happens.
+    /// </summary>
+    private async Task ScrollActiveIntoViewAsync()
+    {
+        var active = ActiveTab is { } tab ? _tabs.IndexOf(tab) : -1;
+        if (Overflow != TabsOverflow.Scroll || active < 0 || active == _scrolledIndex) return;
+        _scrolledIndex = active;
+
+        try
+        {
+            if (_module is null)
+            {
+                // Resolved lazily: a static HtmlRenderer (emails, reports) has no JS runtime.
+                if (TrazosServices.GetService<IJSRuntime>() is not { } js) return;
+                _module = await TrazosModule.ImportAsync(js);
+            }
+
+            await _module.InvokeVoidAsync("scrollActiveTabIntoView", NavId);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
+        {
+            // Best effort: ignore prerendering, a gone circuit, an unconfigured test JS runtime, or a script error.
+        }
     }
 
     private async Task SelectTabAsync(TabItem tab, int index)
@@ -330,13 +394,23 @@ public partial class Tabs : ComponentBase, IDisposable
     private string GetActiveHeaderId() => ActiveTab != null ? GetTabHeaderId(ActiveTab, _tabs.IndexOf(ActiveTab)) : string.Empty;
     private string GetActivePanelId() => ActiveTab != null ? GetTabPanelId(ActiveTab, _tabs.IndexOf(ActiveTab)) : string.Empty;
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
         _disposed = true;
         if (_listensToLocation)
         {
             Navigation.LocationChanged -= HandleLocationChanged;
             _listensToLocation = false;
+        }
+
+        if (_module is null) return;
+
+        try
+        {
+            await _module.DisposeAsync();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
+        {
         }
     }
 

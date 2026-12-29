@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import type { ComponentPropsWithRef, ReactNode, TouchEvent } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode, Ref, TouchEvent } from 'react';
 import { cx } from '../../internal/cx';
 import { useBodyScrollLock } from '../../internal/useBodyScrollLock';
 import { useFocusTrap } from '../../internal/useFocusTrap';
@@ -12,7 +12,12 @@ const BODY_CLASS = 'trazos-drawer-open';
 /** Horizontal swipe distance, in pixels, that opens the drawer from the touch area. */
 const SWIPE_OPEN_THRESHOLD = 100;
 
-export interface DrawerProps extends Omit<ComponentPropsWithRef<'aside'>, 'title'> {
+/**
+ * The panel is a `div`, since a dialog role is not allowed on an `aside`. Its ref stays an
+ * `HTMLElement`, as when it was an `aside`.
+ */
+export interface DrawerProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {
+  ref?: Ref<HTMLElement>;
   /** Controlled open state (Razor `@bind-IsOpen`). */
   open?: boolean;
   /** Initial open state when uncontrolled. */
@@ -60,7 +65,12 @@ export function Drawer({
   };
 
   useBodyScrollLock(isOpen, BODY_CLASS);
-  const asideRef = useFocusTrap<HTMLElement>(isOpen, { onEscape: close, forwardedRef: ref });
+  const asideRef = useFocusTrap<HTMLElement>(isOpen, {
+    onEscape: close,
+    forwardedRef: ref,
+    // The panel turns visible as it opens; its children are still hidden for a frame. Same as Razor.
+    initialFocus: 'container',
+  });
 
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     const touch = event.touches[0];
@@ -92,13 +102,15 @@ export function Drawer({
         <div className="trazos-drawer-overlay" onClick={close} />
       )}
 
-      <aside
+      <div
+        role={isOpen ? 'dialog' : undefined}
+        aria-modal={isOpen ? true : undefined}
         aria-labelledby={header == null && hasTitle ? titleId : undefined}
         tabIndex={-1}
         {...rest}
         ref={asideRef}
         className={cx('trazos-drawer', isOpen && 'trazos-drawer-is-open', className)}
-        aria-hidden={!isOpen}
+        aria-hidden={isOpen ? undefined : true}
         inert={!isOpen}
       >
         <div className="trazos-drawer-header">
@@ -132,7 +144,7 @@ export function Drawer({
         </div>
 
         <div className="trazos-drawer-body">{children}</div>
-      </aside>
+      </div>
     </div>
   );
 }

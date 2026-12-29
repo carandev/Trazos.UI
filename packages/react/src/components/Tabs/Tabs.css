@@ -145,6 +145,41 @@
     padding: 1.5rem;
 }
 
+/* Overflow: Scroll. The buttons stay on one row that scrolls sideways, instead of wrapping
+   onto more rows on phones. The row clips what passes its bottom edge, so the line under
+   the buttons becomes an inset shadow: the active button's own line paints over it. */
+.trazos-tabs-scroll > .trazos-tabs-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+}
+
+.trazos-tabs-scroll > .trazos-tabs-nav > .trazos-tab-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    /* Not "all": the active tab turns bold, and a width that grows over 0.15s would be
+       measured too early when the row scrolls it into view. */
+    transition-property: color, background-color, border-color, box-shadow;
+}
+
+.trazos-tabs-scroll.trazos-tabs-underline > .trazos-tabs-nav {
+    border-bottom: none;
+    box-shadow: inset 0 -2px 0 var(--trazos-border);
+}
+
+.trazos-tabs-scroll.trazos-tabs-contained > .trazos-tabs-nav {
+    border-bottom: none;
+    box-shadow: inset 0 -1px 0 var(--trazos-border);
+}
+
+.trazos-tabs-scroll.trazos-tabs-underline > .trazos-tabs-nav > .trazos-tab-btn,
+.trazos-tabs-scroll.trazos-tabs-contained > .trazos-tabs-nav > .trazos-tab-btn {
+    margin-bottom: 0;
+}
+
 /* Shared elements */
 .trazos-tab-icon {
     display: inline-flex;
