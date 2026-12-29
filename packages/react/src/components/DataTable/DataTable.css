@@ -91,18 +91,6 @@
     border-bottom: 1px solid var(--trazos-divider);
 }
 
-.trazos-table-stacked-always .trazos-table-group,
-.trazos-table-stacked-always .trazos-table-group-cell {
-    display: block;
-}
-
-@media (max-width: 40rem) {
-    .trazos-table-stacked-breakpoint .trazos-table-group,
-    .trazos-table-stacked-breakpoint .trazos-table-group-cell {
-        display: block;
-    }
-}
-
 /* Footer / totals row. */
 .trazos-table-foot {
     background-color: var(--trazos-surface-muted);
@@ -205,8 +193,47 @@
    STACKED (LABEL / VALUE) MODE
    ======================================== */
 
+/* Auto stacks by the width of the table, with a container query. A container
+   query cannot style the container itself, so in Auto the frame is drawn by an
+   inner .trazos-table-frame, which the query can take away. */
 .trazos-table-wrapper.trazos-table-stacked-auto {
     container-type: inline-size;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+}
+
+.trazos-table-stacked-auto > .trazos-table-frame {
+    background: var(--trazos-surface);
+    border: 1.5px solid var(--trazos-border);
+    border-radius: 20px 24px 18px 22px / 22px 18px 24px 20px;
+    box-shadow: 2px 3px 0px rgb(var(--trazos-shadow-rgb) / calc(0.04 * var(--trazos-shadow-strength))), 0 6px 20px -4px rgb(var(--trazos-shadow-warm-rgb) / calc(0.05 * var(--trazos-shadow-strength)));
+    overflow: hidden;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Each row becomes a card: the frame of the table goes away and every row,
+   the totals and an empty or loading state get their own sketch border. */
+.trazos-table-wrapper.trazos-table-stacked-always {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-toolbar {
+    padding: 0 0 0.75rem;
+    border-bottom: none;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-pagination {
+    padding: 0.75rem 0 0;
+    border-top: none;
 }
 
 .trazos-table-wrapper.trazos-table-stacked-always .trazos-table-container {
@@ -230,6 +257,7 @@
     border: 0;
 }
 
+/* With sortable columns the header stays, as a bar of sort buttons above the cards. */
 .trazos-table-wrapper.trazos-table-stacked-always .trazos-table-head.trazos-table-head-sortable {
     position: static;
     width: auto;
@@ -238,7 +266,10 @@
     clip: auto;
     white-space: normal;
     display: block;
-    border-bottom: 1.5px solid var(--trazos-border-soft);
+    margin-bottom: 0.75rem;
+    background: var(--trazos-surface-muted);
+    border: 1.5px solid var(--trazos-border-soft);
+    border-radius: 14px 17px 13px 16px / 16px 13px 17px 14px;
 }
 
 .trazos-table-wrapper.trazos-table-stacked-always .trazos-table-head tr {
@@ -246,7 +277,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 0.75rem;
-    padding: 0.625rem 1rem;
+    padding: 0.5rem 1rem;
 }
 
 .trazos-table-wrapper.trazos-table-stacked-always .trazos-table-head th {
@@ -258,14 +289,58 @@
     display: none;
 }
 
-.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-row {
-    display: block;
-    padding: 0.75rem 1rem;
-    border-bottom: 1.5px solid var(--trazos-border-soft);
+/* A plain header is not a sort button: in the bar it stays for screen readers only. */
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-head.trazos-table-head-sortable th:not(.trazos-sort-header) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
 }
 
-.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-row:last-child {
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-group,
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-group-cell {
+    display: block;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-group-cell {
+    padding: 0.75rem 0.25rem 0.5rem;
+    background: transparent;
     border-bottom: none;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-row,
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-row-empty,
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-loading-row {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--trazos-surface);
+    border: 1.5px solid var(--trazos-border);
+    border-radius: 16px 20px 15px 18px / 18px 15px 20px 16px;
+    box-shadow: 2px 3px 0px rgb(var(--trazos-shadow-rgb) / calc(0.04 * var(--trazos-shadow-strength))), 0 6px 20px -4px rgb(var(--trazos-shadow-warm-rgb) / calc(0.05 * var(--trazos-shadow-strength)));
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-row:last-child,
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-loading-row:last-child {
+    margin-bottom: 0;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-row:hover {
+    background-color: var(--trazos-surface);
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-row.trazos-table-row-interactive:hover {
+    border-color: var(--trazos-border-strong);
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-row.trazos-table-row-interactive:focus-visible {
+    background-color: var(--trazos-surface);
+    border-color: var(--trazos-focus);
+    box-shadow: 0 0 0 3px var(--trazos-focus-ring);
 }
 
 .trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body td {
@@ -295,7 +370,30 @@
     flex-shrink: 0;
 }
 
+/* TableCell StackedTitle: the heading of the card, first and without its label. */
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body td.trazos-table-cell-title {
+    order: -1;
+    display: block;
+    padding: 0 0 0.5rem;
+    margin-bottom: 0.125rem;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+    border-bottom: 1px solid var(--trazos-divider);
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body td.trazos-table-cell-title::before {
+    content: none;
+}
+
+/* TableCell HideWhenStacked: a secondary column the card leaves out. */
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body td.trazos-table-cell-hide-stacked {
+    display: none;
+}
+
+/* The row actions are the foot of the card, under the line of the last cell. */
 .trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body .trazos-table-actions {
+    order: 1;
     display: flex;
     justify-content: flex-end;
     width: 100%;
@@ -303,14 +401,8 @@
     box-shadow: none;
     background: transparent;
     padding: 0.625rem 0 0;
-    margin-top: 0.25rem;
-    border-top: 1px solid var(--trazos-divider);
+    border-top: none;
     border-bottom: none;
-}
-
-.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-body .trazos-table-row-empty,
-.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-loading-row {
-    display: block;
 }
 
 .trazos-table-wrapper.trazos-table-stacked-always .trazos-table-empty,
@@ -318,6 +410,17 @@
     display: block;
     text-align: center;
     border-bottom: none;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-empty {
+    padding: 1.5rem 0.5rem !important;
+}
+
+.trazos-table-wrapper.trazos-table-stacked-always .trazos-table-foot {
+    margin-top: 0.75rem;
+    background: var(--trazos-surface-muted);
+    border: 1.5px solid var(--trazos-border-soft);
+    border-radius: 16px 20px 15px 18px / 18px 15px 20px 16px;
 }
 
 .trazos-table-wrapper.trazos-table-stacked-always .trazos-table-foot tr {
@@ -347,6 +450,26 @@
 }
 
 @media (max-width: 40rem) {
+    /* Each row becomes a card: the frame of the table goes away and every row,
+       the totals and an empty or loading state get their own sketch border. */
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-toolbar {
+        padding: 0 0 0.75rem;
+        border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-pagination {
+        padding: 0.75rem 0 0;
+        border-top: none;
+    }
+
     .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-container {
         overflow-x: visible;
     }
@@ -368,6 +491,7 @@
         border: 0;
     }
 
+    /* With sortable columns the header stays, as a bar of sort buttons above the cards. */
     .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-head.trazos-table-head-sortable {
         position: static;
         width: auto;
@@ -376,7 +500,10 @@
         clip: auto;
         white-space: normal;
         display: block;
-        border-bottom: 1.5px solid var(--trazos-border-soft);
+        margin-bottom: 0.75rem;
+        background: var(--trazos-surface-muted);
+        border: 1.5px solid var(--trazos-border-soft);
+        border-radius: 14px 17px 13px 16px / 16px 13px 17px 14px;
     }
 
     .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-head tr {
@@ -384,7 +511,7 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 0.25rem 0.75rem;
-        padding: 0.625rem 1rem;
+        padding: 0.5rem 1rem;
     }
 
     .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-head th {
@@ -396,14 +523,58 @@
         display: none;
     }
 
-    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-row {
-        display: block;
-        padding: 0.75rem 1rem;
-        border-bottom: 1.5px solid var(--trazos-border-soft);
+    /* A plain header is not a sort button: in the bar it stays for screen readers only. */
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-head.trazos-table-head-sortable th:not(.trazos-sort-header) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
     }
 
-    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-row:last-child {
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-group,
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-group-cell {
+        display: block;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-group-cell {
+        padding: 0.75rem 0.25rem 0.5rem;
+        background: transparent;
         border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-row,
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-row-empty,
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-loading-row {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 0.75rem;
+        padding: 0.75rem 1rem;
+        background: var(--trazos-surface);
+        border: 1.5px solid var(--trazos-border);
+        border-radius: 16px 20px 15px 18px / 18px 15px 20px 16px;
+        box-shadow: 2px 3px 0px rgb(var(--trazos-shadow-rgb) / calc(0.04 * var(--trazos-shadow-strength))), 0 6px 20px -4px rgb(var(--trazos-shadow-warm-rgb) / calc(0.05 * var(--trazos-shadow-strength)));
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-row:last-child,
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-loading-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-row:hover {
+        background-color: var(--trazos-surface);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-row.trazos-table-row-interactive:hover {
+        border-color: var(--trazos-border-strong);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-row.trazos-table-row-interactive:focus-visible {
+        background-color: var(--trazos-surface);
+        border-color: var(--trazos-focus);
+        box-shadow: 0 0 0 3px var(--trazos-focus-ring);
     }
 
     .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body td {
@@ -433,7 +604,30 @@
         flex-shrink: 0;
     }
 
+    /* TableCell StackedTitle: the heading of the card, first and without its label. */
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body td.trazos-table-cell-title {
+        order: -1;
+        display: block;
+        padding: 0 0 0.5rem;
+        margin-bottom: 0.125rem;
+        font-size: 1rem;
+        font-weight: 700;
+        text-align: left;
+        border-bottom: 1px solid var(--trazos-divider);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body td.trazos-table-cell-title::before {
+        content: none;
+    }
+
+    /* TableCell HideWhenStacked: a secondary column the card leaves out. */
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body td.trazos-table-cell-hide-stacked {
+        display: none;
+    }
+
+    /* The row actions are the foot of the card, under the line of the last cell. */
     .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body .trazos-table-actions {
+        order: 1;
         display: flex;
         justify-content: flex-end;
         width: 100%;
@@ -441,14 +635,8 @@
         box-shadow: none;
         background: transparent;
         padding: 0.625rem 0 0;
-        margin-top: 0.25rem;
-        border-top: 1px solid var(--trazos-divider);
+        border-top: none;
         border-bottom: none;
-    }
-
-    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-body .trazos-table-row-empty,
-    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-loading-row {
-        display: block;
     }
 
     .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-empty,
@@ -456,6 +644,17 @@
         display: block;
         text-align: center;
         border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-empty {
+        padding: 1.5rem 0.5rem !important;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-foot {
+        margin-top: 0.75rem;
+        background: var(--trazos-surface-muted);
+        border: 1.5px solid var(--trazos-border-soft);
+        border-radius: 16px 20px 15px 18px / 18px 15px 20px 16px;
     }
 
     .trazos-table-wrapper.trazos-table-stacked-breakpoint .trazos-table-foot tr {
@@ -486,6 +685,26 @@
 }
 
 @container (max-width: 35rem) {
+    /* Each row becomes a card: the frame of the table goes away and every row,
+       the totals and an empty or loading state get their own sketch border. */
+    .trazos-table-stacked-auto > .trazos-table-frame {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-toolbar {
+        padding: 0 0 0.75rem;
+        border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-pagination {
+        padding: 0.75rem 0 0;
+        border-top: none;
+    }
+
     .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-container {
         overflow-x: visible;
     }
@@ -507,6 +726,7 @@
         border: 0;
     }
 
+    /* With sortable columns the header stays, as a bar of sort buttons above the cards. */
     .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head.trazos-table-head-sortable {
         position: static;
         width: auto;
@@ -515,7 +735,10 @@
         clip: auto;
         white-space: normal;
         display: block;
-        border-bottom: 1.5px solid var(--trazos-border-soft);
+        margin-bottom: 0.75rem;
+        background: var(--trazos-surface-muted);
+        border: 1.5px solid var(--trazos-border-soft);
+        border-radius: 14px 17px 13px 16px / 16px 13px 17px 14px;
     }
 
     .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head tr {
@@ -523,7 +746,7 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 0.25rem 0.75rem;
-        padding: 0.625rem 1rem;
+        padding: 0.5rem 1rem;
     }
 
     .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head th {
@@ -535,19 +758,58 @@
         display: none;
     }
 
-    .trazos-table-stacked-auto .trazos-table-group,
-    .trazos-table-stacked-auto .trazos-table-group-cell {
+    /* A plain header is not a sort button: in the bar it stays for screen readers only. */
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head.trazos-table-head-sortable th:not(.trazos-sort-header) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-group,
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-group-cell {
         display: block;
     }
 
-    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row {
-        display: block;
-        padding: 0.75rem 1rem;
-        border-bottom: 1.5px solid var(--trazos-border-soft);
-    }
-
-    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row:last-child {
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-group-cell {
+        padding: 0.75rem 0.25rem 0.5rem;
+        background: transparent;
         border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row,
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row-empty,
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-loading-row {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 0.75rem;
+        padding: 0.75rem 1rem;
+        background: var(--trazos-surface);
+        border: 1.5px solid var(--trazos-border);
+        border-radius: 16px 20px 15px 18px / 18px 15px 20px 16px;
+        box-shadow: 2px 3px 0px rgb(var(--trazos-shadow-rgb) / calc(0.04 * var(--trazos-shadow-strength))), 0 6px 20px -4px rgb(var(--trazos-shadow-warm-rgb) / calc(0.05 * var(--trazos-shadow-strength)));
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row:last-child,
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-loading-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row:hover {
+        background-color: var(--trazos-surface);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row.trazos-table-row-interactive:hover {
+        border-color: var(--trazos-border-strong);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row.trazos-table-row-interactive:focus-visible {
+        background-color: var(--trazos-surface);
+        border-color: var(--trazos-focus);
+        box-shadow: 0 0 0 3px var(--trazos-focus-ring);
     }
 
     .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td {
@@ -577,7 +839,30 @@
         flex-shrink: 0;
     }
 
+    /* TableCell StackedTitle: the heading of the card, first and without its label. */
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td.trazos-table-cell-title {
+        order: -1;
+        display: block;
+        padding: 0 0 0.5rem;
+        margin-bottom: 0.125rem;
+        font-size: 1rem;
+        font-weight: 700;
+        text-align: left;
+        border-bottom: 1px solid var(--trazos-divider);
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td.trazos-table-cell-title::before {
+        content: none;
+    }
+
+    /* TableCell HideWhenStacked: a secondary column the card leaves out. */
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td.trazos-table-cell-hide-stacked {
+        display: none;
+    }
+
+    /* The row actions are the foot of the card, under the line of the last cell. */
     .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body .trazos-table-actions {
+        order: 1;
         display: flex;
         justify-content: flex-end;
         width: 100%;
@@ -585,14 +870,8 @@
         box-shadow: none;
         background: transparent;
         padding: 0.625rem 0 0;
-        margin-top: 0.25rem;
-        border-top: 1px solid var(--trazos-divider);
+        border-top: none;
         border-bottom: none;
-    }
-
-    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body .trazos-table-row-empty,
-    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-loading-row {
-        display: block;
     }
 
     .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-empty,
@@ -600,6 +879,17 @@
         display: block;
         text-align: center;
         border-bottom: none;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-empty {
+        padding: 1.5rem 0.5rem !important;
+    }
+
+    .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-foot {
+        margin-top: 0.75rem;
+        background: var(--trazos-surface-muted);
+        border: 1.5px solid var(--trazos-border-soft);
+        border-radius: 16px 20px 15px 18px / 18px 15px 20px 16px;
     }
 
     .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-foot tr {
@@ -629,8 +919,29 @@
     }
 }
 
+/* Browsers without container queries (Safari 12-15) stack Auto by the width of the screen. */
 @supports not (container-type: inline-size) {
     @media (max-width: 35rem) {
+        /* Each row becomes a card: the frame of the table goes away and every row,
+           the totals and an empty or loading state get their own sketch border. */
+        .trazos-table-stacked-auto > .trazos-table-frame {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: visible;
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-toolbar {
+            padding: 0 0 0.75rem;
+            border-bottom: none;
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-pagination {
+            padding: 0.75rem 0 0;
+            border-top: none;
+        }
+
         .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-container {
             overflow-x: visible;
         }
@@ -652,6 +963,7 @@
             border: 0;
         }
 
+        /* With sortable columns the header stays, as a bar of sort buttons above the cards. */
         .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head.trazos-table-head-sortable {
             position: static;
             width: auto;
@@ -660,7 +972,10 @@
             clip: auto;
             white-space: normal;
             display: block;
-            border-bottom: 1.5px solid var(--trazos-border-soft);
+            margin-bottom: 0.75rem;
+            background: var(--trazos-surface-muted);
+            border: 1.5px solid var(--trazos-border-soft);
+            border-radius: 14px 17px 13px 16px / 16px 13px 17px 14px;
         }
 
         .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head tr {
@@ -668,7 +983,7 @@
             flex-wrap: wrap;
             align-items: center;
             gap: 0.25rem 0.75rem;
-            padding: 0.625rem 1rem;
+            padding: 0.5rem 1rem;
         }
 
         .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head th {
@@ -680,19 +995,58 @@
             display: none;
         }
 
-        .trazos-table-stacked-auto .trazos-table-group,
-        .trazos-table-stacked-auto .trazos-table-group-cell {
+        /* A plain header is not a sort button: in the bar it stays for screen readers only. */
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-head.trazos-table-head-sortable th:not(.trazos-sort-header) {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-group,
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-group-cell {
             display: block;
         }
 
-        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row {
-            display: block;
-            padding: 0.75rem 1rem;
-            border-bottom: 1.5px solid var(--trazos-border-soft);
-        }
-
-        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row:last-child {
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-group-cell {
+            padding: 0.75rem 0.25rem 0.5rem;
+            background: transparent;
             border-bottom: none;
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row,
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row-empty,
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-loading-row {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--trazos-surface);
+            border: 1.5px solid var(--trazos-border);
+            border-radius: 16px 20px 15px 18px / 18px 15px 20px 16px;
+            box-shadow: 2px 3px 0px rgb(var(--trazos-shadow-rgb) / calc(0.04 * var(--trazos-shadow-strength))), 0 6px 20px -4px rgb(var(--trazos-shadow-warm-rgb) / calc(0.05 * var(--trazos-shadow-strength)));
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row:last-child,
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-loading-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row:hover {
+            background-color: var(--trazos-surface);
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row.trazos-table-row-interactive:hover {
+            border-color: var(--trazos-border-strong);
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-row.trazos-table-row-interactive:focus-visible {
+            background-color: var(--trazos-surface);
+            border-color: var(--trazos-focus);
+            box-shadow: 0 0 0 3px var(--trazos-focus-ring);
         }
 
         .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td {
@@ -722,7 +1076,30 @@
             flex-shrink: 0;
         }
 
+        /* TableCell StackedTitle: the heading of the card, first and without its label. */
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td.trazos-table-cell-title {
+            order: -1;
+            display: block;
+            padding: 0 0 0.5rem;
+            margin-bottom: 0.125rem;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: left;
+            border-bottom: 1px solid var(--trazos-divider);
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td.trazos-table-cell-title::before {
+            content: none;
+        }
+
+        /* TableCell HideWhenStacked: a secondary column the card leaves out. */
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body td.trazos-table-cell-hide-stacked {
+            display: none;
+        }
+
+        /* The row actions are the foot of the card, under the line of the last cell. */
         .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body .trazos-table-actions {
+            order: 1;
             display: flex;
             justify-content: flex-end;
             width: 100%;
@@ -730,14 +1107,8 @@
             box-shadow: none;
             background: transparent;
             padding: 0.625rem 0 0;
-            margin-top: 0.25rem;
-            border-top: 1px solid var(--trazos-divider);
+            border-top: none;
             border-bottom: none;
-        }
-
-        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-body .trazos-table-row-empty,
-        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-loading-row {
-            display: block;
         }
 
         .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-empty,
@@ -745,6 +1116,17 @@
             display: block;
             text-align: center;
             border-bottom: none;
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-empty {
+            padding: 1.5rem 0.5rem !important;
+        }
+
+        .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-foot {
+            margin-top: 0.75rem;
+            background: var(--trazos-surface-muted);
+            border: 1.5px solid var(--trazos-border-soft);
+            border-radius: 16px 20px 15px 18px / 18px 15px 20px 16px;
         }
 
         .trazos-table-wrapper.trazos-table-stacked-auto .trazos-table-foot tr {

@@ -25,7 +25,9 @@ body {
 
 .pg-layout {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  /* minmax(0, 1fr): the main column may shrink below its content, so a wide
+     table scrolls or turns into cards instead of widening the page. */
+  grid-template-columns: 260px minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -160,7 +162,7 @@ body {
 
 @media (max-width: 760px) {
   .pg-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pg-sidebar {

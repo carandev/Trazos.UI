@@ -1,3 +1,6 @@
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Components.Web;
 using Trazos.UI.Components;
 using Trazos.UI.Tests.Fixtures;
@@ -314,7 +317,115 @@ public class DataTableTests : BunitContext
         var css = File.ReadAllText(RepoPaths.File("src/Trazos.UI/Components/Table/DataTable.razor.css"));
         Assert.DoesNotContain(":has(", css);
         Assert.Contains(".trazos-table-head.trazos-table-head-sortable", css);
-        Assert.Contains(".trazos-table-body .trazos-table-row-empty", css);
+        Assert.Contains(".trazos-table-stacked-always .trazos-table-row-empty", css);
         Assert.Matches(@"@supports not \(container-type: inline-size\)\s*\{\s*@media \(max-width: 35rem\)", css);
+    }
+
+    private static readonly RenderFragment<string> CardRow = item => b =>
+    {
+        b.OpenComponent<TableCell>(0);
+        b.AddAttribute(1, nameof(TableCell.HideWhenStacked), true);
+        b.AddAttribute(2, nameof(TableCell.ChildContent), (RenderFragment)(c => c.AddContent(0, item.Length)));
+        b.CloseComponent();
+        b.OpenComponent<TableCell>(3);
+        b.AddAttribute(4, nameof(TableCell.StackedTitle), true);
+        b.AddAttribute(5, nameof(TableCell.ChildContent), (RenderFragment)(c => c.AddContent(0, item)));
+        b.CloseComponent();
+    };
+
+    private IRenderedComponent<DataTable<string>> RenderCards(TableStackedMode? stacked = null)
+    {
+        Action<ComponentParameterCollectionBuilder<DataTable<string>>> build = p =>
+        {
+            p.Add(x => x.Items, new[] { "Ada", "Grace" })
+             .Add(x => x.TableHeader, h => h.AddMarkupContent(0, "<th>Code</th><th>Name</th>"))
+             .Add(x => x.RowTemplate, CardRow);
+            if (stacked is { } mode)
+            {
+                p.Add(x => x.Stacked, mode);
+            }
+        };
+        return Render(build);
+    }
+
+    [Fact]
+    public void Takes_the_stacked_mode_of_TrazosUIOptions()
+    {
+        Services.AddSingleton(new TrazosUIOptions { TableStacked = TableStackedMode.Auto });
+
+        var cut = RenderCards();
+
+        Assert.Contains("trazos-table-stacked-auto", cut.Find(".trazos-table-wrapper").ClassList);
+        Assert.Equal("Code", cut.Find("tbody td").GetAttribute("data-label"));
+    }
+
+    [Fact]
+    public void A_table_sets_its_own_stacked_mode_over_TrazosUIOptions()
+    {
+        Services.AddSingleton(new TrazosUIOptions { TableStacked = TableStackedMode.Auto });
+
+        var cut = RenderCards(TableStackedMode.Never);
+
+        Assert.DoesNotContain("trazos-table-stacked", cut.Find(".trazos-table-wrapper").ClassList);
+    }
+
+    [Fact]
+    public void Tables_stay_tables_without_TrazosUIOptions()
+    {
+        var cut = RenderCards();
+
+        Assert.DoesNotContain("trazos-table-stacked", cut.Find(".trazos-table-wrapper").ClassList);
+    }
+
+    [Theory]
+    [InlineData(TableStackedMode.Auto, true)]
+    [InlineData(TableStackedMode.Never, false)]
+    [InlineData(TableStackedMode.Always, false)]
+    [InlineData(TableStackedMode.BelowBreakpoint, false)]
+    public void Only_Auto_draws_its_frame_on_an_inner_element(TableStackedMode mode, bool framed)
+    {
+        // A container query cannot style its container, so Auto needs an inner frame to take away.
+        var cut = RenderCards(mode);
+
+        var first = cut.Find(".trazos-table-wrapper").FirstElementChild!;
+        Assert.Equal(framed, first.ClassList.Contains("trazos-table-frame"));
+        var container = framed ? first.FirstElementChild! : first;
+        Assert.Contains("trazos-table-container", container.ClassList);
+    }
+
+    [Fact]
+    public void TableCell_marks_the_title_of_the_card_and_the_cells_it_leaves_out()
+    {
+        var cells = RenderCards(TableStackedMode.Auto).FindAll("tbody tr.trazos-table-row")[0].QuerySelectorAll("td");
+
+        Assert.Contains("trazos-table-cell-hide-stacked", cells[0].ClassList);
+        Assert.Contains("trazos-table-cell-title", cells[1].ClassList);
+        Assert.Equal("Name", cells[1].GetAttribute("data-label"));
+    }
+
+    [Theory]
+    [InlineData(".trazos-table-wrapper.trazos-table-stacked-always")]
+    [InlineData(".trazos-table-wrapper.trazos-table-stacked-breakpoint")]
+    [InlineData(".trazos-table-wrapper.trazos-table-stacked-auto")]
+    public void Stacked_CSS_turns_each_row_into_a_card(string prefix)
+    {
+        var css = File.ReadAllText(RepoPaths.File("src/Trazos.UI/Components/Table/DataTable.razor.css"));
+
+        Assert.Contains($"{prefix} .trazos-table-row,", css);
+        // The title and hidden cells come from TableCell, a child component, so they need ::deep.
+        Assert.Matches($@"{Regex.Escape(prefix)} \.trazos-table-body ::deep td\.trazos-table-cell-title \{{\s*order: -1;", css);
+        Assert.Matches($@"{Regex.Escape(prefix)} \.trazos-table-body ::deep td\.trazos-table-cell-hide-stacked \{{\s*display: none;", css);
+        Assert.Matches($@"{Regex.Escape(prefix)} \.trazos-table-body \.trazos-table-actions \{{\s*order: 1;", css);
+    }
+
+    [Fact]
+    public void Stacked_CSS_takes_away_the_inner_frame_of_Auto_and_has_a_fallback_without_container_queries()
+    {
+        var css = File.ReadAllText(RepoPaths.File("src/Trazos.UI/Components/Table/DataTable.razor.css"));
+
+        var query = css[css.IndexOf("@container (max-width: 35rem)", StringComparison.Ordinal)..];
+        Assert.Matches(@"\.trazos-table-stacked-auto > \.trazos-table-frame \{\s*background: transparent;\s*border: none;", query);
+        var fallback = css[css.IndexOf("@supports not (container-type: inline-size)", StringComparison.Ordinal)..];
+        Assert.Contains(".trazos-table-stacked-auto > .trazos-table-frame", fallback);
     }
 }

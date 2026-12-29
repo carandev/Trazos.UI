@@ -24,6 +24,21 @@
     [Parameter]
     public string? Label { get; set; }
 
+    /// <summary>
+    /// Makes this cell the title of the card when the table stacks its rows: it goes first,
+    /// larger and without its label. Use it for the column that names the row, such as the
+    /// employee or the order number. It has no effect while the table is a table.
+    /// </summary>
+    [Parameter]
+    public bool StackedTitle { get; set; }
+
+    /// <summary>
+    /// Leaves this cell out of the card when the table stacks its rows, for a secondary
+    /// column that would make a long card on a phone. The column still shows as a table.
+    /// </summary>
+    [Parameter]
+    public bool HideWhenStacked { get; set; }
+
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -37,7 +52,14 @@
 
     private string? EffectiveLabel => IsStacked && !string.IsNullOrEmpty(Label) ? Label : null;
 
-    private string CssClass => string.Join(" ", new[] { AlignClass, Numeric ? "trazos-cell-numeric" : null, Class }
+    private string CssClass => string.Join(" ", new[]
+        {
+            AlignClass,
+            Numeric ? "trazos-cell-numeric" : null,
+            StackedTitle ? "trazos-table-cell-title" : null,
+            HideWhenStacked ? "trazos-table-cell-hide-stacked" : null,
+            Class,
+        }
         .Where(value => !string.IsNullOrEmpty(value)));
 
     private string AlignClass => Align switch

@@ -43,4 +43,11 @@ public class TrazosUIOptions
     /// text. Unset, components keep the texts they shipped with.
     /// </summary>
     public TrazosLocalization Localization { get; set; } = TrazosLocalization.Default();
+
+    /// <summary>
+    /// How every <see cref="Components.DataTable{TItem}"/> stacks its rows into cards when it is narrow,
+    /// unless the table sets <c>Stacked</c> itself. <see cref="Components.TableStackedMode.Auto"/> turns the rows
+    /// into cards on phones and in narrow panels. Defaults to <see cref="Components.TableStackedMode.Never"/>.
+    /// </summary>
+    public Components.TableStackedMode TableStacked { get; set; } = Components.TableStackedMode.Never;
 }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trazos.UI.Components;
 
@@ -16,7 +17,8 @@ public partial class DataTable<TItem> : IDataTableSortContext
     private bool _trazosLocalized;
 
     /// <summary>
-    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> before the first
+    /// Loads the default texts from the registered <see cref="TrazosLocalization"/> and the default
+    /// <see cref="Stacked"/> mode from <see cref="TrazosUIOptions.TableStacked"/> before the first
     /// parameters are applied, so an explicit parameter always wins.
     /// </summary>
     public override Task SetParametersAsync(ParameterView parameters)
@@ -25,8 +27,9 @@ public partial class DataTable<TItem> : IDataTableSortContext
         {
             _trazosLocalized = true;
             var localization = TrazosLocalization.Resolve(TrazosServices);
-                ActionsLabel = localization.TableActionsLabel;
-                EmptyMessage = localization.TableEmptyMessage;
+            ActionsLabel = localization.TableActionsLabel;
+            EmptyMessage = localization.TableEmptyMessage;
+            Stacked = TrazosServices.GetService<TrazosUIOptions>()?.TableStacked ?? TableStackedMode.Never;
         }
 
         return base.SetParametersAsync(parameters);
@@ -57,8 +60,8 @@ public partial class DataTable<TItem> : IDataTableSortContext
     public bool StickyLastColumn { get; set; }
 
     /// <summary>
-    /// Stacks each row into a label/value card for narrow containers and phones.
-    /// Defaults to <see cref="TableStackedMode.Never"/>.
+    /// Turns each row into a card of label/value pairs for narrow containers and phones.
+    /// Defaults to <see cref="TrazosUIOptions.TableStacked"/>, which defaults to <see cref="TableStackedMode.Never"/>.
     /// </summary>
     [Parameter]
     public TableStackedMode Stacked { get; set; } = TableStackedMode.Never;
