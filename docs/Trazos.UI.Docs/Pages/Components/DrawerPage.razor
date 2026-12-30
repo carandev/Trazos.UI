@@ -22,6 +22,7 @@
     <ul>
         <li>@L.T("Open, the panel is a modal dialog named by its title: the focus moves into it, Tab and Shift+Tab stay inside it and Escape closes it. On close, the focus goes back to the button that opened it.", "Abierto, el panel es un diálogo modal que se nombra con su título: el foco entra en él, Tab y Shift+Tab se quedan adentro y Escape lo cierra. Al cerrar, el foco vuelve al botón que lo abrió.")</li>
         <li>@L.T("Closed, nothing in it can be seen, reached with Tab or read: it is hidden once it has slid out, also on Safari before 15.5, which ignores inert.", "Cerrado, nada de él se ve, se alcanza con Tab ni se lee: se oculta en cuanto termina de salir, también en Safari antes de 15.5, que ignora inert.")</li>
+        <li>@L.T("With a custom Header, the dialog is named by Title when you give one. Use AriaLabel (ariaLabel in React) to name it yourself, for example when there is no Title. The AppShell's mobile menu is named \"Navigation menu\" (DrawerNavigationLabel in the localization).", "Con un Header propio, el diálogo se nombra con Title si lo pasas. Usa AriaLabel (ariaLabel en React) para darle tu propio nombre, por ejemplo cuando no hay Title. El menú del celular del AppShell se llama \"Menú de navegación\" (DrawerNavigationLabel en la localización).")</li>
     </ul>
 
     <ApiTable Params="Params" ReactParams="ReactParams" />
@@ -52,6 +53,7 @@
         new("ChildContent", "RenderFragment?", null, L.T("Drawer body.", "Cuerpo del panel.")),
         new("ShowCloseButton", "bool", "true", L.T("Shows the close button.", "Muestra el botón de cierre.")),
         new("CloseButtonAriaLabel", "string", "\"Cerrar menú\"", L.T("Accessible label of the close button.", "Etiqueta accesible del botón de cierre.")),
+        new("AriaLabel", "string?", "null", L.T("Accessible name of the open dialog. Without it, Title names it.", "Nombre accesible del diálogo abierto. Sin él, lo nombra Title.")),
     ];
 
     private IReadOnlyList<ApiParam> ReactParams =>
@@ -65,6 +67,7 @@
         new("children", "ReactNode", null, L.T("Drawer body.", "Cuerpo del panel.")),
         new("showCloseButton", "boolean", "true", L.T("Shows the close button.", "Muestra el botón de cierre.")),
         new("closeButtonAriaLabel", "string", "'Cerrar menú'", L.T("Accessible label of the close button.", "Etiqueta accesible del botón de cierre.")),
+        new("ariaLabel", "string", "undefined", L.T("Accessible name of the open dialog. Without it, title names it.", "Nombre accesible del diálogo abierto. Sin él, lo nombra title.")),
         new("className", "string", null, L.T("Extra CSS classes.", "Clases CSS adicionales.")),
         new("...rest", "ComponentPropsWithRef<'aside'>", null, L.T("Any other aside attribute, including ref.", "Cualquier otro atributo de aside, incluido ref.")),
     ];

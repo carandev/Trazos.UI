@@ -74,7 +74,7 @@
     </div>
 
     @* Mobile Drawer *@
-    <Drawer IsOpen="_isDrawerOpen" OnClose="CloseDrawer">
+    <Drawer IsOpen="_isDrawerOpen" OnClose="CloseDrawer" AriaLabel="@Texts.DrawerNavigationLabel">
         <Header>
             @if (DrawerHeader != null)
             {

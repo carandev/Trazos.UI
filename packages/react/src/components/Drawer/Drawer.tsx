@@ -31,6 +31,11 @@ export interface DrawerProps extends Omit<ComponentPropsWithoutRef<'div'>, 'titl
   header?: ReactNode;
   showCloseButton?: boolean;
   closeButtonAriaLabel?: string;
+  /**
+   * Accessible name of the open dialog (Razor `AriaLabel`). Without it the dialog is named by
+   * `title`: the visible title, or, when `header` replaces it and `title` is text, that text.
+   */
+  ariaLabel?: string;
 }
 
 export function Drawer({
@@ -42,6 +47,8 @@ export function Drawer({
   header,
   showCloseButton = true,
   closeButtonAriaLabel,
+  ariaLabel,
+  'aria-label': nativeAriaLabel,
   className,
   children,
   ref,
@@ -93,6 +100,8 @@ export function Drawer({
   };
 
   const hasTitle = title != null && title !== '';
+  const name =
+    ariaLabel ?? nativeAriaLabel ?? (header != null && typeof title === 'string' && title !== '' ? title : undefined);
 
   return (
     <div className="trazos-touch-area" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
@@ -105,7 +114,8 @@ export function Drawer({
       <div
         role={isOpen ? 'dialog' : undefined}
         aria-modal={isOpen ? true : undefined}
-        aria-labelledby={header == null && hasTitle ? titleId : undefined}
+        aria-label={isOpen ? name : undefined}
+        aria-labelledby={name == null && header == null && hasTitle ? titleId : undefined}
         tabIndex={-1}
         {...rest}
         ref={asideRef}

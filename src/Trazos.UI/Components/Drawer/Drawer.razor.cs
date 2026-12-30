@@ -61,6 +61,13 @@ public partial class Drawer : IAsyncDisposable
     [Parameter]
     public RenderFragment? Header { get; set; }
 
+    /// <summary>
+    /// Accessible name of the open dialog. Without it the dialog is named by <see cref="Title"/>:
+    /// the visible title, or, when <see cref="Header"/> replaces it, the same text as aria-label.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -76,8 +83,20 @@ public partial class Drawer : IAsyncDisposable
     /// <summary>Id of the title element, the one aria-labelledby points at.</summary>
     private string TitleId => $"{_instanceId}-title";
 
-    /// <summary>The title id when the built-in title is shown, so the dialog is named by it.</summary>
-    private string? TitleLabelledBy => Header is null && !string.IsNullOrEmpty(Title) ? TitleId : null;
+    /// <summary>Whether the built-in title is on screen.</summary>
+    private bool ShowsTitle => Header is null && !string.IsNullOrEmpty(Title);
+
+    /// <summary>The title id when the built-in title names the dialog.</summary>
+    private string? TitleLabelledBy => string.IsNullOrEmpty(AriaLabel) && ShowsTitle ? TitleId : null;
+
+    /// <summary>
+    /// The name given as aria-label: <see cref="AriaLabel"/>, else <see cref="Title"/> when a
+    /// custom <see cref="Header"/> hides it.
+    /// </summary>
+    private string? DialogAriaLabel =>
+        !string.IsNullOrEmpty(AriaLabel) ? AriaLabel
+        : Header is not null && !string.IsNullOrEmpty(Title) ? Title
+        : null;
 
     public async Task CloseAsync()
     {

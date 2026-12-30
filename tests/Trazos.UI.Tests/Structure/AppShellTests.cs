@@ -41,6 +41,18 @@ public class AppShellTests : BunitContext
     }
 
     [Fact]
+    public void The_open_mobile_drawer_is_named_navigation_menu()
+    {
+        var cut = Render<AppShell>(p => p
+            .Add(x => x.Brand, (RenderFragment)(b => b.AddMarkupContent(0, "<span>App</span>")))
+            .Add(x => x.Body, (RenderFragment)(b => b.AddMarkupContent(0, "<p>Page</p>"))));
+        cut.InvokeAsync(cut.Instance.OpenDrawer);
+
+        cut.WaitForAssertion(() =>
+            Assert.Equal("Menú de navegación", cut.Find(".trazos-drawer").GetAttribute("aria-label")));
+    }
+
+    [Fact]
     public void Keeps_the_drawer_open_when_CloseDrawerOnNavigation_is_false()
     {
         var cut = Render<AppShell>(p => p

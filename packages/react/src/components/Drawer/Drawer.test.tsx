@@ -57,6 +57,47 @@ describe('Drawer', () => {
     expect(container.querySelector('.trazos-drawer-close')).toBeNull();
   });
 
+  it('names the dialog with the title when a custom header hides it', () => {
+    render(
+      <Drawer open title="Menu" header={<span>Brand</span>}>
+        Links
+      </Drawer>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Menu' });
+    expect(dialog).toHaveAttribute('aria-label', 'Menu');
+    expect(dialog).not.toHaveAttribute('aria-labelledby');
+  });
+
+  it('names the dialog with ariaLabel over the title', () => {
+    render(
+      <Drawer open title="Menu" ariaLabel="Filtros">
+        Links
+      </Drawer>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Filtros' });
+    expect(dialog).not.toHaveAttribute('aria-labelledby');
+  });
+
+  it('names a dialog with a custom header and no title through ariaLabel or aria-label', () => {
+    const { rerender } = render(
+      <Drawer open header={<span>Brand</span>} ariaLabel="Filtros">
+        Links
+      </Drawer>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Filtros' })).toBeInTheDocument();
+    rerender(
+      <Drawer open header={<span>Brand</span>} aria-label="Opciones">
+        Links
+      </Drawer>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Opciones' })).toBeInTheDocument();
+  });
+
+  it('gives a closed drawer no name', () => {
+    const { container } = render(<Drawer ariaLabel="Filtros">Links</Drawer>);
+    expect(container.querySelector('.trazos-drawer')).not.toHaveAttribute('aria-label');
+  });
+
   it('closes from the close button and overlay, calling onOpenChange(false) then onClose', async () => {
     const calls: string[] = [];
     const { container, rerender } = render(

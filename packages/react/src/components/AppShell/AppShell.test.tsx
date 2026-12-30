@@ -74,6 +74,7 @@ describe('AppShell', () => {
     expect(hamburger).toHaveAttribute('aria-label', 'Abrir menú de navegación');
     await userEvent.click(hamburger);
     expect(getDrawer(container)).toHaveClass('trazos-drawer-is-open');
+    expect(screen.getByRole('dialog', { name: 'Menú de navegación' })).toBe(getDrawer(container));
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar menú' }));
     expect(getDrawer(container)).not.toHaveClass('trazos-drawer-is-open');
   });

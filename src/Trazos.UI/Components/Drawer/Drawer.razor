@@ -13,6 +13,7 @@
            id="@DrawerId"
            role="@(IsOpen ? "dialog" : null)"
            aria-modal="@(IsOpen ? "true" : null)"
+           aria-label="@(IsOpen ? DialogAriaLabel : null)"
            aria-labelledby="@TitleLabelledBy"
            aria-hidden="@(IsOpen ? null : "true")"
            inert="@(!IsOpen)"

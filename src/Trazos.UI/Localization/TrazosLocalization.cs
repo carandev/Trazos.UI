@@ -231,6 +231,8 @@ public sealed class TrazosLocalization
     /// <summary>Text of the last button of a form wizard.</summary>
     public string WizardFinishText { get; set; } = "Finish";
     public string DrawerCloseLabel { get; set; } = "Cerrar menú";
+    /// <summary>Accessible name of the mobile navigation drawer of the app shell.</summary>
+    public string DrawerNavigationLabel { get; set; } = "Menú de navegación";
     public string ModalCloseLabel { get; set; } = "Cerrar";
     public string WhatsAppTitle { get; set; } = "Enviar mensaje por WhatsApp";
 
@@ -279,6 +281,7 @@ public sealed class TrazosLocalization
         ShellOpenMenuLabel = "Open navigation menu",
         ToastCloseLabel = "Close notification",
         DrawerCloseLabel = "Close menu",
+        DrawerNavigationLabel = "Navigation menu",
         ModalCloseLabel = "Close",
         WhatsAppTitle = "Send a WhatsApp message",
         ConfirmDialogTitle = "Confirm action",
