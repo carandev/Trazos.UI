@@ -172,7 +172,7 @@ export function RenameFlow() {
 | `BarChart` | The same data as `LineChart`, plus `mode` (`grouped` `stacked` `stackedPercent`), `orientation` (`vertical` `horizontal`), `referenceValue` + `referenceLabel`. The axis always starts at zero |
 | `Timeline` / `TimelineItem` | Dated events sorted by date: `start`, `end` or `ongoing`, `title`, `tone`, `icon`, detail as children; `order`, `groupByYear`, `headingLevel`, `dateFormat` |
 | `Modal` | `open` + `onOpenChange`, `title`, `footer`, `size`, `closeOnBackdropClick`, `closeButtonAriaLabel` |
-| `Drawer` | `open` + `onOpenChange`, `title`, `header`; open, a modal dialog that traps the focus and closes with Escape; closed, hidden and out of the tab order |
+| `Drawer` | `open` + `onOpenChange`, `title`, `header`, `ariaLabel`; open, a modal dialog that traps the focus and closes with Escape; closed, hidden and out of the tab order |
 | `ConfirmDialogProvider` + `useConfirm()` | `await confirm(message, overrides?)` or `confirm(options)` (with optional `requireText`) → `Promise<boolean>`. `useConfirmDelete()` requires typing the item name; `usePrompt()` asks for a typed reason → `{ confirmed, text }` |
 | `Alert` | Inline persistent message: `tone`, `title`, `actions`, `dismissible` + `onDismiss` |
 | `ToastProvider` + `useToast()` | `showSuccess` `showError` `showWarning` `showInfo` `(message, title?)`; announced to screen readers through two live regions, `alert` for errors and `status` for the rest |

@@ -244,6 +244,8 @@ export interface TrazosLocalization {
   wizardFinishText: string;
   /** Accessible name of the drawer's close button. */
   drawerCloseLabel: string;
+  /** Accessible name of the mobile navigation drawer of the app shell. */
+  drawerNavigationLabel: string;
   /** Accessible name of the modal's close button. */
   modalCloseLabel: string;
   /** Title of the WhatsApp link. */
@@ -407,6 +409,7 @@ export const localizationDefault: TrazosLocalization = {
   wizardNextText: 'Next',
   wizardFinishText: 'Finish',
   drawerCloseLabel: 'Cerrar menú',
+  drawerNavigationLabel: 'Menú de navegación',
   modalCloseLabel: 'Cerrar',
   whatsAppTitle: 'Enviar mensaje por WhatsApp',
 
@@ -446,6 +449,7 @@ export const localizationEn: TrazosLocalization = {
   shellOpenMenuLabel: 'Open navigation menu',
   toastCloseLabel: 'Close notification',
   drawerCloseLabel: 'Close menu',
+  drawerNavigationLabel: 'Navigation menu',
   modalCloseLabel: 'Close',
   whatsAppTitle: 'Send a WhatsApp message',
   confirmDialogTitle: 'Confirm action',

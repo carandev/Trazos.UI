@@ -58,11 +58,41 @@ public class DrawerTests : BunitContext
     }
 
     [Fact]
-    public void A_custom_header_leaves_the_dialog_unnamed_by_the_title()
+    public void A_custom_header_names_the_dialog_with_the_title_as_aria_label()
     {
         var cut = RenderDrawer(true, p => p.Add(x => x.Header, (RenderFragment)(b => b.AddMarkupContent(0, "<span>Brand</span>"))));
+        var panel = cut.Find(".trazos-drawer");
 
-        Assert.False(cut.Find(".trazos-drawer").HasAttribute("aria-labelledby"));
+        Assert.False(panel.HasAttribute("aria-labelledby"));
+        Assert.Equal("Menu", panel.GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void AriaLabel_names_the_dialog_over_the_title()
+    {
+        var panel = RenderDrawer(true, p => p.Add(x => x.AriaLabel, "Filtros")).Find(".trazos-drawer");
+
+        Assert.Equal("Filtros", panel.GetAttribute("aria-label"));
+        Assert.False(panel.HasAttribute("aria-labelledby"));
+    }
+
+    [Fact]
+    public void AriaLabel_names_a_dialog_with_a_custom_header_and_no_title()
+    {
+        var cut = Render<Drawer>(p => p
+            .Add(x => x.IsOpen, true)
+            .Add(x => x.AriaLabel, "Filtros")
+            .Add(x => x.Header, (RenderFragment)(b => b.AddMarkupContent(0, "<span>Brand</span>"))));
+
+        Assert.Equal("Filtros", cut.Find(".trazos-drawer").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void A_closed_drawer_has_no_name()
+    {
+        var panel = RenderDrawer(false, p => p.Add(x => x.AriaLabel, "Filtros")).Find(".trazos-drawer");
+
+        Assert.False(panel.HasAttribute("aria-label"));
     }
 
     [Fact]
