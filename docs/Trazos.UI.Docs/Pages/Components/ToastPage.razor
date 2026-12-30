@@ -42,6 +42,9 @@
         <CodeBlock Code="@ServiceCode" />
     }
 
+    <h2 class="docs-h2">@L.T("Screen readers", "Lectores de pantalla")</h2>
+    <p>@L.T("Every toast is announced. The container keeps two live regions on the page from the start, since a region added together with its text is often not announced: errors interrupt (alert), success, warning and info wait for a pause (status). The visible toasts are not live regions, so nothing is read twice.", "Cada toast se anuncia. El contenedor tiene dos regiones en vivo en la página desde el principio, porque una región que se agrega junto con su texto muchas veces no se anuncia: los errores interrumpen (alert); éxito, advertencia e información esperan una pausa (status). Los toasts visibles no son regiones en vivo, así que nada se lee dos veces.")</p>
+
     <ApiTable Title="@F.Pick(L.T("Static methods", "Métodos estáticos"), "useToast()")" Params="Params" ReactParams="ReactParams" />
     <ApiTable Title="ToastProvider" ReactParams="ProviderParams" />
 </DocPage>

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Trazos.UI.Components;
+using Trazos.UI.Extensions;
 
 namespace Trazos.UI.Tests.Structure;
 
@@ -320,5 +321,93 @@ public class TabsTests : BunitContext
         Assert.Contains("tab=b", Navigation.Uri);
         Assert.Equal(1, locationChanges);
         Assert.Equal(historyBefore, Navigation.History.Count);
+    }
+
+    private static Action<ComponentParameterCollectionBuilder<Tabs>> SixTabs(TabsOverflow? overflow = null, int activeIndex = 0) =>
+        parameters =>
+        {
+            if (overflow is { } value) parameters.Add(x => x.Overflow, value);
+            parameters.Add(x => x.ActiveIndex, activeIndex);
+            foreach (var title in new[] { "A", "B", "C", "D", "E", "F" })
+            {
+                parameters.AddChildContent<TabItem>(tab => tab.Add(x => x.Title, title));
+            }
+        };
+
+    [Fact]
+    public void Wraps_by_default()
+    {
+        Services.AddTrazosUI();
+
+        var cut = Render<Tabs>(SixTabs());
+
+        Assert.DoesNotContain("trazos-tabs-scroll", cut.Find(".trazos-tabs").ClassList);
+    }
+
+    [Fact]
+    public void Scrolls_with_Overflow_Scroll_and_keeps_the_active_tab_in_view()
+    {
+        Services.AddTrazosUI();
+        var module = JSInterop.SetupModule("./_content/Trazos.UI/trazos.js");
+        module.SetupVoid("scrollActiveTabIntoView", _ => true).SetVoidResult();
+
+        var cut = Render<Tabs>(SixTabs(TabsOverflow.Scroll));
+        var nav = cut.Find("[role='tablist']");
+
+        Assert.Contains("trazos-tabs-scroll", cut.Find(".trazos-tabs").ClassList);
+        cut.WaitForAssertion(() =>
+            Assert.Equal(nav.Id, Assert.Single(module.Invocations, i => i.Identifier == "scrollActiveTabIntoView").Arguments[0]));
+
+        cut.FindAll("button.trazos-tab-btn")[4].Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, module.Invocations.Count(i => i.Identifier == "scrollActiveTabIntoView")));
+
+        // Rendering again on the same tab does not scroll again.
+        cut.Render();
+        Assert.Equal(2, module.Invocations.Count(i => i.Identifier == "scrollActiveTabIntoView"));
+    }
+
+    [Fact]
+    public void Takes_the_overflow_of_the_options_and_an_explicit_value_wins()
+    {
+        Services.AddTrazosUI(o => o.TabsOverflow = TabsOverflow.Scroll);
+        JSInterop.Mode = JSRuntimeMode.Loose;
+
+        Assert.Contains("trazos-tabs-scroll", Render<Tabs>(SixTabs()).Find(".trazos-tabs").ClassList);
+        Assert.DoesNotContain("trazos-tabs-scroll", Render<Tabs>(SixTabs(TabsOverflow.Wrap)).Find(".trazos-tabs").ClassList);
+    }
+
+    [Fact]
+    public void Wrapping_tabs_never_call_JavaScript()
+    {
+        Services.AddTrazosUI();
+
+        var cut = Render<Tabs>(SixTabs(activeIndex: 5));
+        cut.FindAll("button.trazos-tab-btn")[2].Click();
+
+        Assert.Empty(JSInterop.Invocations);
+    }
+
+    [Fact]
+    public void Scrolling_tabs_render_without_a_configured_JS_runtime()
+    {
+        Services.AddTrazosUI();
+
+        var cut = Render<Tabs>(SixTabs(TabsOverflow.Scroll));
+
+        Assert.Equal(6, cut.FindAll("button.trazos-tab-btn").Count);
+    }
+
+    [Theory]
+    [InlineData("src/Trazos.UI/Components/Tabs/Tabs.razor.css")]
+    [InlineData("packages/react/src/components/Tabs/Tabs.css")]
+    public void Scrolling_tabs_keep_one_row_and_draw_the_line_inside_it(string path)
+    {
+        var css = File.ReadAllText(Trazos.UI.Tests.Fixtures.RepoPaths.File(path));
+
+        Assert.Contains(".trazos-tabs-scroll > .trazos-tabs-nav {\n    flex-wrap: nowrap;\n    overflow-x: auto;", css.ReplaceLineEndings("\n"));
+        Assert.Contains("transition-property: color, background-color, border-color, box-shadow;", css);
+        Assert.Contains(".trazos-tabs-scroll.trazos-tabs-underline > .trazos-tabs-nav {\n    border-bottom: none;\n    box-shadow: inset 0 -2px 0 var(--trazos-border);", css.ReplaceLineEndings("\n"));
+        Assert.Contains(".trazos-tabs-scroll.trazos-tabs-contained > .trazos-tabs-nav {\n    border-bottom: none;\n    box-shadow: inset 0 -1px 0 var(--trazos-border);", css.ReplaceLineEndings("\n"));
     }
 }

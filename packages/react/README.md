@@ -152,7 +152,7 @@ export function RenameFlow() {
 | `AutocompleteSelect<T, V>` | Searchable select bound to an id: `items`, `valueSelector`, `value` + `onValueChange`, `resolveItem` |
 | `Autocomplete<T>` | `searchFn(query, signal)`, `itemText`, `renderItem`, `selectedItem` + `onSelectedItemChange`, `clearOnSelect`, `minChars`, `debounceMs` |
 | `DataTable<T>` | `items`, `tableHeader`, `rowTemplate`, `loading`, `emptyMessage`, `onRowClick`; `SortHeader` + `sort`/`onSortChange`, `toolbar`, `tableFooter`, `rowActions`, `pagination`, `stickyLastColumn`; `TableCell` and the `numeric` flag of `SortHeader` right-align a column with tabular figures; `stacked` (`auto`, `below-breakpoint`, `always`) turns each row into a card when narrow, with `TableCell stackedTitle` and `hideWhenStacked` |
-| `TrazosOptionsProvider` | App-wide defaults: `tableStacked="auto"` makes every `DataTable` turn into cards on phones and in narrow panels |
+| `TrazosOptionsProvider` | App-wide defaults: `tableStacked="auto"` makes every `DataTable` turn into cards on phones and in narrow panels; `tabsOverflow="scroll"` keeps the buttons of every `Tabs` on one row that scrolls sideways |
 | `DropdownMenu` | `items` (`text`, `id?`, `href?`, `danger?`, `disabled?`, `isSeparator?`), `text` or `trigger`, `label` for an icon-only trigger, `role`: `menu` `listbox`, `align`: `start` `end`, `showFilter` + `filterLabel`/`filterPlaceholder`, `onSelect`, `onOpenChange` |
 | `RowActions` | `items`, `label` (named "More actions" by default), `align`, `onSelect`: the `⋯` menu for the secondary actions of a table row |
 | `ContextSwitcher` | `items` (`id`, `label`, `description?`), `value` + `onChange` or `defaultValue`, `label`, `placeholder`, `storageKey` (keeps the choice in the session storage), `showFilter` + `filterThreshold`: the active company or tenant of the top bar |
@@ -166,16 +166,16 @@ export function RenameFlow() {
 | `Stack`, `Grid`, `GridItem` | Layout with the spacing scale: `direction`, `gap`, `align`; `columns` / `columnsSm` / `columnsLg` or `minItemWidth` |
 | `ActionList`, `ActionListItem` | Rows with free content: `href` or `onClick`, `selected`, `trailing` |
 | `WorkflowStatus` | The state of a workflow: `states` (`key`, `label`), `current`, `actions` (`label`, `target`, `danger?`, `disabled?`, `allowedFrom?`, `onAction?`), `label`, `completedText`, `onAction` |
-| `Tabs` / `TabItem` | `variant`: `underline` `pills` `contained`; controlled by `activeIndex` or `activeKey` (`TabItem tabKey`); `bindToQuery` + `queryParameter` keep the active tab in the URL |
+| `Tabs` / `TabItem` | `variant`: `underline` `pills` `contained`; controlled by `activeIndex` or `activeKey` (`TabItem tabKey`); `bindToQuery` + `queryParameter` keep the active tab in the URL; `overflow="scroll"` keeps one row that scrolls sideways on phones, with the active tab in view |
 | `MonthCalendar<T>` | `items` + `startSelector`/`endSelector`/`titleSelector`/`toneSelector`, `month`, `selectedDate`, `onItemClick`; helpers `getGridStart`, `getGridEndExclusive` |
 | `LineChart` | Series over time in SVG: `categories`, `series` (`key`, `name`, `points` of numbers, `null` gaps or `{ value, partial, note }`), `emphasizedKeys`, `valueFormat`, `axisPrefix`/`axisSuffix`/`axisFormat`, `includeZero`, `onPointClick`, `loading`, `showTable`. Legend, tooltip, arrow keys and a table view built in |
 | `BarChart` | The same data as `LineChart`, plus `mode` (`grouped` `stacked` `stackedPercent`), `orientation` (`vertical` `horizontal`), `referenceValue` + `referenceLabel`. The axis always starts at zero |
 | `Timeline` / `TimelineItem` | Dated events sorted by date: `start`, `end` or `ongoing`, `title`, `tone`, `icon`, detail as children; `order`, `groupByYear`, `headingLevel`, `dateFormat` |
 | `Modal` | `open` + `onOpenChange`, `title`, `footer`, `size`, `closeOnBackdropClick`, `closeButtonAriaLabel` |
-| `Drawer` | `open` + `onOpenChange`, `title`, `header` |
+| `Drawer` | `open` + `onOpenChange`, `title`, `header`; open, a modal dialog that traps the focus and closes with Escape; closed, hidden and out of the tab order |
 | `ConfirmDialogProvider` + `useConfirm()` | `await confirm(message, overrides?)` or `confirm(options)` (with optional `requireText`) → `Promise<boolean>`. `useConfirmDelete()` requires typing the item name; `usePrompt()` asks for a typed reason → `{ confirmed, text }` |
 | `Alert` | Inline persistent message: `tone`, `title`, `actions`, `dismissible` + `onDismiss` |
-| `ToastProvider` + `useToast()` | `showSuccess` `showError` `showWarning` `showInfo` `(message, title?)` |
+| `ToastProvider` + `useToast()` | `showSuccess` `showError` `showWarning` `showInfo` `(message, title?)`; announced to screen readers through two live regions, `alert` for errors and `status` for the rest |
 | `NotificationHistory` + `useNotificationHistory()` | Recent toasts of the provider (`historyLimit`), with a clear button |
 | `SketchUnderline`, `SketchCircle`, `SketchArrow`, `SketchSquiggle` | Decorative hand-drawn strokes: `color`, `strokeWidth`, `animated` |
 | `Tape` | Decorative tape, needs a positioned parent: `color`, `rotate`, `position`: `top` `top-left` `top-right` |

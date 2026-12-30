@@ -60,6 +60,33 @@ export async function copyText(value) {
     await navigator.clipboard.writeText(value);
 }
 
+/* Body -------------------------------------------------------------------- */
+
+/** Adds or removes a class of the body, such as the scroll lock of an open drawer. */
+export function setBodyClass(name, on) {
+    document.body.classList.toggle(name, on === true);
+}
+
+/* Tabs -------------------------------------------------------------------- */
+
+/**
+ * Scrolls a row of tab buttons sideways so its active tab is in view, with a little room around it.
+ * Only the row moves: scrollIntoView would also scroll the page to the tabs.
+ */
+export function scrollActiveTabIntoView(navId) {
+    const nav = document.getElementById(navId);
+    const tab = nav === null ? null : nav.querySelector('[role="tab"][aria-selected="true"]');
+    if (tab === null) return;
+    const room = 16;
+    const start = tab.offsetLeft;
+    const end = start + tab.offsetWidth;
+    if (start - room < nav.scrollLeft) {
+        nav.scrollLeft = Math.max(0, start - room);
+    } else if (end + room > nav.scrollLeft + nav.clientWidth) {
+        nav.scrollLeft = end + room - nav.clientWidth;
+    }
+}
+
 /* Focus ------------------------------------------------------------------- */
 
 /** Moves focus to an element, which a link intercepted by the Blazor router does not do. */
@@ -112,7 +139,11 @@ export function releaseFocus(id) {
     if (trap === undefined) return;
     focusTraps.delete(id);
     trap.dialog.removeEventListener('keydown', trap.onKeyDown);
-    if (trap.previous instanceof HTMLElement && trap.previous.isConnected) trap.previous.focus();
+    // Only when the focus is still in the dialog or lost: a page that moved it on purpose,
+    // such as a heading focused after a navigation, keeps it.
+    const current = document.activeElement;
+    const lost = current === null || current === document.body || trap.dialog.contains(current);
+    if (lost && trap.previous instanceof HTMLElement && trap.previous.isConnected) trap.previous.focus();
 }
 
 /* Theme ------------------------------------------------------------------- */

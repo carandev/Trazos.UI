@@ -55,7 +55,11 @@
     box-shadow: 4px 0 24px rgb(var(--trazos-shadow-rgb) / calc(0.08 * var(--trazos-shadow-strength)));
     z-index: 50;
     transform: translateX(-100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* Closed, the panel is hidden once it has slid out: no shadow along the edge of the page,
+       nothing reachable with Tab and nothing read by a screen reader. inert alone would not do:
+       Safari before 15.5 ignores it. */
+    visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.3s;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
@@ -63,6 +67,14 @@
 
 .trazos-drawer.trazos-drawer-is-open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+}
+
+/* The panel takes the focus when it opens, so the dialog is announced; it is not a control,
+   so no ring around the whole panel. Its buttons and links keep their own rings. */
+.trazos-drawer:focus {
+    outline: none;
 }
 
 /* Drawer header */

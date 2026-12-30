@@ -8,7 +8,7 @@ import { useToast } from '../Toast';
 import { expectNoA11yViolations } from '../../../test/a11y';
 
 function getDrawer(container: HTMLElement): HTMLElement {
-  const aside = container.querySelector('aside.trazos-drawer');
+  const aside = container.querySelector('.trazos-drawer');
   if (!(aside instanceof HTMLElement)) throw new Error('drawer missing');
   return aside;
 }
@@ -36,6 +36,8 @@ describe('AppShell', () => {
       'trazos-shell-sidebar',
       'trazos-shell-main-wrapper',
       'trazos-touch-area',
+      'trazos-toast-live',
+      'trazos-toast-live',
       'trazos-toast-container',
     ]);
   });

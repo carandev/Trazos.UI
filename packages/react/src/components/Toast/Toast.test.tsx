@@ -46,21 +46,65 @@ describe('Toast', () => {
   });
 
   it.each([
-    ['showSuccess', 'trazos-toast-success', 'status'],
-    ['showError', 'trazos-toast-error', 'alert'],
-    ['showWarning', 'trazos-toast-warning', 'status'],
-    ['showInfo', 'trazos-toast-info', 'status'],
-  ] as const)('%s renders a %s toast with role %s', (method, className, role) => {
+    ['showSuccess', 'trazos-toast-success'],
+    ['showError', 'trazos-toast-error'],
+    ['showWarning', 'trazos-toast-warning'],
+    ['showInfo', 'trazos-toast-info'],
+  ] as const)('%s renders a %s toast', (method, className) => {
     const { container } = setup();
     act(() => {
       getApi()[method]('Saved', 'Done');
     });
-    const toast = screen.getByRole(role);
+    const toast = container.querySelector('.trazos-toast-container > .trazos-toast');
+    if (!(toast instanceof HTMLElement)) throw new Error('toast missing');
     expect(toast).toHaveClass('trazos-toast', className);
     expect(toast).not.toHaveClass('trazos-toast-exit');
+    // The visible toast is not a live region: the regions below announce it, once.
+    expect(toast).not.toHaveAttribute('role');
     expect(container.querySelector('.trazos-toast-icon svg')).toBeInTheDocument();
     expect(toast.querySelector('.trazos-toast-content strong.trazos-toast-title')).toHaveTextContent('Done');
     expect(toast.querySelector('.trazos-toast-content p.trazos-toast-message')).toHaveTextContent('Saved');
+  });
+
+  it('keeps both live regions on the page before any toast', () => {
+    setup();
+    const status = screen.getByRole('status');
+    const alert = screen.getByRole('alert');
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    expect(alert).toHaveAttribute('aria-live', 'assertive');
+    expect(status).toHaveClass('trazos-toast-live');
+    expect(alert).toHaveClass('trazos-toast-live');
+    expect(status).toBeEmptyDOMElement();
+    expect(alert).toBeEmptyDOMElement();
+  });
+
+  it.each([
+    ['showSuccess', 'status'],
+    ['showWarning', 'status'],
+    ['showInfo', 'status'],
+    ['showError', 'alert'],
+  ] as const)('%s is announced in the %s region with its title', (method, role) => {
+    setup();
+    act(() => {
+      getApi()[method]('Saved', 'Done');
+    });
+    expect(screen.getByRole(role)).toHaveTextContent('Done. Saved');
+    const other = role === 'alert' ? 'status' : 'alert';
+    expect(screen.getByRole(other)).toBeEmptyDOMElement();
+  });
+
+  it('announces the same message twice as two additions, and drops it once the toast is gone', () => {
+    setup();
+    act(() => {
+      getApi().showSuccess('Saved');
+      getApi().showSuccess('Saved');
+    });
+    const status = screen.getByRole('status');
+    expect([...status.children].map((p) => p.textContent)).toEqual(['Saved', 'Saved']);
+    act(() => {
+      vi.advanceTimersByTime(5300);
+    });
+    expect(status).toBeEmptyDOMElement();
   });
 
   it('omits the title when not given', () => {

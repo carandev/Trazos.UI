@@ -32,18 +32,26 @@ export interface FocusTrapOptions<T extends HTMLElement> {
   onEscape?: () => void;
   /** A consumer ref to forward the container element to. */
   forwardedRef?: Ref<T> | undefined;
+  /**
+   * What takes the focus on activation: the first focusable element (default), or the
+   * container itself. A panel that turns visible as it opens needs the container: its
+   * children inherit `visibility` and, with `transition: all`, are still hidden for the
+   * first frame, so focusing one of them would silently fail.
+   */
+  initialFocus?: 'first' | 'container';
 }
 
 /**
  * Keeps keyboard focus inside a dialog-like container while `active`:
- * focuses the first focusable element (or the container) on activation,
+ * focuses the first focusable element (or the container, when there is none or
+ * `initialFocus` is `'container'`) on activation,
  * wraps Tab / Shift+Tab, calls `onEscape` on Escape and restores focus to the
  * previously focused element on deactivation or unmount.
  * Returns a callback ref for the container that also forwards to `forwardedRef`.
  */
 export function useFocusTrap<T extends HTMLElement>(
   active: boolean,
-  { onEscape, forwardedRef }: FocusTrapOptions<T> = {},
+  { onEscape, forwardedRef, initialFocus = 'first' }: FocusTrapOptions<T> = {},
 ): RefCallback<T> {
   const nodeRef = useRef<T | null>(null);
   const onEscapeRef = useRef(onEscape);
@@ -68,7 +76,7 @@ export function useFocusTrap<T extends HTMLElement>(
     trapStack.push(token);
     const previouslyFocused = document.activeElement;
 
-    const [first] = focusableIn(container);
+    const [first] = initialFocus === 'container' ? [] : focusableIn(container);
     (first ?? container).focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -103,11 +111,15 @@ export function useFocusTrap<T extends HTMLElement>(
       document.removeEventListener('keydown', onKeyDown);
       const index = trapStack.indexOf(token);
       if (index !== -1) trapStack.splice(index, 1);
-      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
+      // Only when the focus is still in the container or lost: a page that moved it on
+      // purpose, such as a heading focused after a navigation, keeps it.
+      const current = document.activeElement;
+      const lost = current === null || current === document.body || container.contains(current);
+      if (lost && previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
         previouslyFocused.focus();
       }
     };
-  }, [active]);
+  }, [active, initialFocus]);
 
   return setRef;
 }

@@ -4,9 +4,10 @@ import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Drawer } from './index';
 import { expectNoA11yViolations } from '../../../test/a11y';
+import drawerCss from './Drawer.css?raw';
 
 function getDrawer(container: HTMLElement): HTMLElement {
-  const aside = container.querySelector('aside.trazos-drawer');
+  const aside = container.querySelector('.trazos-drawer');
   if (!(aside instanceof HTMLElement)) throw new Error('drawer missing');
   return aside;
 }
@@ -19,6 +20,10 @@ describe('Drawer', () => {
     expect(aside).not.toHaveClass('trazos-drawer-is-open');
     expect(aside).toHaveAttribute('aria-hidden', 'true');
     expect(aside).toHaveAttribute('inert');
+    // Closed, it is not a dialog: no role and nothing for assistive technology.
+    expect(aside).not.toHaveAttribute('role');
+    expect(aside).not.toHaveAttribute('aria-modal');
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(container.querySelector('.trazos-drawer-overlay')).toBeNull();
     expect(container.querySelector('.trazos-drawer-header .trazos-drawer-title')).toHaveTextContent('Menu');
     expect(container.querySelector('.trazos-drawer-body')).toHaveTextContent('Links');
@@ -30,9 +35,11 @@ describe('Drawer', () => {
         Links
       </Drawer>,
     );
-    const drawer = screen.getByRole('complementary', { name: 'Menu' });
+    const drawer = screen.getByRole('dialog', { name: 'Menu' });
+    expect(drawer.tagName).toBe('DIV');
     expect(drawer).toHaveClass('trazos-drawer', 'trazos-drawer-is-open');
-    expect(drawer).toHaveAttribute('aria-hidden', 'false');
+    expect(drawer).toHaveAttribute('aria-modal', 'true');
+    expect(drawer).not.toHaveAttribute('aria-hidden');
     expect(drawer).not.toHaveAttribute('inert');
     expect(container.querySelector('.trazos-drawer-overlay')).toBeInTheDocument();
     const close = screen.getByRole('button', { name: 'Cerrar menú' });
@@ -152,7 +159,7 @@ describe('Drawer', () => {
     expect(document.body).not.toHaveClass('trazos-drawer-open');
   });
 
-  it('moves focus in, traps Tab and restores focus on close', async () => {
+  it('moves focus to the panel, traps Tab and restores focus on close', async () => {
     function Harness() {
       const [open, setOpen] = useState(false);
       return (
@@ -174,7 +181,10 @@ describe('Drawer', () => {
     render(<Harness />);
     const opener = screen.getByRole('button', { name: 'Open' });
     await userEvent.click(opener);
+    // The panel itself takes the focus, as in Razor: its children are still hidden for a frame.
+    expect(screen.getByRole('dialog', { name: 'Menu' })).toHaveFocus();
     const close = screen.getByRole('button', { name: 'Cerrar menú' });
+    await userEvent.tab();
     expect(close).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole('link', { name: 'Home' })).toHaveFocus();
@@ -211,5 +221,50 @@ describe('Drawer', () => {
       </Drawer>,
     );
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('Drawer stylesheet', () => {
+  /** Declarations of every rule whose selector list ends with the given selector. */
+  function rule(selector: string): string {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const matches = [...drawerCss.matchAll(new RegExp(`^[ \\t]*${escaped}[ \\t]*\\{([^}]*)\\}`, 'gm'))];
+    if (matches.length === 0) throw new Error(`rule not found: ${selector}`);
+    return matches.map((match) => match[1] ?? '').join('\n');
+  }
+
+  it('hides the closed panel once it has slid out, so its shadow and links are gone', () => {
+    const closed = rule('.trazos-drawer');
+    expect(closed).toContain('visibility: hidden');
+    expect(closed).toContain('visibility 0s linear 0.3s');
+  });
+
+  it('shows the open panel at once', () => {
+    const open = rule('.trazos-drawer.trazos-drawer-is-open');
+    expect(open).toContain('visibility: visible');
+    expect(open).toMatch(/visibility 0s;/);
+  });
+});
+
+describe('Drawer focus on close', () => {
+  it('leaves the focus where the page put it while the drawer closed', () => {
+    function Harness({ open }: { open: boolean }) {
+      return (
+        <>
+          <button type="button">Menu</button>
+          <h1 tabIndex={-1}>Page</h1>
+          <Drawer open={open} title="Menu">
+            <a href="#home">Home</a>
+          </Drawer>
+        </>
+      );
+    }
+    const { rerender } = render(<Harness open={false} />);
+    screen.getByRole('button', { name: 'Menu' }).focus();
+    rerender(<Harness open />);
+    // A navigation focuses the heading of the new page, then the drawer closes.
+    screen.getByRole('heading', { name: 'Page' }).focus();
+    rerender(<Harness open={false} />);
+    expect(screen.getByRole('heading', { name: 'Page' })).toHaveFocus();
   });
 });

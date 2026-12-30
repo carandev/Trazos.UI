@@ -15,9 +15,9 @@
   - `Badge`: Success, Warning, Error, Info, Lavender, Cream, Neutral status tags.
   - `TextInput`, `SelectInput<TValue>`, `TextArea`, `Checkbox`, `RadioCardGroup<TValue>`: Accessible fields with labels, error states and helper texts. Bound with `@bind-Value` inside an `EditForm`, they show validation messages from the `EditContext` on their own.
   - `Modal`: High-contrast, sketch-bordered dialogs with backdrop click handling and customizable sizes. It is a modal window for assistive technology (`role="dialog"`, `aria-modal`), it closes with Escape and it takes the focus when it opens.
-  - `Drawer`: Mobile responsive slide-out drawer with native touch-swipe gestures and body scroll lock.
+  - `Drawer`: Mobile responsive slide-out drawer with native touch-swipe gestures and body scroll lock. Open, it is a modal dialog that keeps the focus inside and closes with Escape; closed, it is hidden and out of the tab order.
   - `DropdownMenu`: A button that opens a themed menu of actions, links or choices (`role="menu"`). It opens under the trigger (or over it when there is no room below), closes with Escape, with Tab, with a click outside and when an entry is chosen, and it gives the focus back to the trigger. `RowActions` is its preset for the secondary actions of a table row: a `⋯` trigger named "More actions", or with a name for the row. The popup is placed by the browser, so the scroll container of a `DataTable` does not cut it.
-  - `Toast`: Global notification toast system.
+  - `Toast`: Global notification toast system, announced to screen readers through two live regions (`alert` for errors, `status` for the rest).
   - `IToastService`, `NotificationHistory`: Toasts scoped to each user and the history of the session.
   - `LoadingSpinner`: Artisanal dual-ring spinning halo with overlay and message support.
   - `AppShell`: Ready-to-use application layout with desktop sidebar, topbar, and mobile drawer. The top bar has fixed slots: `Brand` on the left, `Context` in the middle (the active company switcher, for example) and `UserMenu` on the right (change password, sign out); the mobile drawer repeats the brand and the user menu, so signing out is reachable on a phone. Set `ShowBrandInSidebar` to repeat the brand at the top of the desktop sidebar.
@@ -45,7 +45,7 @@
   - `DescriptionList`, `Stat`, `ProgressBar`, `Stepper`: Detail grids, dashboard numbers, progress and multi-step indicators.
   - `FormWizard`, `FormWizardStep`: Multi-step form that validates each step.
   - `Stack`, `Grid`, `GridItem`, `ActionList`: Layout with the spacing scale and rows with actions.
-  - `Tabs`, `TabItem`: Tab strip with underline, pills and contained variants, icons and badges, controlled by index (`ActiveIndex`) or by key (`ActiveKey`). With `BindToQuery` the active tab lives in the query string of the URL (`?tab=resultado`), so Back and Forward restore it; the URL is replaced, not pushed.
+  - `Tabs`, `TabItem`: Tab strip with underline, pills and contained variants, icons and badges, controlled by index (`ActiveIndex`) or by key (`ActiveKey`). With `BindToQuery` the active tab lives in the query string of the URL (`?tab=resultado`), so Back and Forward restore it; the URL is replaced, not pushed. `Overflow="TabsOverflow.Scroll"` keeps the buttons on one row that scrolls sideways on phones, with the active tab in view; `AddTrazosUI(o => o.TabsOverflow = TabsOverflow.Scroll)` sets it for every `Tabs` of the app.
   - `Alert`, `IDialogService.ConfirmDeleteAsync`, `IPromptDialogService.PromptAsync`: Inline persistent messages, typed-name delete confirmation, and a confirmation that requires a typed reason.
   - `PageHeader`, `Breadcrumbs`, `Divider`, `Ribbon`, `NoPrint`, `PrintOnly`: Page structure, status marks and print helpers. The page header draws the back control above the title: a link with `BackHref` or a button with `OnBack`. Printed pages always use the light tokens.
 - **Decoration**:

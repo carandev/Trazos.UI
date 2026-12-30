@@ -81,6 +81,10 @@ public partial class Toast : IDisposable
         }
     }
 
+    /// <summary>What the live region reads for a toast: its title, when it has one, then its message.</summary>
+    private static string Announcement(ToastItem toast) =>
+        string.IsNullOrEmpty(toast.Title) ? toast.Message : $"{toast.Title}. {toast.Message}";
+
     private void AddToast(string message, ToastType type, string? title)
     {
         var toast = new ToastItem
